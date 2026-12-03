@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { backgroundSound } from "@/lib/background-sound";
-import { parseInline, type InlineNode } from "@/lib/markup";
+import { inline } from "@/lib/inline";
+import { useTexts } from "@/components/TextsProvider";
 
 // The shortest time the opening stays up, so the words can be read.
 const MIN_MS = 2600;
@@ -34,29 +35,10 @@ const seenBefore = () => {
 };
 const noSubscribe = () => () => {};
 
-type Piece = { text: string; b?: boolean; i?: boolean; u?: boolean };
-
-/** The line split into words, each word in pieces that keep their bold, italic or underline. */
-function styledWords(lines: string[]) {
-  const pieces = (nodes: InlineNode[], style: Omit<Piece, "text">): Piece[] =>
-    nodes.flatMap((n) =>
-      n.t === "text" ? [{ text: n.v, ...style }] : pieces(n.c, n.t === "a" ? style : { ...style, [n.t]: true }),
-    );
-  return lines.map((line) => {
-    const words: Piece[][] = [[]];
-    for (const p of pieces(parseInline(line), {}))
-      p.text.split(/(\s+)/).forEach((part, k) => {
-        if (k % 2) words.push([]);
-        else if (part) words[words.length - 1].push({ ...p, text: part });
-      });
-    return words.filter((w) => w.length);
-  });
-}
-
 /**
- * The opening screen (Figma "Desktop - 35"): the line of text rises word by
- * word while the page loads and then stays until the visitor picks "Sound on"
- * or "off"; only then does the black lift away. "On" starts the background
+ * The opening screen (Figma "Desktop - 36"): the line of text fades in
+ * quietly while the page loads and then stays until the visitor picks "Sound
+ * on" or "off"; only then does the black fade away. "On" starts the background
  * track (browsers only allow sound after a click); afterwards the sound wave
  * in the header switches it (SoundWave). Without a track there is nothing to
  * pick, so the screen leaves by itself once the page has loaded. The <audio>
@@ -100,7 +82,7 @@ export function Preloader({ lines, track }: { lines: string[]; track: string }) 
 
   useEffect(() => {
     if (phase !== "leaving") return;
-    const t = window.setTimeout(() => setPhase("gone"), 1500);
+    const t = window.setTimeout(() => setPhase("gone"), 1000);
     return () => window.clearTimeout(t);
   }, [phase]);
 
@@ -109,9 +91,7 @@ export function Preloader({ lines, track }: { lines: string[]; track: string }) 
     backgroundSound.turn(on);
   };
 
-  // Each word rises on its own, keeping the styles set in the editor.
-  const words = styledWords(lines);
-  let n = 0;
+  const t = useTexts();
 
   const choice = (on: boolean, label: string) => (
     <button
@@ -124,7 +104,7 @@ export function Preloader({ lines, track }: { lines: string[]; track: string }) 
       aria-pressed={picked && sound === on}
       className={`transition-colors duration-300 hover:text-white ${picked && sound === on ? "text-white" : ""}`}
     >
-      {label}
+      {inline(label, "font-bold", { links: false })}
     </button>
   );
 
@@ -142,35 +122,23 @@ export function Preloader({ lines, track }: { lines: string[]; track: string }) 
           role={track ? "dialog" : "status"}
           aria-modal={track ? true : undefined}
         >
-          <p className="pl-text w-fit max-w-[915px] text-[clamp(32px,4.45vw,64px)] leading-none font-black uppercase">
-            {words.map((line, i) => (
-              <span key={i} className="block">
-                {line.map((word, j) => (
-                  <span key={j} className="pl-word" style={{ "--i": n++ } as CSSProperties}>
-                    <span>
-                      {word.map((p, k) => (
-                        <span key={k} className={[p.b && "font-black", p.i && "italic", p.u && "underline"].filter(Boolean).join(" ") || undefined}>
-                          {p.text}
-                        </span>
-                      ))}
-                    </span>
-                    {j < line.length - 1 && " "}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </p>
-          <span aria-hidden className="pl-bar mt-8 block h-px w-[min(240px,50vw)] bg-[#333] md:mt-10">
-            <span className="block h-full bg-white" />
-          </span>
-          {track && (
-            <p className="pl-sound mt-10 text-[13px] tracking-[0.12em] text-[#808080] md:mt-[72px] md:text-[15px]">
-              SOUND {choice(true, "ON")} / {choice(false, "OFF")}
+          {/* The words sit in the middle of the screen; "Sound on / off" hangs below them (Figma "Desktop - 36"). */}
+          <div className="relative">
+            <p className="pl-text w-fit max-w-[915px] text-[clamp(32px,4.45vw,64px)] leading-none font-black uppercase">
+              {lines.map((line, i) => (
+                <span key={i} className="block">
+                  {inline(line, "font-black", { links: false })}
+                </span>
+              ))}
             </p>
-          )}
+            {track && (
+              <p className="pl-sound absolute top-full left-1/2 mt-12 -translate-x-1/2 text-[18px] whitespace-nowrap tracking-[0.12em] text-[#808080] md:mt-[75px] md:text-[24px]">
+                {inline(t.soundWord, "font-bold", { links: false })} {choice(true, t.soundOn)} / {choice(false, t.soundOff)}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </>
   );
 }
-

@@ -1,4 +1,5 @@
 import { plainText } from "@/lib/markup";
+import type { SiteTexts } from "./texts";
 /**
  * Everything the admin panel edits. The whole site's content is one
  * `SiteContent` document; Staircase marks and inbox entries are kept apart
@@ -192,6 +193,8 @@ export type SiteContent = {
   privacy: Privacy;
   /** The collection, in the order of the home page. */
   garments: Garment[];
+  /** Labels, buttons, form wording and the rooms' collage words (see texts.ts). */
+  texts: SiteTexts;
 };
 
 /** Longest thought a visitor can leave on the Staircase. */

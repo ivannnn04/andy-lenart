@@ -4,6 +4,7 @@
  * connected — the site shows this.
  */
 import { BUILT_IN_TERMS } from "@/lib/moderation/terms";
+import { DEFAULT_TEXTS } from "./texts";
 import type { SiteContent } from "./types";
 
 export const DEFAULT_CONTENT: SiteContent = {
@@ -2321,5 +2322,6 @@ export const DEFAULT_CONTENT: SiteContent = {
         "collage": "funkce"
       }
     }
-  ]
+  ],
+  "texts": DEFAULT_TEXTS
 };

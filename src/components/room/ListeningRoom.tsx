@@ -10,6 +10,20 @@ import { fs } from "@/lib/design";
 import type { Room as ListeningRoomInfo } from "@/lib/content/types";
 import { builtInTrack } from "@/lib/tracks";
 import { inline, plainText } from "@/lib/inline";
+import { getContent } from "@/lib/content/store";
+import type { SiteTexts } from "@/lib/content/texts";
+
+/** What every collage gets: the site texts (Admin → Texts) and the room's name (the garment's title, in capitals). */
+type CollageProps = { t: SiteTexts; name: string[] };
+
+/** Lines of an editable text, one block each. */
+function Lines({ lines, strong = "font-bold" }: { lines: string[]; strong?: string }) {
+  return lines.map((line, i) => (
+    <span key={i} className="block">
+      {inline(line, strong)}
+    </span>
+  ));
+}
 
 /**
  * Placement on the two artboards: [x, y, width, height?] in design px.
@@ -55,6 +69,8 @@ type Picture = {
   rotate?: number;
   /** Blend mode the design gives the layer. */
   blend?: keyof typeof BLEND;
+  /** Film grain over the photo, like the design's Noise effect on the layer. */
+  noise?: boolean;
 };
 
 // Order is stacking order: the lettering comes after the photo it overlaps.
@@ -158,6 +174,7 @@ const BLUEPRINT_PICTURES: Picture[] = [
     file: "room-03-photo-tv.webp",
     alt: "Faded colour photo of an old television on a small table between patterned curtains",
     layer: "2026-10-05 14-50 page 5 6",
+    noise: true,
     place: { m: [70, 450, 257, 169.8], d: [233, 433, 390.5, 258] },
   },
   {
@@ -557,7 +574,7 @@ const LAYOUTS: Record<ListeningRoomInfo["collage"], Layout> = {
     intro: { m: [46, 281, 300], d: [98, 138, 420] },
     exit: { m: [0, 1293, 390], d: [420, 1117, 600] },
     // The "1322" lettering sits close under the line on desktop.
-    lyricLines: [5, 3],
+    lyricLines: [4, 3],
   },
   funkce: {
     footerY: 1406,
@@ -678,7 +695,7 @@ function PelicanCollage({ room }: { room: ListeningRoomInfo }) {
 
 const lettering = "font-bold leading-[0.85] whitespace-nowrap text-white";
 
-function PaperWallsCollage() {
+function PaperWallsCollage({ t, name }: CollageProps) {
   return (
     <>
       {PAPER_WALLS_PICTURES.map((picture) => (
@@ -687,22 +704,19 @@ function PaperWallsCollage() {
 
       <Placed place={{ m: [129, 1067, 200], d: [830, 720, 330] }} className="pointer-events-none">
         <p className={`${lettering} text-[20px] md:text-[clamp(20px,calc(32*var(--u)),32px)]`}>
-          <span className="block">zvuk</span>
-          <span className="block">we live in walls</span>
+          <Lines lines={t.paperWallsLettering} strong="font-black" />
         </p>
       </Placed>
       <Placed place={{ m: [186, 895, 190], d: [191, 1121, 300] }}>
         {/* Andy: 110% between the lines (the design draws them at 85%). */}
         <p className={`${lettering} !leading-[1.1] text-[16px] md:text-[clamp(16px,calc(24*var(--u)),24px)]`}>
-          <span className="block">If I left yesterday,</span>
-          <span className="block">would today’s silence</span>
-          <span className="block">surprise you?</span>
+          <Lines lines={t.paperWallsVerse} strong="font-black" />
         </p>
       </Placed>
 
       <Placed place={{ d: [718, 918, 143] }} className="text-center">
         <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef]" style={{ fontSize: fs(20, 14) }}>
-          PAPER WALLS
+          <Lines lines={name} strong="font-black" />
         </p>
       </Placed>
     </>
@@ -713,7 +727,7 @@ function PaperWallsCollage() {
 const bigLetters =
   "text-center font-medium leading-[1.2] text-[#efefef] text-[calc(90*var(--m))] md:text-[calc(120*var(--u))] md:leading-[1.25]";
 
-function SovietSunsetCollage() {
+function SovietSunsetCollage({ t, name }: CollageProps) {
   return (
     <>
       <Placed place={{ m: [17, 433, 172.4], d: [225, 339, 172.4] }} className="pointer-events-none">
@@ -737,9 +751,7 @@ function SovietSunsetCollage() {
 
       <Placed place={{ m: [29, 678, 310], d: [193, 689, 386] }}>
         <blockquote className="font-bold leading-[1.1] text-white text-[12px] md:text-[clamp(14px,calc(18*var(--u)),18px)]">
-          <span className="block">‘Let us not falsify words and concepts.</span>
-          <span className="block">What is crooked cannot be straight,</span>
-          <span className="block">even if we say so a hundred times.’</span>
+          <Lines lines={t.sunsetQuote} strong="font-black" />
         </blockquote>
       </Placed>
 
@@ -749,34 +761,39 @@ function SovietSunsetCollage() {
 
       <Placed place={{ d: [669, 905, 296] }} className="text-center">
         <p className="font-bold leading-[normal] whitespace-nowrap text-[#efefef]" style={{ fontSize: fs(36, 20) }}>
-          SOVIET SUNSET
+          <Lines lines={name} strong="font-black" />
         </p>
       </Placed>
     </>
   );
 }
 
-function BlueprintCollage() {
+function BlueprintCollage({ t, name }: CollageProps) {
   return (
     <>
       {BLUEPRINT_PICTURES.slice(0, 3).map((picture) => (
         <Pictured key={picture.file} picture={picture} />
       ))}
 
-      {/* Set slightly out of focus, as in the design. */}
-      <Placed place={{ m: [53, 674, 160], d: [233, 735, 361] }} className="pointer-events-none">
-        <p className="font-medium leading-[normal] whitespace-pre text-[#efefef] blur-[1px]">
-          <span className="block text-[16px] md:text-[clamp(16px,calc(30*var(--u)),30px)]">absence met</span>
-          <span className="block text-[20px] md:text-[clamp(20px,calc(32*var(--u)),32px)]">
-            {"with      "}
-            <span className="font-bold line-through">isolation</span>
+      {/*
+        Set slightly out of focus, as in the design. The design's face (Neue
+        Haas Text) runs wider than the Display cut used here, so the sizes are
+        a touch larger to cover the same width; "isolation" starts 3.5em in,
+        over the photo.
+      */}
+      <Placed place={{ m: [53, 679, 165], d: [233, 735, 380] }} className="pointer-events-none">
+        <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef] blur-[1px] tracking-[0.01em]">
+          <span className="block text-[17px] md:text-[clamp(17px,calc(32.5*var(--u)),32.5px)]">{inline(t.blueprintAbsence)}</span>
+          <span className="block text-[21.5px] md:text-[clamp(21.5px,calc(34.5*var(--u)),34.5px)]">
+            <span className="inline-block w-[3.5em]">{inline(t.blueprintWith)}</span>
+            <span className="font-bold line-through">{inline(t.blueprintIsolation, "font-black")}</span>
           </span>
         </p>
       </Placed>
 
       <Placed place={{ d: [729, 580, 162] }} className="text-center">
         <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef]" style={{ fontSize: fs(20, 14) }}>
-          THE BLUEPRINT
+          <Lines lines={name} strong="font-black" />
         </p>
       </Placed>
 
@@ -788,7 +805,7 @@ function BlueprintCollage() {
   );
 }
 
-function StationsOfComfortCollage() {
+function StationsOfComfortCollage({ t }: CollageProps) {
   return (
     <>
       {COMFORT_PICTURES.map((picture) => (
@@ -805,15 +822,13 @@ function StationsOfComfortCollage() {
 
       <Placed place={{ m: [66, 665, 300], d: [242, 826, 460] }}>
         <p className="font-normal leading-[normal] text-[#efefef] text-[14px] md:text-[clamp(16px,calc(24*var(--u)),24px)]">
-          <span className="block">Ritualistic simplicity.</span>
-          <span className="block">Testing life early.</span>
-          <span className="block font-bold">Places designed to design us in return.</span>
+          <Lines lines={t.comfortVerse} />
         </p>
       </Placed>
 
       <Placed place={{ m: [179, 1135, 200], d: [890, 1005, 300] }}>
         <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef] text-[12px] md:text-[clamp(13px,calc(16*var(--u)),16px)]">
-          …with smoke and a few bottles.
+          {inline(t.comfortSmoke)}
         </p>
       </Placed>
       <Placed place={{ m: [266, 1154.3, 81, 41], d: [1042, 1032.3, 80.2, 40] }} className="pointer-events-none">
@@ -829,7 +844,7 @@ const SQUARES: Place[] = [
   { m: [158, 898, 19, 19], d: [974, 611, 44, 39] },
 ];
 
-function SymmetricaCollage() {
+function SymmetricaCollage({ t, name }: CollageProps) {
   return (
     <>
       {/* The white offset shadow sits under the photo, which is blended (hard light) with the black. */}
@@ -845,9 +860,7 @@ function SymmetricaCollage() {
 
       <Placed place={{ m: [29, 693, 160], d: [178, 739, 240] }}>
         <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[17px] md:text-[clamp(17px,calc(24*var(--u)),24px)]">
-          <span className="block">I TURN LEFT</span>
-          <span className="block">AND HERE I AM</span>
-          <span className="block underline underline-offset-[0.12em]">AGAIN</span>
+          <Lines lines={t.symmetricaVerse} />
         </p>
       </Placed>
 
@@ -865,7 +878,7 @@ function SymmetricaCollage() {
       ))}
       <Placed place={{ d: [1096.5, 616, 200] }} className="text-center">
         <p className="font-bold leading-[normal] whitespace-nowrap text-[#efefef]" style={{ fontSize: fs(24, 16) }}>
-          SYMMETRICA
+          <Lines lines={name} strong="font-black" />
         </p>
       </Placed>
 
@@ -875,7 +888,7 @@ function SymmetricaCollage() {
       </Placed>
       <Placed place={{ m: [219, 1144, 150], d: [1147, 943, 208] }}>
         <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[16px] md:text-[clamp(16px,calc(24*var(--u)),24px)]">
-          line of reason
+          {inline(t.symmetricaReason)}
         </p>
       </Placed>
 
@@ -914,7 +927,7 @@ function Footer({ y, children }: { y: number; children: ReactNode }) {
   );
 }
 
-function AliensAndHeronsCollage() {
+function AliensAndHeronsCollage({ t, name }: CollageProps) {
   return (
     <>
       {ALIENS_PICTURES.map((picture) => (
@@ -923,18 +936,17 @@ function AliensAndHeronsCollage() {
 
       <Placed place={{ m: [38, 846, 330], d: [335, 545, 420] }}>
         <p className="font-normal leading-[normal] text-white text-[14px] md:font-medium md:text-[clamp(14px,calc(20*var(--u)),20px)]">
-          <span className="block">Environmental mood-setting objects</span>
-          <span className="block">for a collective life that no longer exists.</span>
+          <Lines lines={t.aliensVerse} />
         </p>
       </Placed>
 
       <Placed place={{ m: [29, 1085, 340], d: [192.9, 861.1, 540] }}>
         <p className="font-bold whitespace-nowrap text-white leading-[calc(30*var(--m))] md:leading-[calc(30*var(--u))]">
           <span className="block">
-            <span className="text-[calc(36*var(--m))] md:text-[calc(48*var(--u))]">ABSTRACT</span>{" "}
-            <span className="text-[calc(18*var(--m))] md:text-[calc(24*var(--u))]">ENOUGH</span>
+            <span className="text-[calc(36*var(--m))] md:text-[calc(48*var(--u))]">{inline(t.aliensAbstract, "font-black")}</span>{" "}
+            <span className="text-[calc(18*var(--m))] md:text-[calc(24*var(--u))]">{inline(t.aliensEnough, "font-black")}</span>
           </span>
-          <span className="block text-[calc(18*var(--m))] md:text-[calc(24*var(--u))]">TO FEEL MODERN</span>
+          <span className="block text-[calc(18*var(--m))] md:text-[calc(24*var(--u))]">{inline(t.aliensModern, "font-black")}</span>
         </p>
       </Placed>
       {/* The hand-drawn underline under MODERN. */}
@@ -942,13 +954,13 @@ function AliensAndHeronsCollage() {
       <Pictured picture={ALIENS_POWER} />
 
       <SideTitle place={{ d: [1365, 610, 29, 257] }} size={24}>
-        ALIENS AND HERONS
+        {inline(name.join(" "), "font-bold")}
       </SideTitle>
     </>
   );
 }
 
-function PhilosophyOfFormCollage() {
+function PhilosophyOfFormCollage({ t, name }: CollageProps) {
   const scribble = (file: string, place: Place) => (
     <Placed place={place} className="pointer-events-none">
       <Art picture={{ file, alt: "", layer: "scribble", place, lettering: true }} sizes="110px" />
@@ -963,44 +975,44 @@ function PhilosophyOfFormCollage() {
       <Rule place={{ m: [131, 770, 195, 10], d: [717, 484, 411, 15] }} />
       <Placed place={{ m: [216, 801, 150], d: [952, 529, 251] }}>
         <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[17px] md:text-[clamp(17px,calc(24*var(--u)),24px)]">
-          <span className="block">FUNCTION</span>
-          <span className="block">PROJECTED</span>
-          <span className="block">ONTO LIVES</span>
+          <Lines lines={t.formFunction} />
         </p>
       </Placed>
       {scribble("room-08-scribble-1.webp", { m: [212.7, 860, 59.2, 11.2], d: [957, 624.8, 109.6, 20.7] })}
 
       <Placed place={{ m: [264, 993, 120], d: [1062, 824, 132] }}>
         <p className="font-normal leading-[normal] whitespace-nowrap text-white text-[14px] md:text-[clamp(14px,calc(16*var(--u)),16px)]">
-          <span className="block">Emotional life</span>
-          <span className="block">as an overlay.</span>
+          <Lines lines={t.formOverlay} />
         </p>
       </Placed>
       {scribble("room-08-scribble-2.webp", { m: [306.4, 1020.5, 69.8, 21.6], d: [1097.5, 860.5, 87, 26.9] })}
 
       <Placed place={{ m: [51, 1128, 160], d: [647, 929, 165] }}>
         <p className="font-medium leading-[normal] whitespace-nowrap text-white underline underline-offset-[0.12em] text-[17px] md:text-[clamp(17px,calc(20*var(--u)),20px)]">
-          <span className="block">Concrete</span>
-          <span className="block">planted</span>
-          <span className="block">in the ground.</span>
+          <Lines lines={t.formConcrete} />
         </p>
       </Placed>
 
-      <Placed place={{ d: [802.2, 593.3, 401, 446.7] }} className="pointer-events-none mix-blend-exclusion">
+      {/*
+        The abstract brush line over the lower photos. Phones get it too (Andy's
+        notes), scaled with the photos as on desktop and set a little to the
+        left so it passes beside "Emotional life", not through it.
+      */}
+      <Placed place={{ m: [80, 838.3, 274.9, 306.2], d: [802.2, 593.3, 401, 446.7] }} className="pointer-events-none mix-blend-exclusion">
         <Art
           picture={{ file: "room-08-thick-lines.webp", alt: "", layer: "thick lines 1", place: {}, lettering: true }}
-          sizes="28vw"
+          sizes="(min-width: 768px) 28vw, 62vw"
         />
       </Placed>
 
       <SideTitle place={{ d: [1362, 592, 24, 232] }} size={20}>
-        PHILOSOPHY OF FORM
+        {inline(name.join(" "), "font-bold")}
       </SideTitle>
     </>
   );
 }
 
-function TheSignaturesCollage() {
+function TheSignaturesCollage({ t, name }: CollageProps) {
   return (
     <>
       {SIGNATURES_PICTURES.map((picture) => (
@@ -1009,14 +1021,14 @@ function TheSignaturesCollage() {
 
       <Placed place={{ m: [177, 735, 150], d: [857, 493, 160] }}>
         <p className="font-normal leading-[22px] whitespace-nowrap text-white text-[14px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">
-          Hear me out…
+          {inline(t.signaturesHear)}
         </p>
       </Placed>
 
       <Placed place={{ m: [126, 929, 200], d: [783.3, 770, 300] }}>
         <p className="font-medium whitespace-nowrap text-white leading-[18px]">
-          <span className="block text-[20px] md:text-[clamp(20px,calc(25*var(--u)),25px)]">MARK-MAKING</span>
-          <span className="block text-[13px] md:text-[clamp(13px,calc(18*var(--u)),18px)]">RAW HAND AS THE MAIN TOOL</span>
+          <span className="block text-[20px] md:text-[clamp(20px,calc(25*var(--u)),25px)]">{inline(t.signaturesMarking)}</span>
+          <span className="block text-[13px] md:text-[clamp(13px,calc(18*var(--u)),18px)]">{inline(t.signaturesRaw)}</span>
         </p>
       </Placed>
       <Pictured
@@ -1032,9 +1044,9 @@ function TheSignaturesCollage() {
 
       <Placed place={{ m: [215, 1105, 150], d: [906, 998, 164] }}>
         <p className="font-bold whitespace-nowrap text-white">
-          <span className="block text-[14px] leading-[20px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">speaking</span>
+          <span className="block text-[14px] leading-[20px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">{inline(t.signaturesSpeaking, "font-black")}</span>
           <span className="block text-[16px] leading-[20px] md:text-[clamp(16px,calc(20*var(--u)),20px)] md:leading-[calc(25*var(--u))]">
-            in dripping ink
+            {inline(t.signaturesInk, "font-black")}
           </span>
           <span aria-hidden className="block text-[40px] leading-[20px] md:text-[clamp(40px,calc(50*var(--u)),50px)]">
             . . .
@@ -1064,15 +1076,15 @@ function TheSignaturesCollage() {
 
       <Placed place={{ d: [526, 806, 300] }}>
         <p className="font-bold leading-[normal] whitespace-nowrap text-[#efefef]" style={{ fontSize: fs(32, 20) }}>
-          <span className="block">THE</span>
-          <span className="block">SIGNATURES</span>
+          {/* "THE / SIGNATURES": a one-line name breaks after its first word, as in the design. */}
+          <Lines lines={name.length > 1 ? name : name[0].split(/ (.*)/).filter(Boolean)} strong="font-black" />
         </p>
       </Placed>
     </>
   );
 }
 
-function FunkceCollage() {
+function FunkceCollage({ t }: CollageProps) {
   return (
     <>
       {FUNKCE_PICTURES.map((picture) => (
@@ -1081,16 +1093,14 @@ function FunkceCollage() {
 
       <Placed place={{ m: [47, 801, 330], d: [785, 493, 460] }}>
         <p className="font-normal leading-[normal] whitespace-nowrap text-white text-[14px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">
-          <span className="block">So you found what was there:</span>
-          <span className="block">life as an ordinary, everyday function…</span>
-          <span className="mt-[1.2em] block font-bold">With just a couple million layers in between.</span>
+          <Lines lines={t.funkceVerse} />
+          <span className="mt-[1.2em] block font-bold">{inline(t.funkceBold, "font-black")}</span>
         </p>
       </Placed>
 
       <Placed place={{ m: [194, 1097, 180], d: [1070, 933, 280] }}>
         <p className="font-medium whitespace-nowrap text-white text-[16px] leading-[20px] md:text-[clamp(16px,calc(24*var(--u)),24px)] md:leading-[calc(30*var(--u))]">
-          <span className="block">UNTIL YOUR NEXT</span>
-          <span className="block">UTOPIAN DREAM</span>
+          <Lines lines={t.funkceDream} />
         </p>
       </Placed>
     </>
@@ -1104,6 +1114,7 @@ function Pictured({ picture }: { picture: Picture }) {
       className={`${picture.lettering ? "pointer-events-none" : ""} ${picture.blend ? BLEND[picture.blend] : ""}`}
     >
       <Art picture={picture} sizes="(min-width: 768px) 30vw, 70vw" />
+      {picture.noise && <span aria-hidden className="room-noise" />}
     </Placed>
   );
 }
@@ -1115,7 +1126,9 @@ function Pictured({ picture }: { picture: Picture }) {
  * that plays the room's track. Both layouts are absolute collages measured
  * in their own artboard's units (see .room-stage in globals.css).
  */
-export function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
+export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
+  const { texts: t } = await getContent();
+  const collage: CollageProps = { t, name: room.titleLines.map((line) => line.toUpperCase()) };
   const staircase = `/room/${room.slug}/staircase`;
   const layout = LAYOUTS[room.collage];
   const tape: Picture = {
@@ -1137,7 +1150,7 @@ export function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
       <div className="mx-auto w-full max-w-[1440px] [container-type:inline-size]">
         <RoomHeader
           tone="dark"
-          label="The Staircase"
+          label={plainText(t.roomStaircase)}
           href={staircase}
           // Figma "01 — … (mobile)": "The / Staircase" at 35px from the left and
           // 45px from the top, "Public" 32px from the right and 55px down.
@@ -1157,7 +1170,7 @@ export function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
           {/* Desktop: the design's width for the line (Figma sets it in the wider Text Pro); phones: 15 px. */}
           <Placed place={layout.touch} className="text-center">
             <p className="font-normal leading-[normal] text-[#efefef]" style={{ fontSize: `clamp(15px, calc(26.7 * var(--u)), 26.7px)` }}>
-              TOUCH THE TAPE
+              {inline(t.roomTouch)}
             </p>
           </Placed>
 
@@ -1178,29 +1191,32 @@ export function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
 
           <Placed place={layout.intro}>
             <p className="font-normal leading-[normal] text-[#efefef] text-[13px] md:text-[clamp(14px,calc(24*var(--u)),24px)]">
-              No. {room.garmentNo} / DEPARTURES 1322
+              No. {room.garmentNo} / {inline(t.roomCollection)}
             </p>
             <h1 id="room-title" className="sr-only">
               Listening Room — {plainText(room.titleLines.join(" "))}
             </h1>
             <RoomCurrentLine
               lines={room.lyrics}
-              maxLines={layout.lyricLines ?? [5, 4]}
+              // At most four lines at a time (fewer is better): a longer line is set smaller.
+              maxLines={layout.lyricLines ?? [4, 4]}
               // Scales with the collage, so a line wraps the same way at every width.
-              className="mt-[calc(15*var(--m))] w-[calc(220*var(--m))] text-[calc(24*var(--m))] leading-[1.1] font-bold uppercase md:mt-[calc(13*var(--u))] md:w-[calc(333*var(--u))] md:text-[calc(40*var(--u))]"
+              // Phones get the width of the screen's text column (290 of 390), so
+              // short words like "THE" don't end up on a line of their own.
+              className="mt-[calc(15*var(--m))] w-[calc(290*var(--m))] text-[calc(24*var(--m))] leading-[1.1] font-bold text-balance uppercase md:mt-[calc(13*var(--u))] md:w-[calc(333*var(--u))] md:text-[calc(40*var(--u))]"
             />
           </Placed>
 
           {room.collage === "pelican" && <PelicanCollage room={room} />}
-          {room.collage === "paper-walls" && <PaperWallsCollage />}
-          {room.collage === "blueprint" && <BlueprintCollage />}
-          {room.collage === "soviet-sunset" && <SovietSunsetCollage />}
-          {room.collage === "stations-of-comfort" && <StationsOfComfortCollage />}
-          {room.collage === "symmetrica" && <SymmetricaCollage />}
-          {room.collage === "aliens-and-herons" && <AliensAndHeronsCollage />}
-          {room.collage === "philosophy-of-form" && <PhilosophyOfFormCollage />}
-          {room.collage === "the-signatures" && <TheSignaturesCollage />}
-          {room.collage === "funkce" && <FunkceCollage />}
+          {room.collage === "paper-walls" && <PaperWallsCollage {...collage} />}
+          {room.collage === "blueprint" && <BlueprintCollage {...collage} />}
+          {room.collage === "soviet-sunset" && <SovietSunsetCollage {...collage} />}
+          {room.collage === "stations-of-comfort" && <StationsOfComfortCollage {...collage} />}
+          {room.collage === "symmetrica" && <SymmetricaCollage {...collage} />}
+          {room.collage === "aliens-and-herons" && <AliensAndHeronsCollage {...collage} />}
+          {room.collage === "philosophy-of-form" && <PhilosophyOfFormCollage {...collage} />}
+          {room.collage === "the-signatures" && <TheSignaturesCollage {...collage} />}
+          {room.collage === "funkce" && <FunkceCollage {...collage} />}
           {layout.footerY && (
             <Footer y={layout.footerY}>
               {room.garmentNo} / {inline(room.titleLines.join(" ").toUpperCase(), "font-black")}
@@ -1212,7 +1228,7 @@ export function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
               href={staircase}
               className="text-[15px] leading-[normal] font-normal uppercase text-[#efefef] underline decoration-from-font [text-decoration-skip-ink:none] [text-underline-position:from-font] transition-opacity hover:opacity-70 md:text-[clamp(15px,calc(24*var(--u)),24px)]"
             >
-              Exit to the Staircase
+              {inline(t.roomExit, "font-bold", { links: false })}
             </Link>
           </Placed>
         </main>

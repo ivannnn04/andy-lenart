@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
-import { adminPassword, isAdmin } from "@/lib/admin/auth";
+import { adminPassword, isAdmin, passwordChangedAt } from "@/lib/admin/auth";
 
 export const metadata: Metadata = { title: "Sign in · Admin", robots: { index: false, follow: false } };
 
 export default async function LoginPage() {
   if (await isAdmin()) redirect("/admin");
-  const configured = Boolean(adminPassword());
+  const configured = Boolean(adminPassword() || (await passwordChangedAt()));
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#f6f6f3] px-4 font-ui">
       <div className="w-full max-w-sm rounded-xl border border-[#e4e4e0] bg-white p-8">

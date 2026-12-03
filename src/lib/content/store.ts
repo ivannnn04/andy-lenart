@@ -4,6 +4,7 @@ import { DEFAULT_CONTENT } from "./defaults";
 import { getStorage } from "./storage";
 import { fromLegacy, withCurrentDefaults, withCurrentOrder, withCurrentPrivacy } from "./legacy";
 import { filterWords, garment as normalizeGarment } from "./normalize";
+import { normalizeTexts } from "./texts";
 import type { Room, SiteContent } from "./types";
 
 const KEY = "content";
@@ -27,6 +28,8 @@ async function readContent(): Promise<SiteContent> {
       : Array.isArray(stored?.garments)
         ? withCurrentOrder(stored.garments.map(normalizeGarment).map(withCurrentDefaults))
         : DEFAULT_CONTENT.garments,
+    // Texts added later come from the design's wording until changed.
+    texts: normalizeTexts(stored?.texts),
   };
 }
 

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { RichText } from "@/components/RichText";
+import { useTexts } from "@/components/TextsProvider";
 
 type Item = { title: string; body?: string };
 
@@ -11,6 +12,7 @@ type Item = { title: string; body?: string };
  * fades in slightly after it starts opening.
  */
 export function Accordion({ items }: { items: Item[] }) {
+  const t = useTexts();
   const [open, setOpen] = useState<number | null>(null);
   const baseId = useId();
 
@@ -52,7 +54,7 @@ export function Accordion({ items }: { items: Item[] }) {
               <div className="overflow-hidden">
                 {/* Shown as typed in the admin: paragraphs, line breaks, "-" lists and **bold**. */}
                 <RichText
-                  text={item.body ?? "Details coming soon."}
+                  text={item.body ?? t.garmentDetailsSoon}
                   gap="0.85em"
                   strongClass="font-bold text-ink"
                   className={`pt-2 pb-1 text-[14px] font-normal leading-[1.5] text-body transition-[opacity,translate] duration-[600ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${

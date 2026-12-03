@@ -7,7 +7,9 @@ import { Arrow } from "@/components/Arrow";
 import type { GarmentImage } from "@/lib/content/types";
 import { sendRequest } from "@/app/actions";
 import { emailError } from "@/lib/validate";
-import { inline } from "@/lib/inline";
+import { inline, plainText } from "@/lib/inline";
+import { useTexts } from "@/components/TextsProvider";
+import type { SiteTexts } from "@/lib/content/texts";
 
 const buttonClass =
   "flex w-full items-center justify-center bg-ink px-7 py-[18px] text-[13px] font-medium uppercase tracking-[0.08em] whitespace-nowrap text-white shadow-[inset_0_0_0_1px_#1a1a1a] transition-colors duration-300 hover:bg-white hover:text-ink motion-reduce:transition-none";
@@ -17,17 +19,11 @@ const fieldInput =
 const outlineButtonClass =
   "flex w-full items-center justify-center border border-ink px-7 py-[18px] text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-ink transition-colors duration-300 hover:bg-ink hover:text-white motion-reduce:transition-none";
 
-// What happens after a request is sent (Figma "06 — Inquiry sent").
-const NEXT_STEPS: { title: string; lines: string[] }[] = [
-  { title: "Review", lines: ["If selected, you will receive an email with next steps."] },
-  {
-    title: "Payment & production",
-    lines: ["Completed via private link.", "Each piece is made to order in London. Allow\u00a04–\u20606\u00a0weeks."],
-  },
-  {
-    title: "Arrival",
-    lines: ["Includes your garment and access keyword to enter your private Listening Room."],
-  },
+// What happens after a request is sent (Figma "06 — Inquiry sent"); the wording is in Admin → Texts.
+const nextSteps = (t: SiteTexts): { title: string; lines: string[] }[] => [
+  { title: t.requestReviewTitle, lines: [t.requestSentText] },
+  { title: t.requestPaymentTitle, lines: [t.requestPayment, t.requestMadeToOrder] },
+  { title: t.requestArrivalTitle, lines: [t.requestIncludes] },
 ];
 
 const errorText = "text-[13px] leading-[1.4] text-error";
@@ -35,13 +31,13 @@ const errorText = "text-[13px] leading-[1.4] text-error";
 type Field = "name" | "city" | "email" | "consent";
 type Errors = Partial<Record<Field, string>>;
 
-function validate(data: FormData): Errors {
+function validate(data: FormData, t: SiteTexts): Errors {
   const value = (name: string) => String(data.get(name) ?? "").trim();
   const errors: Errors = {};
-  if (!value("name")) errors.name = "Please enter your name.";
-  if (!value("city")) errors.city = "Please enter your city.";
+  if (!value("name")) errors.name = plainText(t.requestNameError);
+  if (!value("city")) errors.city = plainText(t.requestCityError);
   errors.email = emailError(value("email"));
-  if (!data.get("consent")) errors.consent = "Please confirm this to send your request.";
+  if (!data.get("consent")) errors.consent = plainText(t.requestConsentError);
   return errors;
 }
 
@@ -75,6 +71,7 @@ export function RequestDrawer({
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const id = useId();
+  const t = useTexts();
 
   const open = () => {
     setSent(false);
@@ -86,14 +83,14 @@ export function RequestDrawer({
   const close = () => dialog.current?.close();
 
   const recheck = (e: FormEvent<HTMLFormElement>) => {
-    if (attempted) setErrors(validate(new FormData(e.currentTarget)));
+    if (attempted) setErrors(validate(new FormData(e.currentTarget), t));
   };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const found = validate(data);
+    const found = validate(data, t);
     setAttempted(true);
     setErrors(found);
     const first = (["name", "city", "email", "consent"] as const).find((f) => found[f]);
@@ -110,7 +107,7 @@ export function RequestDrawer({
       city: field("city"),
       email: field("email"),
       message: field("message"),
-    }).catch(() => ({ ok: false as const, error: "Something went wrong — please try again." }));
+    }).catch(() => ({ ok: false as const, error: plainText(t.requestFailed) }));
     setSending(false);
     if (!result.ok) {
       setFailure(result.error);
@@ -137,7 +134,7 @@ export function RequestDrawer({
   return (
     <>
       <button type="button" onClick={open} aria-haspopup="dialog" className={buttonClass}>
-        Request this piece
+        {inline(t.garmentRequest, "font-bold", { links: false })}
         <Arrow className="ml-[0.65em]" />
       </button>
 
@@ -168,12 +165,12 @@ export function RequestDrawer({
             <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-8 text-ink md:px-12 md:py-10">
             <div className="flex items-start justify-between">
               <p className="text-[12px] leading-[normal] font-semibold uppercase tracking-[0.12em] text-muted">
-                {sent ? "Request sent" : "Request"}
+                {inline(sent ? t.requestSentLabel : t.requestLabel)}
               </p>
               <button
                 type="button"
                 onClick={close}
-                aria-label="Close"
+                aria-label={plainText(t.menuClose)}
                 className="-m-2 p-2 transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-black"
               >
                 <svg aria-hidden viewBox="0 0 14 14" className="size-3.5" stroke="currentColor" strokeWidth="1.4">
@@ -194,20 +191,20 @@ export function RequestDrawer({
             {sent ? (
               <div className="mt-4 flex flex-col gap-6" role="status">
                 <h2 id={`${id}-title`} className="text-[32px] leading-[1.2] font-semibold">
-                  Your request has been received
+                  {inline(t.requestSentTitle, "font-bold")}
                 </h2>
                 <ol className="flex flex-col gap-6">
-                  {NEXT_STEPS.map((step, i) => (
+                  {nextSteps(t).map((step, i) => (
                     <li key={step.title} className="flex items-start gap-5 border-t border-[#d9d9d9] pt-4">
                       <span aria-hidden className="w-[1ch] text-[28px] leading-[normal] font-bold text-[#bfbfbf]">
                         {i + 1}
                       </span>
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="text-[17px] leading-[normal] font-semibold">{step.title}</p>
+                        <p className="text-[17px] leading-[normal] font-semibold">{inline(step.title, "font-bold")}</p>
                         <p className="text-[14px] leading-[1.5] text-muted">
                           {step.lines.map((line, j) => (
                             <span key={j} className="block">
-                              {line}
+                              {inline(line)}
                             </span>
                           ))}
                         </p>
@@ -216,24 +213,24 @@ export function RequestDrawer({
                   ))}
                 </ol>
                 <Link href="/#collection" onClick={close} className={`${outlineButtonClass} mt-3.5`}>
-                  Back to the collection
+                  {inline(t.requestBack, "font-bold", { links: false })}
                 </Link>
               </div>
             ) : (
               <>
                 <h2 id={`${id}-title`} className="text-[28px] leading-[normal] font-semibold">
-                  Why this garment?
+                  {inline(t.requestWhy, "font-bold")}
                 </h2>
 
                 <form noValidate onSubmit={submit} onChange={recheck} className="flex flex-col gap-6">
                   <div className="grid grid-cols-2 gap-4 max-[480px]:grid-cols-1 max-[480px]:gap-6">
                     <label className="flex min-w-0 flex-col gap-2">
-                      <span className={fieldLabel}>Name</span>
+                      <span className={fieldLabel}>{inline(t.requestName)}</span>
                       <input
                         name="name"
                         required
                         autoComplete="name"
-                        placeholder="Your name"
+                        placeholder={plainText(t.requestNamePlaceholder)}
                         aria-invalid={!!errors.name || undefined}
                         aria-describedby={errors.name ? `${id}-name-error` : undefined}
                         className={fieldInput}
@@ -245,12 +242,12 @@ export function RequestDrawer({
                       )}
                     </label>
                     <label className="flex min-w-0 flex-col gap-2">
-                      <span className={fieldLabel}>City</span>
+                      <span className={fieldLabel}>{inline(t.requestCity)}</span>
                       <input
                         name="city"
                         required
                         autoComplete="address-level2"
-                        placeholder="London"
+                        placeholder={plainText(t.requestCityPlaceholder)}
                         aria-invalid={!!errors.city || undefined}
                         aria-describedby={errors.city ? `${id}-city-error` : undefined}
                         className={fieldInput}
@@ -263,13 +260,13 @@ export function RequestDrawer({
                     </label>
                   </div>
                   <label className="flex flex-col gap-2">
-                    <span className={fieldLabel}>Email</span>
+                    <span className={fieldLabel}>{inline(t.requestEmail)}</span>
                     <input
                       name="email"
                       type="email"
                       required
                       autoComplete="email"
-                      placeholder="you@email.com"
+                      placeholder={plainText(t.requestEmailPlaceholder)}
                       aria-invalid={!!errors.email || undefined}
                       aria-describedby={errors.email ? `${id}-email-error` : undefined}
                       className={fieldInput}
@@ -281,11 +278,11 @@ export function RequestDrawer({
                     )}
                   </label>
                   <label className="flex flex-col gap-2">
-                    <span className={fieldLabel}>Message</span>
+                    <span className={fieldLabel}>{inline(t.requestMessage)}</span>
                     <textarea
                       name="message"
                       rows={3}
-                      placeholder="What draws you in? Share why you want to be part of this movement"
+                      placeholder={plainText(t.requestMessagePlaceholder)}
                       className={`${fieldInput} min-h-[114px] resize-y`}
                     />
                   </label>
@@ -312,7 +309,7 @@ export function RequestDrawer({
                           <path d="M4.5 9.5l3 3 6-7" />
                         </svg>
                       </span>
-                      I understand order approval and payment details are handled via email.
+                      <span>{inline(t.requestConsent)}</span>
                     </label>
                     {errors.consent && (
                       <span id={`${id}-consent-error`} className={`${errorText} pl-[30px]`}>
@@ -327,15 +324,14 @@ export function RequestDrawer({
                     </p>
                   )}
                   <button type="submit" disabled={sending} className={`${buttonClass} disabled:opacity-60`}>
-                    Submit request
+                    {inline(t.requestSubmit, "font-bold", { links: false })}
                     <Arrow className="ml-[0.65em]" />
                   </button>
                 </form>
 
                 {/* One line in the design (Light, 13px); where it has to wrap (phones, narrow windows), the lines are evened out so no word is left alone. */}
                 <p className="text-[13px] leading-[1.4] font-light text-balance text-muted lg:tracking-[-0.012em] lg:whitespace-nowrap">
-                  Each request is read personally. If selected, you will receive an email to
-                  complete your purchase.
+                  {inline(t.requestNote, "font-medium")}
                 </p>
               </>
             )}

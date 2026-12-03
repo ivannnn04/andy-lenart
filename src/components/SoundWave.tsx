@@ -18,7 +18,8 @@ export function SoundWave({ className, style, children }: { className?: string; 
       aria-pressed={available ? playing : undefined}
       aria-label={available ? (playing ? "Stop the music" : "Play the music") : undefined}
       title={available ? (playing ? "Sound off" : "Sound on") : undefined}
-      className={`sound-wave block cursor-pointer disabled:cursor-default ${playing ? "is-playing" : ""} ${className ?? ""}`}
+      // touch-manipulation: a tap acts at once on phones and tablets (no wait for a double-tap zoom).
+      className={`sound-wave block cursor-pointer touch-manipulation select-none disabled:cursor-default ${playing ? "is-playing" : ""} ${className ?? ""}`}
       style={style}
     >
       {children}

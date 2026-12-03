@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import type { NavItem } from "@/lib/content/types";
 import { inline } from "@/lib/inline";
+import { useTexts } from "@/components/TextsProvider";
 
 const barText = "text-[16px] leading-[normal] font-medium uppercase";
 
@@ -48,6 +49,7 @@ export function MobileNav({
   const dark = tone === "dark";
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
+  const t = useTexts();
   const path = usePathname();
 
   const bar = (button: ReactNode) => (
@@ -108,7 +110,7 @@ export function MobileNav({
             aria-haspopup="dialog"
             className={`${barText} link-draw relative z-10 shrink-0`}
           >
-            Public
+            {inline(t.menuOpen, "font-bold", { links: false })}
           </button>
           {buttonExtra}
         </span>,
@@ -121,7 +123,7 @@ export function MobileNav({
       >
         {bar(
           <button type="button" onClick={close} className={`${barText} link-draw shrink-0`}>
-            Close
+            {inline(t.menuClose, "font-bold", { links: false })}
           </button>,
         )}
         <nav aria-label="Primary" className={`pt-10 ${inset}`}>

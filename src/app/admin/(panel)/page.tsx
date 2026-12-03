@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { passwordChangedAt } from "@/lib/admin/auth";
 import { uploadMode } from "@/lib/admin/media";
 import { canMoveToSupabase } from "@/lib/admin/move-to-supabase";
 import { MoveToSupabase } from "@/components/admin/MoveToSupabase";
@@ -33,6 +34,7 @@ function Check({ ok, title, children }: { ok: boolean; title: string; children: 
 }
 
 export default async function Dashboard() {
+  const changedAt = await passwordChangedAt();
   const storage = getStorage();
   const uploads = uploadMode();
   const [content, requests, subscribers, marks] = await Promise.all([
@@ -125,10 +127,12 @@ export default async function Dashboard() {
                   ? "Photos and audio you upload are stored and served by Vercel Blob."
                   : "Connect Supabase (above) to upload photos and audio."}
             </Check>
-            <Check ok={Boolean(process.env.ADMIN_PASSWORD)} title="Admin password">
-              {process.env.ADMIN_PASSWORD
-                ? "Set with ADMIN_PASSWORD."
-                : "Using the development password “admin”. Set ADMIN_PASSWORD in Vercel before going live."}
+            <Check ok={Boolean(process.env.ADMIN_PASSWORD || changedAt)} title="Admin password">
+              {changedAt
+                ? "Changed in Settings (it replaces ADMIN_PASSWORD)."
+                : process.env.ADMIN_PASSWORD
+                  ? "Set with ADMIN_PASSWORD. It can be changed in Settings."
+                  : "Using the development password “admin”. Set ADMIN_PASSWORD in Vercel before going live."}
             </Check>
             <Check ok={roomSecret} title="Room access secret">
               {roomSecret

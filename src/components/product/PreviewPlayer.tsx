@@ -24,9 +24,6 @@ const MAX_VOLUME = 0.45;
 const FADE_IN = 0.5;
 const FADE_OUT = 1.5;
 
-// Starting one preview pauses any other one on the page.
-const PLAY_EVENT = "preview:play";
-
 /** "0:30" → 30 (a fallback length until the file's own has loaded). */
 const toSeconds = (clock: string) => {
   const m = clock.trim().match(/^(\d+):(\d{1,2})$/);
@@ -54,8 +51,10 @@ export function usePreviewAudio() {
       el.currentTime = 0;
       setTime(0);
     };
+    // Any other sound starting on the page (another preview, or the background
+    // track from the header's sound wave) stops this one.
     const onOtherPlay = (e: Event) => {
-      if (e.target !== el && !el.paused) {
+      if (e.target !== el && e.target instanceof HTMLMediaElement && !el.paused) {
         el.pause();
         setPlaying(false);
       }
@@ -64,11 +63,12 @@ export function usePreviewAudio() {
     if (el.readyState >= 1) onMeta();
     el.addEventListener("loadedmetadata", onMeta);
     el.addEventListener("ended", onEnd);
-    document.addEventListener(PLAY_EVENT, onOtherPlay);
+    // "play" doesn't bubble: listen while it travels down to the element.
+    document.addEventListener("play", onOtherPlay, true);
     return () => {
       el.removeEventListener("loadedmetadata", onMeta);
       el.removeEventListener("ended", onEnd);
-      document.removeEventListener(PLAY_EVENT, onOtherPlay);
+      document.removeEventListener("play", onOtherPlay, true);
     };
   }, []);
 
@@ -93,7 +93,6 @@ export function usePreviewAudio() {
     if (el.paused) {
       from.current = el.currentTime;
       el.volume = 0;
-      el.dispatchEvent(new Event(PLAY_EVENT, { bubbles: true }));
       void el.play();
       setPlaying(true);
     } else {

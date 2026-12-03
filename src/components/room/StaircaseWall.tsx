@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { leaveMark, reportMark } from "@/app/actions";
 import { MAX_MARK_LENGTH, type PublicMark as Mark } from "@/lib/content/types";
+import type { SiteTexts } from "@/lib/content/texts";
+import { useTexts } from "@/components/TextsProvider";
+import { inline, plainText } from "@/lib/inline";
 
 // Marks left on this device, when no store is connected to share them.
 const STORAGE_KEY = "staircase-marks";
@@ -11,14 +14,14 @@ const REPORTED_KEY = "staircase-reported";
 
 type Errors = Partial<Record<"name" | "city" | "text", string>>;
 
-function validate(data: FormData): Errors {
+function validate(data: FormData, t: SiteTexts): Errors {
   const value = (name: string) => String(data.get(name) ?? "").trim();
   const errors: Errors = {};
-  if (!value("name")) errors.name = "Add a nickname.";
-  if (!value("city")) errors.city = "Add your city.";
+  if (!value("name")) errors.name = plainText(t.staircaseNameError);
+  if (!value("city")) errors.city = plainText(t.staircaseCityError);
   const text = value("text");
-  if (!text) errors.text = "Write a thought first.";
-  else if (text.length > MAX_MARK_LENGTH) errors.text = `Keep it under ${MAX_MARK_LENGTH} characters.`;
+  if (!text) errors.text = plainText(t.staircaseTextError);
+  else if (text.length > MAX_MARK_LENGTH) errors.text = plainText(t.staircaseTooLong).replace("{max}", String(MAX_MARK_LENGTH));
   return errors;
 }
 
@@ -45,6 +48,7 @@ const PHONE_INDENTS = [0, 111, 9, 57, 9, 39, 143, 0, 46, 0];
  */
 export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMarks: Mark[] }) {
   const sheet = useRef<HTMLDialogElement>(null);
+  const t = useTexts();
   const [mine, setMine] = useState<Mark[]>([]);
   const [fresh, setFresh] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -68,10 +72,10 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
   }, []);
 
   const report = async (mark: Mark) => {
-    if (!confirm("Report this mark as spam or abusive? It will be reviewed.")) return;
+    if (!confirm(plainText(t.staircaseReportConfirm))) return;
     const result = await reportMark(slug, mark.id).catch(() => ({ ok: false }));
     if (!result.ok) {
-      alert("The report could not be sent — please try again later.");
+      alert(plainText(t.staircaseReportFailed));
       return;
     }
     const next = [...reported, mark.id];
@@ -95,7 +99,7 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const found = validate(data);
+    const found = validate(data, t);
     setAttempted(true);
     setErrors(found);
     const first = (["name", "city", "text"] as const).find((f) => found[f]);
@@ -109,10 +113,10 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
       text: String(data.get("text")),
       name: String(data.get("name")),
       city: String(data.get("city")),
-    }).catch(() => ({ ok: false as const, error: "Something went wrong — please try again." }));
+    }).catch(() => ({ ok: false as const, error: plainText(t.staircaseFailed) }));
     setSending(false);
     if (!result.ok || !result.mark) {
-      setFailure(result.ok ? "Something went wrong — please try again." : result.error);
+      setFailure(result.ok ? plainText(t.staircaseFailed) : result.error);
       return;
     }
     const mark = result.mark;
@@ -156,7 +160,7 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
         aria-haspopup="dialog"
         className="mt-[13px] bg-black px-6 py-4 text-[15px] leading-[normal] md:mt-[max(20px,calc(29*var(--u)))] md:text-[clamp(18px,calc(24*var(--u)),24px)] font-bold text-white shadow-[inset_0_0_0_2px_#000] transition-colors duration-300 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-reduce:transition-none"
       >
-        + leave your mark
+        {inline(t.staircaseLeave, "font-black", { links: false })}
       </button>
 
       <ul
@@ -197,7 +201,7 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
                   {mark.name} · {mark.city} · {mark.no}
                   {shared.has(mark.id) &&
                     (reported.includes(mark.id) ? (
-                      <span className="ml-2 text-[11px] tracking-normal text-[#888] md:text-[12px]">Reported — thank you</span>
+                      <span className="ml-2 text-[11px] tracking-normal text-[#888] md:text-[12px]">{inline(t.staircaseReported)}</span>
                     ) : (
                       <button
                         type="button"
@@ -205,7 +209,7 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
                         aria-label={`Report the mark by ${mark.name}`}
                         className="ml-2 text-[11px] tracking-normal text-[#888] underline underline-offset-2 transition-colors hover:text-black md:text-[12px]"
                       >
-                        Report
+                        {inline(t.staircaseReport, "font-bold", { links: false })}
                       </button>
                     ))}
                 </footer>
@@ -233,34 +237,34 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
             </button>
           </div>
           <h2 id={`${id}-title`} className="mt-[50px] text-[24px] leading-[normal] font-bold uppercase md:mt-9 md:text-[36px]">
-            Share your thoughts
+            {inline(t.staircaseFormTitle, "font-black")}
           </h2>
 
           <form
             noValidate
             onSubmit={submit}
-            onChange={(e) => attempted && setErrors(validate(new FormData(e.currentTarget)))}
+            onChange={(e) => attempted && setErrors(validate(new FormData(e.currentTarget), t))}
             className="mt-[50px] flex flex-col gap-5 md:mt-6"
           >
             <div className="grid grid-cols-2 gap-4 md:grid-cols-[290px_minmax(0,1fr)]">
               <label className={label}>
-                Nickname
-                <input name="name" autoComplete="nickname" placeholder="Mira" maxLength={40} className={input} {...field("name")} />
+                {inline(t.staircaseName)}
+                <input name="name" autoComplete="nickname" placeholder={plainText(t.staircaseNamePlaceholder)} maxLength={40} className={input} {...field("name")} />
                 {error("name")}
               </label>
               <label className={label}>
-                City
-                <input name="city" autoComplete="address-level2" placeholder="London" maxLength={60} className={input} {...field("city")} />
+                {inline(t.staircaseCity)}
+                <input name="city" autoComplete="address-level2" placeholder={plainText(t.staircaseCityPlaceholder)} maxLength={60} className={input} {...field("city")} />
                 {error("city")}
               </label>
             </div>
             <label className={label}>
-              Thought
+              {inline(t.staircaseThought)}
               <textarea
                 name="text"
                 rows={3}
                 maxLength={MAX_MARK_LENGTH}
-                placeholder="Impression, feeling, memory..."
+                placeholder={plainText(t.staircaseThoughtPlaceholder)}
                 onInput={(e) => setCount(e.currentTarget.value.length)}
                 className={`${input} min-h-[86px] resize-none text-[15px] md:min-h-[99px] md:text-[16px]`}
                 {...field("text")}
@@ -272,9 +276,9 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
             </p>
             {/* Andy's note on privacy: what is shared, and where to read more (a new tab keeps the thought typed so far). */}
             <p className="text-[12px] leading-[1.45] text-[#d9d9d9] md:text-[14px]">
-              Your mark is public: everyone who owns a piece can read it. Use a nickname and don’t share personal details.{" "}
+              {inline(t.staircasePrivacyNote)}{" "}
               <a href="/privacy" target="_blank" className="underline underline-offset-2 transition-opacity hover:opacity-60">
-                Privacy policy
+                {inline(t.staircasePrivacy, "font-bold", { links: false })}
               </a>
             </p>
             {failure && (
@@ -287,7 +291,7 @@ export function StaircaseWall({ slug, initialMarks }: { slug: string; initialMar
               disabled={sending}
               className="mx-auto mt-[15px] disabled:opacity-60 h-[50px] w-full bg-white text-[15px] font-bold uppercase tracking-[0.06em] md:mt-1 md:max-w-[256px] md:text-[20px] text-black shadow-[inset_0_0_0_2px_#fff] transition-colors duration-300 hover:bg-black hover:text-white motion-reduce:transition-none"
             >
-              Add to the wall
+              {inline(t.staircaseSubmit, "font-black", { links: false })}
             </button>
           </form>
         </div>

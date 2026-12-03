@@ -61,7 +61,7 @@ export function RoomCurrentLine({
     if (!el || !phoneLines) return;
     const fit = () => {
       const limit = matchMedia("(min-width: 768px)").matches ? desktopLines : phoneLines;
-      for (let scale = 1; scale >= 0.6; scale -= 0.05) {
+      for (let scale = 1; scale >= 0.5; scale -= 0.05) {
         el.style.fontSize = `${scale}em`;
         const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
         if (el.getBoundingClientRect().height <= lineHeight * limit + 1) return;

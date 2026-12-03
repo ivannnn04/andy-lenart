@@ -1,12 +1,14 @@
 import { Fragment } from "react";
 import { Photo } from "@/components/Photo";
 import { fs, placer, stage } from "@/lib/design";
+import { getContent } from "@/lib/content/store";
 import { inline } from "@/lib/inline";
 
 const p = placer(3060);
 
 /** `lines`: the quote, a line each on desktop. */
-export function Manifesto({ lines }: { lines: string[] }) {
+export async function Manifesto({ lines }: { lines: string[] }) {
+  const { texts: t } = await getContent();
   return (
     <section
       data-reveal-children
@@ -37,13 +39,13 @@ export function Manifesto({ lines }: { lines: string[] }) {
         className="place font-bold leading-[1.5] whitespace-nowrap max-md:mt-6 md:h-[calc(600*var(--u))] md:rotate-180 md:[writing-mode:vertical-rl]"
         style={p(252, 3256, 49, { fontSize: fs(32, 20) })}
       >
-        DEPARTURES 1322
+        {inline(t.manifestoLine1, "font-black")}
       </p>
       <p
         className="place font-bold leading-[1.5] whitespace-nowrap max-md:order-last"
         style={p(859, 3871, 241, { fontSize: fs(32, 20) })}
       >
-        COLLECTION 01
+        {inline(t.manifestoLine2, "font-black")}
       </p>
       <Photo
         src="/images/photo-block-wide.webp"

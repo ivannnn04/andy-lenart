@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { BackgroundTrack } from "@/components/BackgroundTrack";
 import { NoImageDrag } from "@/components/NoImageDrag";
+import { TextsProvider } from "@/components/TextsProvider";
 import { getContent } from "@/lib/content/store";
 import "./globals.css";
 
@@ -34,14 +35,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { home } = await getContent();
+  const { home, texts } = await getContent();
   return (
     // suppressHydrationWarning: the Preloader's early script may add "intro-seen" to <html>.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${neueHaas.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NoImageDrag />
         <BackgroundTrack src={home.preloader.track} />
-        {children}
+        <TextsProvider texts={texts}>{children}</TextsProvider>
       </body>
     </html>
   );

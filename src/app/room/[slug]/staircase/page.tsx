@@ -7,7 +7,8 @@ import { notFound, redirect } from "next/navigation";
 import { RoomHeader } from "@/components/room/RoomHeader";
 import { StaircaseWall } from "@/components/room/StaircaseWall";
 import { visibleMarks } from "@/lib/content/marks";
-import { getRoom } from "@/lib/content/store";
+import { getContent, getRoom } from "@/lib/content/store";
+import { inline, plainText } from "@/lib/inline";
 import { accessCookie, unsign } from "@/lib/rooms";
 
 export const metadata: Metadata = {
@@ -31,13 +32,14 @@ export default async function StaircasePage({ params }: PageProps<"/room/[slug]/
   if (!room) notFound();
   const jar = await cookies();
   if (unsign(jar.get(accessCookie(slug))?.value) !== "granted") redirect(`/room/${slug}`);
+  const { texts: t } = await getContent();
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-white text-black">
       <div className="mx-auto w-full max-w-[1440px] [container-type:inline-size]">
         <RoomHeader
           tone="light"
-          label="Listening Room"
+          label={plainText(t.staircaseBack)}
           href={`/room/${slug}`}
           // Figma "11 — The Staircase (wall)": 28px sides, a 79px monogram, the
           // page name (two lines) and Public along the top.
@@ -86,15 +88,15 @@ export default async function StaircasePage({ params }: PageProps<"/room/[slug]/
               )}
             </div>
             <h1 className="absolute inset-x-0 top-[calc(26px+min(34px,8.72vw))] text-center font-bold leading-[normal] text-white mix-blend-difference md:top-[calc(50*var(--u))]">
-              <span className="block pl-[0.14em] text-[min(55px,14.1vw)] tracking-[0.14em] md:text-[clamp(56px,calc(100*var(--u)),100px)]">THE</span>
+              <span className="block pl-[0.14em] text-[min(55px,14.1vw)] tracking-[0.14em] md:text-[clamp(56px,calc(100*var(--u)),100px)]">{inline(t.staircaseHeadingTop, "font-black")}</span>
               <span className="-mt-[0.32em] block pl-[0.14em] text-[min(50px,12.8vw)] tracking-[0.14em] md:text-[clamp(40px,calc(90*var(--u)),90px)]">
-                STAIRCASE
+                {inline(t.staircaseHeadingBottom, "font-black")}
               </span>
             </h1>
           </div>
 
           <p className="mt-[26px] text-center text-[15px] leading-[normal] md:mt-5 md:text-[clamp(20px,calc(32*var(--u)),32px)]">
-            READ &amp; SHARE THOUGHTS <strong className="font-semibold">FREELY.</strong>
+            {inline(t.staircaseTagline, "font-semibold")}
           </p>
           <span aria-hidden className="mt-[13px] block h-[3px] w-full max-w-[314px] bg-black md:mt-2.5 md:h-1.5 md:max-w-[574px] md:w-[calc(574*var(--u))]" />
 

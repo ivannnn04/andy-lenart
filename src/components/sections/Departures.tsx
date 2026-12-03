@@ -1,9 +1,12 @@
 import { Photo } from "@/components/Photo";
 import { placer, stage } from "@/lib/design";
+import { getContent } from "@/lib/content/store";
+import { inline } from "@/lib/inline";
 
 const p = placer(1700);
 
-export function Departures() {
+export async function Departures() {
+  const { texts: t } = await getContent();
   return (
     <section
       data-reveal-children
@@ -53,7 +56,7 @@ export function Departures() {
         className="place text-center text-[min(13vw,96px)] font-bold uppercase leading-[normal] max-md:relative max-md:z-20 max-md:order-1 md:text-right md:text-[clamp(48px,calc(100*var(--u)),100px)] md:leading-[1.04] md:text-white md:mix-blend-difference"
         style={p(361, 1839, 911)}
       >
-        Departures
+        {inline(t.departuresTitle, "font-black")}
         <br />
         {/* The figures end a little short of the "S" above, as drawn. */}
         <span className="md:pr-[0.07em]">1322</span>

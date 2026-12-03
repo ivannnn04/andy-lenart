@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { enterRoom, type GateState } from "@/app/room/[slug]/actions";
-import { inlineLines } from "@/lib/inline";
+import { inline, inlineLines, plainText } from "@/lib/inline";
+import { useTexts } from "@/components/TextsProvider";
 
 const ERROR_BLUE = "text-[#2137e1]";
 
@@ -16,11 +17,12 @@ export function RoomGate({ slug, initial, error }: { slug: string; initial: Gate
   const locked = useLockCountdown(state);
   // A wrong word, or the lock that the last wrong word triggered.
   const failed = state.status !== "idle";
+  const t = useTexts();
 
   return (
     <form action={formAction} className="flex flex-col">
       <label htmlFor="room-word" className="sr-only">
-        Entry word
+        {plainText(t.gateLabel)}
       </label>
       <input
         id="room-word"
@@ -69,17 +71,14 @@ export function RoomGate({ slug, initial, error }: { slug: string; initial: Gate
         disabled={pending || locked !== null}
         className={`mt-6 flex h-[50px] items-center justify-center bg-ink text-[15px] font-bold uppercase tracking-[0.1em] text-[#f2f2f2] shadow-[inset_0_0_0_1px_#1a1a1a] transition-colors duration-300 hover:bg-white hover:text-ink disabled:cursor-not-allowed disabled:hover:bg-ink disabled:hover:text-[#f2f2f2] motion-reduce:transition-none`}
       >
-        {pending ? "Checking…" : failed ? "Try again" : "Enter the room"}
+        {inline(pending ? t.gateChecking : failed ? t.gateRetry : t.gateButton, "font-black", { links: false })}
       </button>
 
       {locked !== null && (
         <p id="room-locked" role="status" className="mt-[30px] text-center text-[12px] leading-[1.5] font-normal text-black">
-          Maximum attempts reached.
+          {inline(t.gateLocked, "font-medium")}
           <br />
-          The room is locked;{" "}
-          <strong className="font-medium">
-            try again in {locked} {locked === 1 ? "minute" : "minutes"}.
-          </strong>
+          {inline(t.gateLockedWait.replace("{minutes}", `${locked} ${locked === 1 ? "minute" : "minutes"}`), "font-medium")}
         </p>
       )}
     </form>

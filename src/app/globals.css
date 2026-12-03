@@ -13,10 +13,17 @@
   --foreground: #000000;
 }
 
-/* Pictures can't be picked up and dragged (see NoImageDrag for the browsers without this property). */
+/*
+ * Pictures can't be picked up and dragged, and a long press on a phone or
+ * tablet doesn't offer "Save to Photos" (see NoImageDrag for the browsers
+ * without these properties, and for right-click "Save image as").
+ */
 img,
 a:has(img) {
   -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /*
@@ -615,9 +622,8 @@ select:autofill {
 }
 
 /*
- * The opening screen (Preloader.tsx). Each word rises from under a mask,
- * one after another; a hairline fills while the page loads; then the words
- * leave upwards and the black lifts away.
+ * The opening screen (Preloader.tsx). The words fade in on their own, no
+ * other effects; "Sound on / off" follows; once picked, the black fades away.
  */
 html:not(.intro-seen):has(.preloader:not(.is-leaving)) {
   overflow: hidden;
@@ -626,86 +632,36 @@ html:not(.intro-seen):has(.preloader:not(.is-leaving)) {
 html.intro-seen .preloader {
   display: none;
 }
-.pl-word {
-  display: inline-block;
-  overflow: hidden;
-  /* Room for the comma's tail inside the mask. */
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-  vertical-align: top;
-  white-space: pre;
-}
-.pl-word > span {
-  display: inline-block;
-  transform: translateY(105%);
-  animation: pl-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) forwards;
-  animation-delay: calc(0.25s + var(--i) * 0.09s);
-}
-.pl-bar > span {
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: pl-fill 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
+.pl-text {
+  opacity: 0;
+  animation: pl-fade 1.4s ease 0.2s forwards;
 }
 .pl-sound {
   opacity: 0;
-  animation: pl-fade 0.8s ease 1.2s forwards;
+  animation: pl-fade 1s ease 1.3s forwards;
 }
 .preloader.is-leaving {
-  animation: pl-lift 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.45s forwards;
+  animation: pl-fade-out 0.8s ease 0.1s forwards;
   pointer-events: none;
-}
-.preloader.is-leaving .pl-word > span {
-  transform: none;
-  animation: pl-leave 0.55s cubic-bezier(0.6, 0, 0.4, 1) forwards;
-  animation-delay: calc(var(--i) * 0.03s);
-}
-.preloader.is-leaving .pl-bar,
-.preloader.is-leaving .pl-sound {
-  transition: opacity 0.3s;
-  opacity: 0;
-}
-@keyframes pl-rise {
-  to {
-    transform: none;
-  }
-}
-@keyframes pl-leave {
-  to {
-    transform: translateY(-105%);
-  }
-}
-@keyframes pl-fill {
-  to {
-    transform: none;
-  }
 }
 @keyframes pl-fade {
   to {
     opacity: 1;
   }
 }
-@keyframes pl-lift {
-  to {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pl-word > span,
-  .pl-bar > span,
-  .pl-sound,
-  .preloader.is-leaving .pl-word > span {
-    animation: none;
-    transform: none;
+@keyframes pl-fade-out {
+  from {
     opacity: 1;
   }
-  .preloader.is-leaving {
-    animation: pl-fade-out 0.4s ease forwards;
-  }
-}
-@keyframes pl-fade-out {
   to {
     opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-text,
+  .pl-sound {
+    animation: none;
+    opacity: 1;
   }
 }
 
@@ -784,4 +740,42 @@ html.intro-seen .preloader {
 .rich-editor b,
 .rich-editor strong {
   font-weight: 700;
+}
+
+/*
+ * Film grain over a Listening Room photo (the design's Noise effect, e.g. the
+ * television photo under "staying" in room 3): a tile of faint dark specks
+ * (room-grain.png) that dims and roughens the picture as Figma's effect does.
+ * It shifts a few times a second, like an old screen.
+ */
+.room-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/images/room-grain.png");
+  background-size: 240px 240px;
+  opacity: 0.8;
+  animation: room-grain 0.6s steps(4) infinite;
+}
+@keyframes room-grain {
+  0% {
+    background-position: 0 0;
+  }
+  25% {
+    background-position: -37px 21px;
+  }
+  50% {
+    background-position: 61px -43px;
+  }
+  75% {
+    background-position: -13px 77px;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-noise {
+    animation: none;
+  }
 }

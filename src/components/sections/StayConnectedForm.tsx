@@ -4,19 +4,22 @@ import { useId, useState, type FormEvent } from "react";
 import { fs, sp } from "@/lib/design";
 import { subscribe } from "@/app/actions";
 import { emailError } from "@/lib/validate";
+import { useTexts } from "@/components/TextsProvider";
+import { inline, plainText } from "@/lib/inline";
 
+// Labels come from Admin → Texts.
 const FIELDS = [
-  { name: "name", label: "Name", type: "text", autoComplete: "name", required: true },
-  { name: "email", label: "Email", type: "email", autoComplete: "email", required: true },
-  { name: "message", label: "Message", type: "text", autoComplete: "off", required: false },
+  { name: "name", text: "stayName", type: "text", autoComplete: "name", required: true },
+  { name: "email", text: "stayEmail", type: "email", autoComplete: "email", required: true },
+  { name: "message", text: "stayMessage", type: "text", autoComplete: "off", required: false },
 ] as const;
 
 type Errors = Partial<Record<"name" | "email", string>>;
 
-function validate(data: FormData): Errors {
+function validate(data: FormData, nameError: string): Errors {
   const value = (name: string) => String(data.get(name) ?? "").trim();
   const errors: Errors = {};
-  if (!value("name")) errors.name = "Please enter your name.";
+  if (!value("name")) errors.name = nameError;
   const email = emailError(value("email"));
   if (email) errors.email = email;
   return errors;
@@ -36,16 +39,17 @@ export function StayConnectedForm({ email }: { email: string }) {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<{ done?: boolean; error?: string }>({});
   const id = useId();
+  const t = useTexts();
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
-    if (attempted) setErrors(validate(new FormData(event.currentTarget)));
+    if (attempted) setErrors(validate(new FormData(event.currentTarget), plainText(t.stayNameError)));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const found = validate(data);
+    const found = validate(data, plainText(t.stayNameError));
     setAttempted(true);
     setErrors(found);
     const first = FIELDS.find((f) => f.name in found);
@@ -76,7 +80,7 @@ export function StayConnectedForm({ email }: { email: string }) {
       String(data.get("message") ?? ""),
     ].join("\n");
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(
-      "Stay connected",
+      plainText(t.stayButton),
     )}&body=${encodeURIComponent(body)}`;
   }
 
@@ -95,13 +99,13 @@ export function StayConnectedForm({ email }: { email: string }) {
           return (
             <div key={field.name} className="flex flex-col gap-2">
               <label className={`block border-b-2 ${error ? "border-error" : "border-black"}`}>
-                <span className="sr-only">{field.label}</span>
+                <span className="sr-only">{plainText(t[field.text])}</span>
                 <input
                   name={field.name}
                   type={field.type}
                   autoComplete={field.autoComplete}
                   required={field.required}
-                  placeholder={field.label}
+                  placeholder={plainText(t[field.text])}
                   aria-invalid={!!error || undefined}
                   aria-describedby={error ? errorId : undefined}
                   className={`${fieldText} w-full bg-transparent px-2 outline-none placeholder:text-black/50 focus-visible:placeholder:text-black/30`}
@@ -121,7 +125,7 @@ export function StayConnectedForm({ email }: { email: string }) {
       </div>
       {(status.done || status.error) && (
         <p role="status" className={`text-[16px] leading-[1.4] normal-case md:text-[18px] ${status.error ? "text-error" : ""}`}>
-          {status.error ?? "Thank you! You will receive an email when the next garment is ready."}
+          {status.error ?? inline(t.stayThanks)}
         </p>
       )}
       <button
@@ -130,7 +134,7 @@ export function StayConnectedForm({ email }: { email: string }) {
         className={`${fieldText} disabled:opacity-60 bg-black px-4 whitespace-nowrap text-white md:px-16 shadow-[inset_0_0_0_2px_#000] transition-colors duration-300 hover:bg-white hover:text-black motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black`}
         style={{ paddingBlock: sp(32, 20) }}
       >
-        Stay connected
+        {inline(t.stayButton, "font-bold", { links: false })}
       </button>
     </form>
   );

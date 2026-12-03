@@ -1,3 +1,4 @@
+import { TEXT_GROUPS } from "@/lib/content/texts";
 import { COLLAGES } from "@/lib/content/types";
 
 /**
@@ -128,7 +129,7 @@ export const SCHEMAS = {
       kind: "group",
       key: "preloader",
       label: "Opening screen",
-      help: "Shown each time the home page is opened or reloaded. With a track it stays until the visitor picks Sound on or off.",
+      help: "Shown once per visit (the first time the site is opened in a browser tab). With a track it stays until the visitor picks Sound on or off. “SOUND ON / OFF” wording: Admin → Texts.",
       fields: [
         { kind: "lines", key: "lines", label: "Text", help: "One line per line (up to 4).", rows: 2 },
         {
@@ -299,6 +300,25 @@ export const SCHEMAS = {
         ],
       },
     ],
+  },
+  /** Admin → Texts: one tab per part of the site, built from the list in texts.ts. */
+  texts: {
+    tabs: TEXT_GROUPS.map((group) => ({
+      label: group.title,
+      fields: group.items.map((item, i): Field => {
+        const original = Array.isArray(item.default) ? item.default.join(" / ") : item.default;
+        const help = [
+          i === 0 && "intro" in group ? group.intro : "",
+          "help" in item ? item.help : "",
+          `Design wording: “${original}”. Empty goes back to it.`,
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return Array.isArray(item.default)
+          ? { kind: "lines", key: item.key, label: item.label, help, rows: item.default.length }
+          : { kind: "text", key: item.key, label: item.label, help, format: "inline" };
+      }),
+    })),
   },
 } satisfies Record<string, Schema>;
 

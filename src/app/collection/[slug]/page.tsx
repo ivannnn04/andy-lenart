@@ -37,7 +37,7 @@ const sectionRule =
 export default async function GarmentPage({ params }: PageProps<"/collection/[slug]">) {
   const garment = await getGarment((await params).slug);
   if (!garment) notFound();
-  const { settings } = await getContent();
+  const { settings, texts: t } = await getContent();
 
   return (
     <>
@@ -58,7 +58,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 className="mt-10 text-[13px] tracking-[0.04em] text-muted md:mt-[calc(25*var(--u))]"
               >
                 <Link href="/#collection" className="link-draw">
-                  <Arrow left className="mr-[0.65em]" />Collection
+                  <Arrow left className="mr-[0.65em]" />{inline(t.garmentBack, "font-bold", { links: false })}
                 </Link>
                 <span aria-hidden className="whitespace-pre">{"  /  "}</span>
                 <span aria-current="page">No. {garment.no}</span>
@@ -70,7 +70,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 {/* Stays in view while the gallery scrolls past (desktop). */}
                 <div className="flex flex-col gap-7 md:sticky md:top-6">
                   <p className={label}>
-                    No. {garment.no} of 10 <span aria-hidden>·</span> Departures 1322
+                    No. {garment.no} {inline(t.garmentOf)} <span aria-hidden>·</span> {inline(t.garmentCollection)}
                   </p>
                   <h1
                     id="garment-title"
@@ -95,7 +95,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                       waveform={garment.preview.waveform}
                     />
                     <p className="text-[13px] font-light text-muted">
-                      Preview · 30 seconds. You’ll find the full track in this garment’s Listening Room.
+                      {inline(t.garmentPreviewNote, "font-medium")}
                     </p>
                   </div>
 
@@ -135,7 +135,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
               className={`${sectionRule} gutter mt-16 pt-12 pb-10 md:mt-[calc(54*var(--u))] md:grid md:grid-cols-[calc(321*var(--u))_minmax(0,1fr)] md:gap-x-[calc(65*var(--u))] md:pt-[calc(43*var(--u))] md:pb-[calc(33*var(--u))]`}
             >
               <div>
-                <p className={`${sectionLabel} text-muted`}>The concept</p>
+                <p className={`${sectionLabel} text-muted`}>{inline(t.garmentConcept)}</p>
                 <h2
                   id="concept-title"
                   className="mt-3 font-bold uppercase leading-[normal]"
@@ -172,7 +172,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 </blockquote>
               </div>
 
-              <p className={`${sectionLabel} mt-16 text-muted md:mt-[calc(100*var(--u))]`}>Music</p>
+              <p className={`${sectionLabel} mt-16 text-muted md:mt-[calc(100*var(--u))]`}>{inline(t.garmentMusic)}</p>
               <ul className="mt-4 flex flex-col gap-6 md:mt-[calc(100*var(--u))] md:flex-row md:gap-[calc(80*var(--u))]">
                 {garment.credits.map((credit) => (
                   <li key={credit.name} className="md:w-[calc(410*var(--u))]">
@@ -194,7 +194,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
               className={`${sectionRule} gutter grid grid-cols-1 items-start gap-10 pt-16 pb-24 md:grid-cols-[calc(656*var(--u))_calc(560*var(--u))] md:gap-[calc(46*var(--u))] md:pt-[calc(129*var(--u))] md:pb-[calc(160*var(--u))]`}
             >
               <div>
-                <p className={`${sectionLabel} text-[#8c8c8c]`}>Inside this garment</p>
+                <p className={`${sectionLabel} text-[#8c8c8c]`}>{inline(t.garmentInside)}</p>
                 <h2
                   id="inside-title"
                   className="mt-5 font-bold uppercase leading-[normal]"

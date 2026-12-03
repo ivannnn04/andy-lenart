@@ -3,12 +3,13 @@ import { Photo } from "@/components/Photo";
 import { CardPreview } from "@/components/product/PreviewPlayer";
 import { fs, sp } from "@/lib/design";
 import type { Garment } from "@/lib/content/types";
-import { garmentHref } from "@/lib/content/store";
+import { garmentHref, getContent } from "@/lib/content/store";
 import { inline, inlineLines, plainText } from "@/lib/inline";
 
 const label = "text-[12px] leading-[normal] font-medium tracking-[0.14em] text-muted";
 
-export function Collection({ garments }: { garments: Garment[] }) {
+export async function Collection({ garments }: { garments: Garment[] }) {
+  const { texts: t } = await getContent();
   return (
     <section
       data-reveal-children
@@ -17,16 +18,16 @@ export function Collection({ garments }: { garments: Garment[] }) {
       // Phones: a larger 96px gap after the manifesto.
       className="gutter pt-24 md:pt-[max(32px,calc(45*var(--u)))]"
     >
-      <p className={label}>THE COLLECTION</p>
+      <p className={label}>{inline(t.collectionLabel)}</p>
       <h2
         id="collection-title"
         className="mt-3 font-bold leading-[normal] text-ink"
         style={{ fontSize: fs(44, 30) }}
       >
-        10 DESIGNS 10 TRACKS
+        {inline(t.collectionTitle, "font-black")}
       </h2>
       <p className="font-medium leading-[1.2]" style={{ fontSize: fs(24, 16) }}>
-        MADE TO ORDER: ALLOW 4 - 6 WEEKS
+        {inline(t.collectionNote)}
       </p>
 
       <ul
@@ -152,8 +153,9 @@ function GarmentCard({
           {preview && <CardPreview title={plainText(title)} src={preview.src} duration={preview.duration} />}
         </div>
 
+        {/* The design keeps the title to 226 of the card's 296px, so longer names break onto two lines. */}
         <h3
-          className="font-bold uppercase leading-[normal] text-ink"
+          className="max-w-[76.4%] font-bold uppercase leading-[normal] text-ink"
           style={{ fontSize: fs(titleSize, 16) }}
         >
           {href ? (
@@ -165,7 +167,7 @@ function GarmentCard({
           )}
         </h3>
 
-        <p className="text-[14px] font-light leading-[1.4] text-muted">{inlineLines(description, "font-medium")}</p>
+        <p className="text-[14px] font-normal leading-[1.4] text-muted">{inlineLines(description, "font-medium")}</p>
 
         <div className="flex items-start justify-between font-medium">
           {statusHref ? (
@@ -182,7 +184,7 @@ function GarmentCard({
               {inline(status)}
             </span>
           )}
-          {price && <span className="text-[13px] whitespace-nowrap text-ink">{inline(price)}</span>}
+          {price && <span className="text-[13px] font-normal whitespace-nowrap text-ink">{inline(price)}</span>}
         </div>
       </article>
     </li>

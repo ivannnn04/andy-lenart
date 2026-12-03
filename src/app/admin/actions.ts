@@ -3,13 +3,14 @@
 import { cookies, headers } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { assertAdmin, checkPassword, SESSION_COOKIE, sessionMaxAge, sessionValue } from "@/lib/admin/auth";
+import { assertAdmin, checkPassword, SESSION_COOKIE, sessionMaxAge, sessionValue, setPassword } from "@/lib/admin/auth";
 import { deleteMedia as removeMediaFile } from "@/lib/admin/media";
 import { moveToSupabase, type MoveReport } from "@/lib/admin/move-to-supabase";
 import { deleteRequest, deleteSubscriber, setRequestDone, withinLimit } from "@/lib/content/inbox";
 import { deleteMark, restoreMark, updateMark } from "@/lib/content/marks";
 import * as normalize from "@/lib/content/normalize";
 import { CONTENT_TAG, saveContent } from "@/lib/content/store";
+import { normalizeTexts } from "@/lib/content/texts";
 import { DEFAULT_GATE_TEXT, type Garment, type SiteContent } from "@/lib/content/types";
 
 export type ActionResult = { ok: true; slug?: string } | { ok: false; error: string };
@@ -29,15 +30,50 @@ async function run(work: () => Promise<{ slug?: string } | void>): Promise<Actio
 export async function login(_: string | null, form: FormData): Promise<string | null> {
   const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
   if (!(await withinLimit("login", ip, 10))) return "Too many attempts — try again in an hour.";
-  if (!checkPassword(String(form.get("password") ?? ""))) return "Wrong password.";
-  (await cookies()).set(SESSION_COOKIE, sessionValue(), {
+  const ok = await checkPassword(String(form.get("password") ?? "")).catch(() => null);
+  if (ok === null) return "The password could not be checked (the database did not answer) — try again in a minute.";
+  if (!ok) return "Wrong password.";
+  await startSession();
+  redirect("/admin");
+}
+
+async function startSession() {
+  (await cookies()).set(SESSION_COOKIE, await sessionValue(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: sessionMaxAge,
   });
-  redirect("/admin");
+}
+
+export type PasswordState = { ok: boolean; message: string } | null;
+
+/** Admin → Settings → Password: the current password, then the new one twice. */
+export async function changePassword(_: PasswordState, form: FormData): Promise<PasswordState> {
+  try {
+    await assertAdmin();
+  } catch {
+    return { ok: false, message: "Your session has ended — sign in again." };
+  }
+  const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  if (!(await withinLimit("password", ip, 10))) return { ok: false, message: "Too many attempts — try again in an hour." };
+  const current = String(form.get("current") ?? "");
+  const next = String(form.get("next") ?? "");
+  const repeat = String(form.get("repeat") ?? "");
+  if (!(await checkPassword(current).catch(() => false))) return { ok: false, message: "The current password is wrong." };
+  if (next.length < 10) return { ok: false, message: "The new password needs at least 10 characters." };
+  if (next.length > 200) return { ok: false, message: "The new password is too long (200 characters at most)." };
+  if (next !== repeat) return { ok: false, message: "The two new passwords are not the same." };
+  if (next === current) return { ok: false, message: "The new password is the same as the current one." };
+  try {
+    await setPassword(next);
+  } catch {
+    return { ok: false, message: "The new password could not be saved — nothing was changed. Try again." };
+  }
+  // Every other signed-in browser is signed out; this one stays in.
+  await startSession();
+  return { ok: true, message: "Password changed. Use the new one from now on; other devices have been signed out." };
 }
 
 export async function logout() {
@@ -68,6 +104,12 @@ export async function saveStaircase(value: unknown) {
 export async function saveHome(value: unknown) {
   return run(async () => {
     await saveContent((c) => ({ ...c, home: normalize.home(value) }));
+  });
+}
+
+export async function saveTexts(value: unknown) {
+  return run(async () => {
+    await saveContent((c) => ({ ...c, texts: normalizeTexts(value) }));
   });
 }
 
