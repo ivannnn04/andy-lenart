@@ -32,8 +32,21 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
   return {
+    // Link previews need absolute addresses: the site's production address on
+    // Vercel (follows a custom domain once it is added there), else local.
+    metadataBase: new URL(
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
+    ),
     title: settings.siteTitle,
     description: settings.siteDescription,
+    // The preview in messengers and social apps (the image is opengraph-image.jpg next to this file).
+    openGraph: {
+      type: "website",
+      siteName: "Andy Lenárt",
+      title: settings.siteTitle,
+      description: settings.siteDescription,
+    },
+    twitter: { card: "summary_large_image", title: settings.siteTitle, description: settings.siteDescription },
     // The tab icon is Andy's monogram with no background: black on light
     // browsers, white on dark ones. The SVG switches by itself (Chrome, Edge,
     // Firefox); the PNGs carry the same choice for browsers without SVG icons
@@ -44,6 +57,8 @@ export async function generateMetadata(): Promise<Metadata> {
         { url: "/icon-light.png", type: "image/png", sizes: "64x64", media: "(prefers-color-scheme: light)" },
         { url: "/icon-dark.png", type: "image/png", sizes: "64x64", media: "(prefers-color-scheme: dark)" },
       ],
+      // "Add to Home Screen" on iPhone and iPad (Android uses manifest.ts).
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
   };
 }
