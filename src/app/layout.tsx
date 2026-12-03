@@ -31,7 +31,21 @@ const inter = Inter({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
-  return { title: settings.siteTitle, description: settings.siteDescription };
+  return {
+    title: settings.siteTitle,
+    description: settings.siteDescription,
+    // The tab icon is Andy's monogram with no background: black on light
+    // browsers, white on dark ones. The SVG switches by itself (Chrome, Edge,
+    // Firefox); the PNGs carry the same choice for browsers without SVG icons
+    // (Safari). /favicon.ico stays for anything that asks for it directly.
+    icons: {
+      icon: [
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/icon-light.png", type: "image/png", sizes: "64x64", media: "(prefers-color-scheme: light)" },
+        { url: "/icon-dark.png", type: "image/png", sizes: "64x64", media: "(prefers-color-scheme: dark)" },
+      ],
+    },
+  };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
