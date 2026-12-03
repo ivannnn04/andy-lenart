@@ -3,14 +3,14 @@
 :root {
   /*
    * One design pixel. The Figma artboard is 1440px wide and the site shows
-   * it at 85% at most (Andy's choice: at full size it felt too large on
-   * laptops), so the page is at most --page wide (1440 × 0.85) and centred.
+   * it at 90% at most (Andy's choice: at full size it felt too large on
+   * laptops), so the page is at most --page wide (1440 × 0.9) and centred.
    * Below that width every "u" shrinks proportionally so the art-directed
    * collage keeps its composition; phones have their own layouts.
    * Measured against the nearest inline-size container (the page wrapper),
    * so the scrollbar is excluded; outside a container cqw falls back to svw.
    */
-  --scale: 0.85;
+  --scale: 0.9;
   --page: calc(1440px * var(--scale));
   --u: min(calc(1px * var(--scale)), calc(100cqw / 1440));
   --background: #ffffff;
