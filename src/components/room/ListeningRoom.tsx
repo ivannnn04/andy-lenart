@@ -1147,7 +1147,7 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-black text-white">
-      <div className="mx-auto w-full max-w-[1440px] [container-type:inline-size]">
+      <div className="mx-auto w-full max-w-(--page) [container-type:inline-size]">
         <RoomHeader
           tone="dark"
           label={plainText(t.roomStaircase)}

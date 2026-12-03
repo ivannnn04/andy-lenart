@@ -44,7 +44,7 @@ export default async function RoomPage({ params }: PageProps<"/room/[slug]">) {
   return (
     <div className="overflow-x-clip">
       {/* Same header as the other pages; the inline-size container is what the design unit (--u) measures. */}
-      <div className="mx-auto w-full max-w-[1440px] [container-type:inline-size]">
+      <div className="mx-auto w-full max-w-(--page) [container-type:inline-size]">
         <SiteHeader variant="compact" inset="px-7" />
 
         <div className="px-7 pt-10 pb-16 md:grid md:grid-cols-2 md:items-center md:gap-[calc(96*var(--u))] md:px-[max(16px,calc(72*var(--u)))] md:pt-[calc(24*var(--u))] md:pb-[calc(120*var(--u))]">

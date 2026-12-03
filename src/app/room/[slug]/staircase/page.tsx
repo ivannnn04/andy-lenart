@@ -36,7 +36,7 @@ export default async function StaircasePage({ params }: PageProps<"/room/[slug]/
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-white text-black">
-      <div className="mx-auto w-full max-w-[1440px] [container-type:inline-size]">
+      <div className="mx-auto w-full max-w-(--page) [container-type:inline-size]">
         <RoomHeader
           tone="light"
           label={plainText(t.staircaseBack)}

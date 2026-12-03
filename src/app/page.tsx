@@ -18,7 +18,7 @@ export default async function Home() {
       {/* The inline-size container is what the design unit (--u) measures. */}
       <div
         id="top"
-        className="mx-auto w-full max-w-[1440px] overflow-x-clip [container-type:inline-size]"
+        className="mx-auto w-full max-w-(--page) overflow-x-clip [container-type:inline-size]"
       >
         <SiteHeader title="Home" />
         <main>

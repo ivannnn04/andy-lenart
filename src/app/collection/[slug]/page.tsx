@@ -46,7 +46,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
         {/* The inline-size container is what the design unit (--u) measures. */}
         <div
           id="top"
-          className="mx-auto w-full max-w-[1440px] [container-type:inline-size]"
+          className="mx-auto w-full max-w-(--page) [container-type:inline-size]"
         >
           <SiteHeader variant="compact" title="Collection" />
 

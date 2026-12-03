@@ -65,7 +65,7 @@ export default async function PrivacyPage() {
     <>
       <div className="overflow-x-clip">
         {/* The inline-size container is what the design unit (--u) measures. */}
-        <div id="top" className="mx-auto w-full max-w-[1440px] [container-type:inline-size]">
+        <div id="top" className="mx-auto w-full max-w-(--page) [container-type:inline-size]">
           <SiteHeader variant="compact" title="Privacy" />
           <main className="gutter pt-10 pb-24 md:pt-[calc(40*var(--u))] md:pb-[calc(120*var(--u))]">
             <article className="max-w-[760px]">
