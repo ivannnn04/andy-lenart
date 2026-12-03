@@ -1,5 +1,5 @@
-import { TEXT_GROUPS } from "@/lib/content/texts";
-import { COLLAGES } from "@/lib/content/types";
+import { COLLAGE_TEXTS, TEXT_PLACES, textItem, type TextKey } from "@/lib/content/texts";
+import { COLLAGES, type Collage } from "@/lib/content/types";
 
 /**
  * The admin editors are built from these descriptions: each field says what
@@ -69,8 +69,35 @@ const image = (key: string, label: string, help?: string, optional?: boolean): F
   optional,
 });
 
+/**
+ * A box of the site's fixed texts (kept together under `texts`, see
+ * lib/content/texts.ts), shown next to the part of the site they belong to.
+ */
+const textBox = (label: string, keys: readonly TextKey[], help?: string): Field => ({
+  kind: "group",
+  key: "texts",
+  label,
+  help: [help, "Empty a field to bring back the design’s wording."].filter(Boolean).join(" "),
+  fields: keys.map((key): Field => {
+    const item = textItem(key);
+    const original = Array.isArray(item.default) ? item.default.join(" / ") : item.default;
+    const note = [item.help, `Design: “${original}”.`].filter(Boolean).join(" ");
+    return Array.isArray(item.default)
+      ? { kind: "lines", key, label: item.label, help: note, rows: item.default.length }
+      : { kind: "text", key, label: item.label, help: note, format: "inline" };
+  }),
+});
+
+const EVERY_GARMENT = "The same on every garment: a change here shows on all of them.";
+const EVERY_ROOM = "The same in every room: a change here shows in all of them.";
+
 export const SCHEMAS = {
-  staircase: [
+  staircase: {
+    tabs: [
+      { label: "Texts", fields: [textBox("Texts on the Staircase page", TEXT_PLACES.staircase)] },
+      {
+        label: "Moderation",
+        fields: [
     {
       kind: "number",
       key: "markReports",
@@ -86,7 +113,10 @@ export const SCHEMAS = {
       help: "A mark with any of these as a whole word can't be posted; plurals and spellings like “n*me”, “n4me”, “n.a.m.e” are caught too. One word or phrase per line; “x*” means one or more “x”. Delete a line to allow that word. Starts with slurs on race, sexuality, gender and religion (dsojevic/profanity-list); ordinary swearing is not on it. Marks already on the wall stay.",
       rows: 8,
     },
-  ],
+        ],
+      },
+    ],
+  },
   settings: [
     { kind: "text", key: "siteTitle", label: "Site title", help: "Shown in the browser tab and search results." },
     { kind: "textarea", key: "siteDescription", label: "Site description", help: "For search results and link previews.", format: "plain" },
@@ -121,6 +151,7 @@ export const SCHEMAS = {
         { kind: "text", key: "href", label: "Link" },
       ],
     },
+    textBox("Phone menu", TEXT_PLACES.menu, "The buttons that open and close the menu on phones."),
   ],
   home: [
     { kind: "lines", key: "heroLines", label: "Hero text", help: "One line per line, as it breaks on the page.", rows: 2 },
@@ -140,7 +171,10 @@ export const SCHEMAS = {
         },
       ],
     },
+    textBox("Opening screen: Sound on / off", TEXT_PLACES.preloader),
     { kind: "lines", key: "manifesto", label: "Manifesto quote", help: "Each line starts a new line on desktop.", rows: 4 },
+    textBox("Manifesto and Departures: headings", [...TEXT_PLACES.manifesto, ...TEXT_PLACES.departures]),
+    textBox("The collection: heading", TEXT_PLACES.collection, "Above the cards; the cards themselves are edited in Collection."),
     {
       kind: "group",
       key: "owners",
@@ -172,6 +206,8 @@ export const SCHEMAS = {
         { kind: "textarea", key: "subtitle", label: "Text", help: lineBreaks },
       ],
     },
+    textBox("Stay connected: form", TEXT_PLACES.stayConnected),
+    textBox("Footer", TEXT_PLACES.footer),
   ],
   privacy: [
     { kind: "text", key: "title", label: "Title", format: "inline" },
@@ -185,7 +221,15 @@ export const SCHEMAS = {
       help: "Enter starts a new paragraph, Shift+Enter a new line; the H button makes a heading. Email addresses become links.",
     },
   ],
-  garment: {
+  garment: garmentSchema(null),
+  ...(Object.fromEntries(COLLAGES.map((c) => [`garment-${c}`, garmentSchema(c)])) as Record<`garment-${Collage}`, Schema>),
+} satisfies Record<string, Schema>;
+
+export type SchemaName = keyof typeof SCHEMAS;
+
+/** A garment's editor; its Listening Room tab shows the words of its collage. */
+function garmentSchema(collage: Collage | null): Schema {
+  return {
     tabs: [
       {
         label: "Card",
@@ -261,6 +305,8 @@ export const SCHEMAS = {
               image("image", "Photo", "Empty shows the dark placeholder."),
             ],
           },
+          textBox("Texts on every garment page", TEXT_PLACES.garmentPage, EVERY_GARMENT),
+          textBox("Request form", TEXT_PLACES.requestForm, `The window that opens from “Request this piece”. ${EVERY_GARMENT}`),
         ],
       },
       {
@@ -280,6 +326,7 @@ export const SCHEMAS = {
               { kind: "textarea", key: "error", label: "After a wrong word", rows: 3 },
             ],
           },
+          textBox("Entry page: field and button", TEXT_PLACES.roomEntry, EVERY_ROOM),
           {
             kind: "select",
             key: "collage",
@@ -296,30 +343,23 @@ export const SCHEMAS = {
             trackKey: "track",
             help: "One line at a time, from the time it starts. Import an .lrc or .srt file, or edit here.",
           },
-          { kind: "lines", key: "verse", label: "Printed verse", help: `Fixed text in the collage (the first room’s design only). One line each; on phones the fourth line sits lower, broken after its comma. ${bold}`, rows: 4 },
+          ...(collage === "pelican" || collage === null
+            ? [
+                {
+                  kind: "lines",
+                  key: "verse",
+                  label: "Printed verse",
+                  help: `Fixed text in the collage (the first room’s design only). One line each; on phones the fourth line sits lower, broken after its comma. ${bold}`,
+                  rows: 4,
+                } satisfies Field,
+              ]
+            : []),
+          ...(collage && COLLAGE_TEXTS[collage].length
+            ? [textBox("Words in this room’s collage", COLLAGE_TEXTS[collage], "Changing the collage above shows its words after saving.")]
+            : []),
+          textBox("Room labels", TEXT_PLACES.room, `The room’s name is the garment’s title (Card tab). ${EVERY_ROOM}`),
         ],
       },
     ],
-  },
-  /** Admin → Texts: one tab per part of the site, built from the list in texts.ts. */
-  texts: {
-    tabs: TEXT_GROUPS.map((group) => ({
-      label: group.title,
-      fields: group.items.map((item, i): Field => {
-        const original = Array.isArray(item.default) ? item.default.join(" / ") : item.default;
-        const help = [
-          i === 0 && "intro" in group ? group.intro : "",
-          "help" in item ? item.help : "",
-          `Design wording: “${original}”. Empty goes back to it.`,
-        ]
-          .filter(Boolean)
-          .join(" ");
-        return Array.isArray(item.default)
-          ? { kind: "lines", key: item.key, label: item.label, help, rows: item.default.length }
-          : { kind: "text", key: item.key, label: item.label, help, format: "inline" };
-      }),
-    })),
-  },
-} satisfies Record<string, Schema>;
-
-export type SchemaName = keyof typeof SCHEMAS;
+  };
+}

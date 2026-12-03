@@ -7,14 +7,25 @@ import { DocEditor } from "@/components/admin/DocEditor";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { getStorage } from "@/lib/content/storage";
 import { getContentFresh } from "@/lib/content/store";
+import { COLLAGE_TEXTS, pickTexts, TEXT_PLACES } from "@/lib/content/texts";
 import { plainText } from "@/lib/inline";
 
 export const metadata: Metadata = { title: "Edit garment" };
 
 export default async function GarmentEditor({ params }: PageProps<"/admin/collection/[slug]">) {
   const { slug } = await params;
-  const garment = (await getContentFresh()).garments.find((g) => g.slug === slug);
+  const { garments, texts } = await getContentFresh();
+  const garment = garments.find((g) => g.slug === slug);
   if (!garment) notFound();
+  // The texts shared by every garment page and room are edited here too (saved for all of them).
+  const initial = {
+    ...garment,
+    texts: pickTexts(texts, [...TEXT_PLACES.garmentPage, ...TEXT_PLACES.requestForm]),
+    room: {
+      ...garment.room,
+      texts: pickTexts(texts, [...TEXT_PLACES.roomEntry, ...TEXT_PLACES.room, ...COLLAGE_TEXTS[garment.room.collage]]),
+    },
+  };
   const title = plainText(garment.titleLines.join(" ")) || "Garment";
   const link = "underline";
   return (
@@ -57,8 +68,8 @@ export default async function GarmentEditor({ params }: PageProps<"/admin/collec
       />
       <DocEditor
         key={garment.slug}
-        schema="garment"
-        initial={garment}
+        schema={`garment-${garment.room.collage}`}
+        initial={initial}
         save={saveGarment.bind(null, garment.slug)}
         basePath="/admin/collection"
         storageReady={getStorage().writable}

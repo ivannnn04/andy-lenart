@@ -1,8 +1,9 @@
+import type { Collage } from "./types";
 /**
  * The site's fixed texts: labels, buttons, form wording and the words set in
  * the Listening Room collages. Each one starts as the design's wording and
- * can be changed in the admin panel (Admin → Texts); an empty field goes back
- * to the design's wording. Single-line texts may use the editor's bold,
+ * can be changed in the admin panel, next to the part of the site it belongs
+ * to (see TEXT_PLACES); an empty field goes back to the design's wording. Single-line texts may use the editor's bold,
  * italic and underline; "lines" texts keep one entry per printed line.
  */
 
@@ -133,47 +134,47 @@ export const TEXT_GROUPS = [
     title: "Room texts",
     intro: "The words set in each room’s collage. One line per line, as they break in the design.",
     items: [
-      { key: "paperWallsLettering", label: "02 Paper Walls: big lettering", default: ["zvuk", "we live in walls"] },
-      { key: "paperWallsVerse", label: "02 Paper Walls: verse", default: ["If I left yesterday,", "would today’s silence", "surprise you?"] },
-      { key: "blueprintAbsence", label: "03 The Blueprint: first line", default: "absence met" },
-      { key: "blueprintWith", label: "03 The Blueprint: second line", default: "with" },
-      { key: "blueprintIsolation", label: "03 The Blueprint: struck-through word", default: "isolation" },
+      { key: "paperWallsLettering", label: "Big lettering", default: ["zvuk", "we live in walls"] },
+      { key: "paperWallsVerse", label: "Verse", default: ["If I left yesterday,", "would today’s silence", "surprise you?"] },
+      { key: "blueprintAbsence", label: "First line", default: "absence met" },
+      { key: "blueprintWith", label: "Second line", default: "with" },
+      { key: "blueprintIsolation", label: "Struck-through word", default: "isolation" },
       {
         key: "sunsetQuote",
-        label: "04 Soviet Sunset: quote",
+        label: "Quote",
         default: ["‘Let us not falsify words and concepts.", "What is crooked cannot be straight,", "even if we say so a hundred times.’"],
       },
       {
         key: "comfortVerse",
-        label: "05 Stations of Comfort: verse",
+        label: "Verse",
         default: ["Ritualistic simplicity.", "Testing life early.", "**Places designed to design us in return.**"],
       },
-      { key: "comfortSmoke", label: "05 Stations of Comfort: small line", default: "…with smoke and a few bottles." },
-      { key: "symmetricaVerse", label: "06 Symmetrica: verse", default: ["I TURN LEFT", "AND HERE I AM", "++AGAIN++"] },
-      { key: "symmetricaReason", label: "06 Symmetrica: under the line", default: "line of reason" },
+      { key: "comfortSmoke", label: "Small line", default: "…with smoke and a few bottles." },
+      { key: "symmetricaVerse", label: "Verse", default: ["I TURN LEFT", "AND HERE I AM", "++AGAIN++"] },
+      { key: "symmetricaReason", label: "Under the line", default: "line of reason" },
       {
         key: "aliensVerse",
-        label: "07 Aliens and Herons: verse",
+        label: "Verse",
         default: ["Environmental mood-setting objects", "for a collective life that no longer exists."],
       },
-      { key: "aliensAbstract", label: "07 Aliens and Herons: big word", default: "ABSTRACT" },
-      { key: "aliensEnough", label: "07 Aliens and Herons: after the big word", default: "ENOUGH" },
-      { key: "aliensModern", label: "07 Aliens and Herons: second line", default: "TO FEEL MODERN" },
-      { key: "formFunction", label: "08 Philosophy of Form: heading", default: ["FUNCTION", "PROJECTED", "ONTO LIVES"] },
-      { key: "formOverlay", label: "08 Philosophy of Form: small text", default: ["Emotional life", "as an overlay."] },
-      { key: "formConcrete", label: "08 Philosophy of Form: underlined text", default: ["Concrete", "planted", "in the ground."] },
-      { key: "signaturesHear", label: "09 The Signatures: small line", default: "Hear me out…" },
-      { key: "signaturesMarking", label: "09 The Signatures: heading", default: "MARK-MAKING" },
-      { key: "signaturesRaw", label: "09 The Signatures: under the heading", default: "RAW HAND AS THE MAIN TOOL" },
-      { key: "signaturesSpeaking", label: "09 The Signatures: “speaking”", default: "speaking" },
-      { key: "signaturesInk", label: "09 The Signatures: “in dripping ink”", default: "in dripping ink" },
+      { key: "aliensAbstract", label: "Big word", default: "ABSTRACT" },
+      { key: "aliensEnough", label: "After the big word", default: "ENOUGH" },
+      { key: "aliensModern", label: "Second line", default: "TO FEEL MODERN" },
+      { key: "formFunction", label: "Heading", default: ["FUNCTION", "PROJECTED", "ONTO LIVES"] },
+      { key: "formOverlay", label: "Small text", default: ["Emotional life", "as an overlay."] },
+      { key: "formConcrete", label: "Underlined text", default: ["Concrete", "planted", "in the ground."] },
+      { key: "signaturesHear", label: "Small line", default: "Hear me out…" },
+      { key: "signaturesMarking", label: "Heading", default: "MARK-MAKING" },
+      { key: "signaturesRaw", label: "Under the heading", default: "RAW HAND AS THE MAIN TOOL" },
+      { key: "signaturesSpeaking", label: "“speaking”", default: "speaking" },
+      { key: "signaturesInk", label: "“in dripping ink”", default: "in dripping ink" },
       {
         key: "funkceVerse",
-        label: "10 Funkce: verse",
+        label: "Verse",
         default: ["So you found what was there:", "life as an ordinary, everyday function…"],
       },
-      { key: "funkceBold", label: "10 Funkce: bold line", default: "With just a couple million layers in between." },
-      { key: "funkceDream", label: "10 Funkce: right-hand text", default: ["UNTIL YOUR NEXT", "UTOPIAN DREAM"] },
+      { key: "funkceBold", label: "Bold line", default: "With just a couple million layers in between." },
+      { key: "funkceDream", label: "Right-hand text", default: ["UNTIL YOUR NEXT", "UTOPIAN DREAM"] },
     ],
   },
   {
@@ -243,3 +244,54 @@ export function normalizeTexts(v: unknown): SiteTexts {
     }),
   ) as SiteTexts;
 }
+
+/** Where each text is edited in the admin panel, next to what it belongs to. */
+export const TEXT_PLACES = {
+  preloader: ["soundWord", "soundOn", "soundOff"],
+  manifesto: ["manifestoLine1", "manifestoLine2"],
+  departures: ["departuresTitle"],
+  collection: ["collectionLabel", "collectionTitle", "collectionNote"],
+  stayConnected: ["stayName", "stayEmail", "stayMessage", "stayButton", "stayThanks", "stayNameError"],
+  footer: ["footerLine", "footerPrivacy"],
+  menu: ["menuOpen", "menuClose"],
+  garmentPage: [
+    "garmentBack",
+    "garmentOf",
+    "garmentCollection",
+    "garmentPreviewNote",
+    "garmentRequest",
+    "garmentDetailsSoon",
+    "garmentConcept",
+    "garmentMusic",
+    "garmentInside",
+  ],
+  requestForm: ITEMS.filter((i) => i.key.startsWith("request")).map((i) => i.key),
+  roomEntry: ITEMS.filter((i) => i.key.startsWith("gate")).map((i) => i.key),
+  room: ["roomStaircase", "roomTouch", "roomCollection", "roomExit"],
+  staircase: ITEMS.filter((i) => i.key.startsWith("staircase")).map((i) => i.key),
+} as Record<string, TextKey[]>;
+
+/** The words set in each room's collage (the first room's verse is part of the room itself). */
+export const COLLAGE_TEXTS: Record<Collage, TextKey[]> = {
+  pelican: [],
+  "paper-walls": ["paperWallsLettering", "paperWallsVerse"],
+  blueprint: ["blueprintAbsence", "blueprintWith", "blueprintIsolation"],
+  "soviet-sunset": ["sunsetQuote"],
+  "stations-of-comfort": ["comfortVerse", "comfortSmoke"],
+  symmetrica: ["symmetricaVerse", "symmetricaReason"],
+  "aliens-and-herons": ["aliensVerse", "aliensAbstract", "aliensEnough", "aliensModern"],
+  "philosophy-of-form": ["formFunction", "formOverlay", "formConcrete"],
+  "the-signatures": ["signaturesHear", "signaturesMarking", "signaturesRaw", "signaturesSpeaking", "signaturesInk"],
+  funkce: ["funkceVerse", "funkceBold", "funkceDream"],
+};
+
+/** A text's label, design wording and note, for the admin's fields. */
+export const textItem = (key: TextKey) => ITEMS.find((i) => i.key === key)!;
+
+/** Only the given texts (what one admin editor shows and saves). */
+export const pickTexts = (texts: SiteTexts, keys: readonly TextKey[]) =>
+  Object.fromEntries(keys.map((k) => [k, texts[k]])) as Partial<SiteTexts>;
+
+/** Stored texts with an editor's changes laid over them (only known keys count). */
+export const mergeTexts = (texts: SiteTexts, changes: unknown) =>
+  changes && typeof changes === "object" && !Array.isArray(changes) ? normalizeTexts({ ...texts, ...changes }) : texts;

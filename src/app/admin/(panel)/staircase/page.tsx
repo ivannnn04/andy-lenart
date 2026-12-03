@@ -5,13 +5,14 @@ import { ActionButton } from "@/components/admin/ActionButton";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { allMarks } from "@/lib/content/marks";
 import { getContentFresh } from "@/lib/content/store";
+import { pickTexts, TEXT_PLACES } from "@/lib/content/texts";
 import { getStorage } from "@/lib/content/storage";
 
 export const metadata: Metadata = { title: "The Staircase" };
 
 export default async function StaircaseAdmin() {
   // Marks taken down by reports come first: they wait for a decision.
-  const { settings } = await getContentFresh();
+  const { settings, texts } = await getContentFresh();
   const marks = (await allMarks()).sort((a, b) => Number(Boolean(b.reported)) - Number(Boolean(a.reported)));
   return (
     <>
@@ -21,14 +22,14 @@ export default async function StaircaseAdmin() {
       />
       <details className="mb-6 rounded-xl border border-[#e4e4e0] bg-white p-4">
         <summary className="cursor-pointer text-[16px] font-bold">
-          Moderation: reports and blocked words ({settings.filterWords.length})
+          Texts and moderation: the page’s wording, reports and blocked words ({settings.filterWords.length})
         </summary>
         <p className="mt-2 mb-4 max-w-[640px] text-[14px] leading-[1.5] text-[#555]">
           Links, emails and @handles are always refused. Marks with a blocked word can&apos;t be posted; edit the list below.
         </p>
         <DocEditor
           schema="staircase"
-          initial={{ markReports: settings.markReports, filterWords: settings.filterWords }}
+          initial={{ markReports: settings.markReports, filterWords: settings.filterWords, texts: pickTexts(texts, TEXT_PLACES.staircase) }}
           save={saveStaircase}
           storageReady={getStorage().writable}
         />

@@ -10,7 +10,7 @@ import { deleteRequest, deleteSubscriber, setRequestDone, withinLimit } from "@/
 import { deleteMark, restoreMark, updateMark } from "@/lib/content/marks";
 import * as normalize from "@/lib/content/normalize";
 import { CONTENT_TAG, saveContent } from "@/lib/content/store";
-import { normalizeTexts } from "@/lib/content/texts";
+import { mergeTexts } from "@/lib/content/texts";
 import { DEFAULT_GATE_TEXT, type Garment, type SiteContent } from "@/lib/content/types";
 
 export type ActionResult = { ok: true; slug?: string } | { ok: false; error: string };
@@ -89,6 +89,7 @@ export async function saveSettings(value: unknown) {
     await saveContent((c) => ({
       ...c,
       settings: normalize.settings({ ...(value as object), markReports: c.settings.markReports, filterWords: c.settings.filterWords }),
+      texts: mergeTexts(c.texts, (value as Record<string, unknown>)?.texts),
     }));
   });
 }
@@ -97,19 +98,17 @@ export async function saveSettings(value: unknown) {
 export async function saveStaircase(value: unknown) {
   return run(async () => {
     const o = (value ?? {}) as Record<string, unknown>;
-    await saveContent((c) => ({ ...c, settings: normalize.settings({ ...c.settings, markReports: o.markReports, filterWords: o.filterWords }) }));
+    await saveContent((c) => ({
+      ...c,
+      settings: normalize.settings({ ...c.settings, markReports: o.markReports, filterWords: o.filterWords }),
+      texts: mergeTexts(c.texts, o.texts),
+    }));
   });
 }
 
 export async function saveHome(value: unknown) {
   return run(async () => {
-    await saveContent((c) => ({ ...c, home: normalize.home(value) }));
-  });
-}
-
-export async function saveTexts(value: unknown) {
-  return run(async () => {
-    await saveContent((c) => ({ ...c, texts: normalizeTexts(value) }));
+    await saveContent((c) => ({ ...c, home: normalize.home(value), texts: mergeTexts(c.texts, (value as Record<string, unknown>)?.texts) }));
   });
 }
 
@@ -128,7 +127,9 @@ export async function saveGarment(slug: string, value: unknown) {
         throw new Error(`Another garment already uses the address “${garment.slug}”.`);
       const at = c.garments.findIndex((g) => g.slug === slug);
       const garments = at < 0 ? [...c.garments, garment] : c.garments.map((g, i) => (i === at ? garment : g));
-      return { ...c, garments };
+      // The page's shared texts sit at the top; the room's (entry, labels, collage words) under room.
+      const o = (value ?? {}) as { texts?: unknown; room?: { texts?: unknown } };
+      return { ...c, garments, texts: mergeTexts(mergeTexts(c.texts, o.texts), o.room?.texts) };
     });
     return { slug: garment.slug };
   });
