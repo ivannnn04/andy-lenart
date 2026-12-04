@@ -145,7 +145,15 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                   <RequestDrawer
                     no={garment.no}
                     title={plainText(garment.titleLines.join(" "))}
-                    summary={[garment.size.toUpperCase(), garment.price, garment.remaining].join(" · ")}
+                    // With nothing left to count, the edition from the availability line
+                    // ("Limited edition · Available" → "LIMITED EDITION"), as in the design.
+                    summary={[
+                      garment.size.toUpperCase(),
+                      garment.price,
+                      garment.remaining || plainText(garment.availability).split("·")[0].trim().toUpperCase(),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                     photo={garment.gallery[garment.requestPhoto]}
                     email={settings.contactEmail}
                   />
