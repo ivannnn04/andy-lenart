@@ -281,11 +281,11 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "and you always trusting them…": [[121.78, null]],
   },
   "the-blueprint": {
+    "Community, joyous land,": [[141, 146.2], [142.7, 147.5]],
     "Dívají-li se však nepředpojatýma očima,": [[24.36, 27.42]],
     "nenaleznou stopy po nezaměstnanosti,": [[27.42, 30.25]],
     "podvyživených dětech či beznadějném stáří.": [[30.3, 33.08]],
     "The music played, the dance began,": [[136.84, 142.2]],
-    "Community, joyous land,": [[142.7, 147.5]],
     "The culture rich, the spirit high,": [[148.04, 153.04]],
     "A chance to forget about asking why.": [[153.57, 159]],
     "But deep within, the truth did hide,": [[159.5, 165.2]],

@@ -776,7 +776,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 140.9
           },
           {
-            "time": 141,
+            "time": 141.64,
             "text": "Community, joyous land,",
             "end": 146.2
           },
