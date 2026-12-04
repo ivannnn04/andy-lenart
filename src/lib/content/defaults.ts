@@ -962,9 +962,13 @@ export const DEFAULT_CONTENT: SiteContent = {
           },
           {
             "time": 91.85,
-            "text": "We witness time passing.",
-            "end": 96.5,
-            "words": [91.85, 92.25, 94.85, 95.4]
+            "text": "We witness…",
+            "end": 93.73
+          },
+          {
+            "time": 95.05,
+            "text": "…time passing.",
+            "end": 96.5
           },
           {
             "time": 103.35,
