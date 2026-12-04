@@ -72,7 +72,7 @@ const REPLACED_LYRICS: Record<string, string[]> = {
   "stations-of-comfort": ["4496b8534a7fcd4a", "b22055092e71efff", "3af70522effced07", "6b3e5fce03d0350a", "f97b1917552e2283"],
   "philosophy-of-form": ["82f2566b848fef8b", "8d62605bf1cf95c7", "95bf2cc76d403c27", "f529c1012cb30254"],
   "the-blueprint": ["3fa5ab8731eea11d", "cc7fb1797af59b55"],
-  "the-signatures": ["9aff5db6a3ab0c5f", "77da473e1df4bd26", "31daca72e6381096", "ea5774f3ee632494"],
+  "the-signatures": ["9aff5db6a3ab0c5f", "77da473e1df4bd26", "31daca72e6381096", "ea5774f3ee632494", "f8ebdebf3dd0a5ac"],
   funkce: ["6bf97d67526de514", "d8f936445835245c", "7977832bf5acc8c5", "d98f97eaad22db64", "b124288f523a139c", "15450c980c1d0f51", "731c38bc226b2268"],
 };
 
@@ -443,9 +443,10 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "Tak je také třeba rozumět termínu funkcionalismus.": [[134.1, null]],
   },
   "the-signatures": {
+    "After all, this is the land of my people.": [[58.75, 63.6], [59.6, 63.6], [59.6, null]],
+    "Já stojím v čase, který stéká jako chvíle.": [[63.6, null]],
     "The nights are witnessing the imprint of my mind,": [[47.3, 51.65], [47.3, null]],
     "onto the messages that I will always write for you to find.": [[53.36, 59.6], [53.36, null]],
-    "After all, this is the land of my people.": [[59.6, 63.6], [59.6, null]],
     "Já stojím v čase, který stéká jako chvíle.#2": [[97.62, null]],
     "Stopy slova v mlze, ty zrcadlí mé cíle.": [[104.95, 107.19], [104.95, null]],
     "Samostatný život svůj.": [[9.65, null]],

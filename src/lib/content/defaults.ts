@@ -2023,10 +2023,10 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 58.75,
             "text": "After all, this is the land of my people.",
-            "end": 63.6
+            "end": 62.95
           },
           {
-            "time": 63.6,
+            "time": 63.01,
             "text": "Já stojím v čase, který stéká jako chvíle."
           },
           {
