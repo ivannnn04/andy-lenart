@@ -1144,7 +1144,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 37.97,
             "text": "Melodie vstupu a odchodu.",
-            "end": 40.35
+            "end": 41.1
           },
           {
             "time": 43.38,
@@ -1209,27 +1209,27 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 108.5,
             "text": "finding symbols of your trust.",
-            "end": 113.2
+            "end": 112.6
           },
           {
-            "time": 113.3,
+            "time": 114.05,
             "text": "Místo ztvárněno jen pro nás,",
-            "end": 116.3
+            "end": 118
           },
           {
-            "time": 117.9,
+            "time": 118.45,
             "text": "čas setkání znovu a zas,",
-            "end": 120.9
+            "end": 122.5
           },
           {
-            "time": 122.2,
+            "time": 123,
             "text": "bound to the rituals,",
-            "end": 124.6
+            "end": 126.2
           },
           {
-            "time": 124.88,
+            "time": 127.15,
             "text": "we are bound to the rituals.",
-            "end": 129
+            "end": 130.75
           },
           {
             "time": 167.99,
@@ -1237,7 +1237,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 172.03
           },
           {
-            "time": 173.68,
+            "time": 172.45,
             "text": "the years that passed,",
             "end": 176.42
           },
@@ -1249,10 +1249,10 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 186,
             "text": "Through changing times,",
-            "end": 189.95
+            "end": 189
           },
           {
-            "time": 190.45,
+            "time": 189.55,
             "text": "the years that passed,",
             "end": 195
           },
