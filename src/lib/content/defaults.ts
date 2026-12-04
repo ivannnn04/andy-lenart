@@ -501,14 +501,14 @@ export const DEFAULT_CONTENT: SiteContent = {
         "track": "/audio/paper-walls-track.m4a",
         "lyrics": [
           {
-            "time": 26.77,
+            "time": 26.6,
             "text": "Sdíleni se stěnami.",
-            "end": 27.94
+            "end": 28.45
           },
           {
-            "time": 30.04,
+            "time": 29.45,
             "text": "My life overlapping with yours.",
-            "end": 34.6
+            "end": 31.7
           },
           {
             "time": 34.9,
@@ -516,13 +516,14 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 36.87
           },
           {
-            "time": 39.6,
+            "time": 40.2,
             "text": "Your life travels so far,",
-            "end": 41.79
+            "end": 42
           },
           {
-            "time": 42.87,
-            "text": "I can hear its story."
+            "time": 42.45,
+            "text": "I can hear its story.",
+            "end": 44
           },
           {
             "time": 48.08,
@@ -540,23 +541,24 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 64.2
           },
           {
-            "time": 64.5,
+            "time": 67.6,
             "text": "Whilst apart…",
-            "end": 70.9
+            "end": 68.6
           },
           {
-            "time": 71.48,
+            "time": 71.95,
             "text": "The sound of your laugh,",
-            "end": 73.57
+            "end": 73.55
           },
           {
-            "time": 76.34,
-            "text": "the sound of your crying,"
+            "time": 75.55,
+            "text": "the sound of your crying,",
+            "end": 77.05
           },
           {
-            "time": 79.16,
+            "time": 78.85,
             "text": "the sound of your exchange.",
-            "end": 82.37
+            "end": 82.1
           },
           {
             "time": 84.37,
@@ -604,19 +606,20 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 125.7
           },
           {
-            "time": 128.21,
+            "time": 128.85,
             "text": "…and you always trusting them.",
-            "end": 132.99
+            "end": 132.6
           },
           {
-            "time": 138.64,
+            "time": 138.55,
             "text": "And when the sun touches the concrete walls,",
-            "end": 143.36
+            "end": 142.65
           },
           {
-            "time": 143.76,
+            "time": 143.75,
             "text": "you know it’s the morning.",
-            "end": 147.91
+            "end": 147.9,
+            "words": [143.75, 144.05, 144.35, 147.05, 147.3]
           }
         ],
         "verse": [],
