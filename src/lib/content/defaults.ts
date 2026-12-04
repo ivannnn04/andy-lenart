@@ -551,7 +551,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 73.55
           },
           {
-            "time": 75.93,
+            "time": 75.55,
             "text": "the sound of your crying,",
             "end": 77.05
           },

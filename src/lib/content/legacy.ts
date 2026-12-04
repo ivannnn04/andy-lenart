@@ -65,7 +65,7 @@ export function fromLegacy(stored: Raw): unknown[] {
  */
 const REPLACED_LYRICS: Record<string, string[]> = {
   "born-by-the-pelican-sculpture": ["dc5c912c18a54791", "02bc606ab22dc7b7", "a24360cb8355d197", "2d17b6064f385197", "3c2dd6060f97c527"],
-  "paper-walls": ["293f1758c3e06cbe", "453ab96fdce3f5c5", "8685fdebb79d7ca8", "c28a0f7a3ccda905", "c19db239f4197859"],
+  "paper-walls": ["293f1758c3e06cbe", "453ab96fdce3f5c5", "8685fdebb79d7ca8", "c28a0f7a3ccda905", "c19db239f4197859", "31efde9178d7d3b0"],
   symmetrica: ["61db855a231e118c", "d38aa7bef152970b"],
   "aliens-and-herons": ["b5426c8af9574a42", "5dfc16333b6a61e1"],
   "soviet-sunset": ["cbe4a2d37bd6540d", "1f45cfe1f519f65c"],
@@ -210,8 +210,119 @@ function withCurrentConcept(garment: Garment): Garment {
   return current ? { ...garment, concept: { ...garment.concept, paragraphs: [current, ...rest] } } : garment;
 }
 
+/**
+ * Lyric lines since retimed to the voice, with every [start, end] they once
+ * shipped with (end null: none). A saved line still on one of those built-in
+ * timings takes the current one, line by line, so the new timing arrives even
+ * when the saved list as a whole matches no known version. A line whose time
+ * was changed in the admin is left alone.
+ */
+const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> = {
+  "born-by-the-pelican-sculpture": {
+    "And you might have been right all along": [[198.9, 200.89], [198.9, 201.25], [198.9, 201.38], [198.9, null]],
+    "A možná jsi měl celou dobu pravdu": [[202.88, 204.35], [202.4, 204.35], [202.52, 205.03], [202.52, null]],
+    "I am guiding you home": [[159.41, 162.69], [159.41, null]],
+    "Já vedu tě domů": [[162.9, null]],
+    "Where the world is open": [[165.17, 168.45], [165.17, null]],
+    "Kde svět je otevřen": [[168.6, null]],
+    "There are four walls": [[171.96, 174.2], [171.96, null]],
+    "Jsou tam čtyři stěny": [[174.2, 176.67], [174.2, null]],
+    "Where you will find": [[177.24, 179.52], [177.24, null]],
+    "Kde najdeš": [[179.8, null]],
+    "Your endless time": [[183, 185], [183, null]],
+    "Tvůj nekonečný čas": [[185, 187], [185, null]],
+    "In one moment": [[187, 189.2], [187, null]],
+    "V jednom momentu": [[189.2, null]],
+    "The one you never believed was yours": [[191.6, 195.23], [191.6, null]],
+    "Ten, co jsi nikdy nevěřil, že ti patřil": [[195.5, null]],
+    "Vytvořeni z betonu,": [[57.33, null]],
+    "nevinnost uzavřena v blocích.": [[60.31, null]],
+    "The cave that held you at your arrival.": [[70.68, null]],
+    "The one you aimed for when falling endlessly,": [[76.18, null]],
+    "coming back persistently.": [[82.77, null]],
+    "Recognition and the weight of places.": [[87.28, null]],
+    "Život vás všech": [[95.03, null]],
+    "v částech nás samých.": [[97.56, null]],
+    "V kruzích.": [[100.72, null]],
+    "The circles of livelihood": [[108.6, null]],
+    "nad námi proudí.": [[111.38, null]],
+    "S životem v rukou,": [[114.39, null]],
+    "we are reaching for unity.": [[116.88, null]],
+    "Lying in squares made out of concrete.": [[120.37, null]],
+    "You are feeling the warmth of your own echo.": [[127.86, null]],
+    "Tváře, co tě zformovaly.": [[132.88, null]],
+    "My endless mirrors that could not feel more distant.": [[136.88, null]],
+    "Yet it is me, it is us.": [[141.59, null]],
+  },
+  "paper-walls": {
+    "the sound of your crying,": [[75.93, 77.05], [76.34, null]],
+    "Sdíleni se stěnami.": [[26.77, 27.94], [26.77, null]],
+    "My life overlapping with yours.": [[30.04, 34.6], [30.04, null]],
+    "Your life travels so far,": [[39.6, 41.79], [39.6, null]],
+    "I can hear its story.": [[42.87, null]],
+    "Whilst apart…": [[64.5, 70.9], [64.5, null]],
+    "The sound of your laugh,": [[71.48, 73.57], [71.48, null]],
+    "the sound of your exchange.": [[79.16, 82.37], [79.16, null]],
+    "…and you always trusting them.": [[128.21, 132.99], [128.21, null]],
+    "And when the sun touches the concrete walls,": [[138.64, 143.36], [138.64, null]],
+    "you know it’s the morning.": [[143.76, 147.91], [143.76, null]],
+    "About you, with you whilst apart.": [[58.8, null]],
+    "The beautiful dance of voices.": [[34.9, null]],
+    "Spojeni linkami zvuku,": [[48.08, null]],
+    "zamotáni v pavučině osudů druhých.": [[52.02, null]],
+    "Kde můj život začíná a kde končí tvůj.": [[84.37, null]],
+    "Where my life ends and yours begins.": [[88.95, null]],
+    "Cizinci vesmíru,": [[94, null]],
+    "sousedé lidstva.": [[95.8, null]],
+    "Šum mého života.": [[99.64, null]],
+    "Your eyes reflecting in my window.": [[104.18, null]],
+    "Transparent walls holding your hopes.": [[110.23, null]],
+    "Every layer with every little story": [[116.28, null]],
+    "and you always trusting them…": [[121.78, null]],
+  },
+  "the-blueprint": {
+    "The music played, the dance began,": [[136.84, 142.2]],
+    "Community, joyous land,": [[142.7, 147.5]],
+    "The culture rich, the spirit high,": [[148.04, 153.04]],
+    "A chance to forget about asking why.": [[153.57, 159]],
+    "But deep within, the truth did hide,": [[159.5, 165.2]],
+    "The cost of progress, the loss of pride,": [[165.7, 171.2]],
+    "The iron grip, the lack of choice,": [[171.5, 179.4]],
+    "The hidden voices, the silenced noise.": [[179.91, 183.45]],
+    "…růžový oblak kouře zrozen z našich hodnot.": [[213.86, 218.61]],
+    "The beauty of life stored in the idea of living.": [[219.8, 227]],
+    "And the laughter of all of us": [[233.67, 237.26]],
+    "with the hope in our hearts carried us through.": [[237.26, 243.09]],
+    "Nekonečná naděje a nekonečná láska.": [[243.35, 253.84]],
+    "Materiál změny.": [[258.29, 261.5]],
+    "Ta látka, co hýbe světem.": [[262.3, 269.43]],
+  },
+};
+
+const near = (a: number, b: number) => Math.abs(a - b) < 0.005;
+
+function withCurrentLineTimes(garment: Garment): Garment {
+  const retimed = RETIMED_LINES[garment.slug];
+  if (!retimed) return garment;
+  const current = DEFAULT_CONTENT.garments.find((g) => g.slug === garment.slug)?.room.lyrics ?? [];
+  let changed = false;
+  const lyrics = garment.room.lyrics.map((line) => {
+    const was = retimed[line.text];
+    const now = current.find((l) => l.text === line.text);
+    if (!was || !now || line.words?.length) return line;
+    const builtIn = was.some(([t, e]) => near(t, line.time) && (e === null ? line.end === undefined : line.end !== undefined && near(e, line.end)));
+    if (!builtIn) return line;
+    changed = true;
+    return now;
+  });
+  if (!changed) return garment;
+  return { ...garment, room: { ...garment.room, lyrics: [...lyrics].sort((a, b) => a.time - b.time) } };
+}
+
 export const withCurrentDefaults = (garment: Garment) =>
-  withCurrentConcept(withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentLyrics(garment)))))));
+  withCurrentConcept(
+    withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentLineTimes(withCurrentLyrics(garment))))))),
+  );
 
 /** The order the collection once shipped in, before it followed the album. */
 const REPLACED_ORDER = [
