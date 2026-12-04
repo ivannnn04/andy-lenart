@@ -123,8 +123,9 @@ export function Preloader({ lines, track }: { lines: string[]; track: string }) 
           aria-modal={track ? true : undefined}
         >
           {/* The words sit in the middle of the screen; "Sound on / off" hangs below them (Figma "Desktop - 36"). */}
-          <div className="relative">
-            <p className="pl-text w-fit max-w-[calc(915*var(--u))] text-[clamp(32px,4.45vw,calc(64*var(--u)))] leading-none font-black uppercase">
+          {/* Phones (Figma mobile preloader): 26px words in a 305px column, the group 14px above the middle. */}
+          <div className="relative max-md:-translate-y-[14px]">
+            <p className="pl-text w-fit max-w-[305px] text-[26px] leading-none font-black uppercase md:max-w-[calc(915*var(--u))] md:text-[clamp(32px,4.45vw,calc(64*var(--u)))]">
               {lines.map((line, i) => (
                 <span key={i} className="block">
                   {inline(line, "font-black", { links: false })}
@@ -132,7 +133,7 @@ export function Preloader({ lines, track }: { lines: string[]; track: string }) 
               ))}
             </p>
             {track && (
-              <p className="pl-sound absolute top-full left-1/2 mt-12 -translate-x-1/2 text-[18px] whitespace-nowrap tracking-[0.12em] text-[#808080] md:mt-[max(48px,calc(75*var(--u)))] md:text-[max(18px,calc(24*var(--u)))]">
+              <p className="pl-sound absolute top-full left-1/2 mt-4 -translate-x-1/2 text-[15px] whitespace-nowrap tracking-[0.12em] text-[#808080] md:mt-[max(48px,calc(75*var(--u)))] md:text-[max(18px,calc(24*var(--u)))]">
                 {inline(t.soundWord, "font-bold", { links: false })} {choice(true, t.soundOn)} / {choice(false, t.soundOff)}
               </p>
             )}
