@@ -109,7 +109,28 @@ export async function SiteHeader({
   );
   return (
     <>
-      <MobileNav nav={nav} title={title} inset={inset} className="md:hidden" />
+      {variant === "home" ? (
+        // Figma (phone home): the sound wave on the left, a 91px monogram 36px
+        // down, "Public" bold and underlined on the right; the bar is 140px.
+        <MobileNav
+          nav={nav}
+          title={<span aria-hidden />}
+          inset={inset}
+          className="md:hidden"
+          height={140}
+          logoWidth={91}
+          top={{ title: 0, button: 65, logo: 36 }}
+          place={{ logoShift: 7.5, buttonRight: 33 }}
+          boldButton
+          lead={
+            <SoundWave className="absolute top-[21px] left-[-11px] z-10 w-[186px]">
+              <Photo src="/images/radio-wave.png" alt="Hand-drawn sound wave" width={308} height={194} sizes="186px" />
+            </SoundWave>
+          }
+        />
+      ) : (
+        <MobileNav nav={nav} title={title} inset={inset} className="md:hidden" />
+      )}
       {/* Stays at the top of the screen, at its full height, while the page scrolls. */}
       <header
         data-reveal-children

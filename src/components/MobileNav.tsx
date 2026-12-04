@@ -26,6 +26,10 @@ export function MobileNav({
   buttonExtra,
   logoWidth = 72,
   top,
+  height = 101,
+  lead,
+  boldButton = false,
+  place,
 }: {
   /** Page name (or a link) on the left; without it "Public" goes there. */
   /** Site navigation (from the admin settings). */
@@ -45,6 +49,17 @@ export function MobileNav({
    * (page name, "Public", monogram). Without it everything sits mid-height.
    */
   top?: { title: number; button: number; logo: number };
+  /** Height of the bar, px. */
+  height?: number;
+  /** Drawn freely in the bar, e.g. the home page's sound wave on the left. */
+  lead?: ReactNode;
+  /** "Public" in bold and underlined (the home page's phone design). */
+  boldButton?: boolean;
+  /**
+   * Exact places from a design (with `top`): the monogram's centre this many
+   * px right of the middle, "Public" this many px from the right edge.
+   */
+  place?: { logoShift: number; buttonRight: number };
 }) {
   const dark = tone === "dark";
   const menu = useRef<HTMLDialogElement>(null);
@@ -56,9 +71,10 @@ export function MobileNav({
     // Three columns: the side ones share what the monogram leaves, so a long
     // page name wraps instead of running under it.
     <div
-      className={`grid h-[101px] gap-3 ${top ? "items-start" : "items-center"} ${inset}`}
-      style={{ gridTemplateColumns: `minmax(0,1fr) ${logoWidth}px minmax(0,1fr)` }}
+      className={`relative grid gap-3 ${top ? "items-start" : "items-center"} ${inset}`}
+      style={{ height, gridTemplateColumns: `minmax(0,1fr) ${logoWidth}px minmax(0,1fr)` }}
     >
+      {lead}
       {title ? (
         <span className={`${barText} ${top ? "leading-[1.2]" : "leading-[1.1] pb-[0.08em]"}`} style={top && { paddingTop: top.title }}>
           {title}
@@ -79,8 +95,12 @@ export function MobileNav({
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
         }}
-        className="self-start pt-5"
-        style={{ width: logoWidth, ...(top && { paddingTop: top.logo }) }}
+        className={place ? "absolute" : "self-start pt-5"}
+        style={
+          place && top
+            ? { width: logoWidth, top: top.logo, left: `calc(50% - ${logoWidth / 2}px + ${place.logoShift}px)` }
+            : { width: logoWidth, ...(top && { paddingTop: top.logo }) }
+        }
       >
         <Image
           src="/images/logo-mark.png"
@@ -93,7 +113,10 @@ export function MobileNav({
         />
       </Link>
       {title && (
-        <div className="relative flex justify-end" style={top && { paddingTop: top.button }}>
+        <div
+          className={place ? "absolute" : "relative flex justify-end"}
+          style={place && top ? { right: place.buttonRight, top: top.button } : top && { paddingTop: top.button }}
+        >
           {button}
         </div>
       )}
@@ -101,14 +124,17 @@ export function MobileNav({
   );
 
   return (
-    <header className={`site-bar sticky top-0 z-40 ${dark ? "site-bar-dark bg-black" : "bg-white"} ${className}`}>
+    <header
+      data-tall={height > 101 || undefined}
+      className={`site-bar sticky top-0 z-40 ${dark ? "site-bar-dark bg-black" : "bg-white"} ${className}`}
+    >
       {bar(
         <span className="relative">
           <button
             type="button"
             onClick={() => menu.current?.showModal()}
             aria-haspopup="dialog"
-            className={`${barText} link-draw relative z-10 shrink-0`}
+            className={`${barText} link-draw relative z-10 shrink-0 ${boldButton ? "font-bold! tracking-[0.02em] underline decoration-from-font underline-offset-[0.12em]" : ""}`}
           >
             {inline(t.menuOpen, "font-bold", { links: false })}
           </button>

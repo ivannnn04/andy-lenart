@@ -90,9 +90,9 @@ export function StayConnectedForm({ email }: { email: string }) {
       onSubmit={handleSubmit}
       onChange={handleChange}
       className="flex w-full flex-col md:w-[calc(700*var(--u))]"
-      style={{ marginTop: sp(109, 40), gap: sp(88, 40), fontSize: fs(40, 22) }}
+      style={{ marginTop: sp(109, 48), gap: sp(88, 56), fontSize: fs(40, 20) }}
     >
-      <div className="flex flex-col" style={{ gap: sp(40, 16) }}>
+      <div className="flex flex-col" style={{ gap: sp(40, 28) }}>
         {FIELDS.map((field) => {
           const error = errors[field.name as keyof Errors];
           const errorId = `${id}-${field.name}-error`;
@@ -111,7 +111,7 @@ export function StayConnectedForm({ email }: { email: string }) {
                   className={`${fieldText} w-full bg-transparent px-2 outline-none placeholder:text-black/50 focus-visible:placeholder:text-black/30`}
                   // Fixed box height: browsers won't honour a line-height below
                   // `normal` on inputs, so padding alone overshoots the design.
-                  style={{ height: sp(102, 56) }}
+                  style={{ height: sp(102, 64) }}
                 />
               </label>
               {error && (
@@ -132,7 +132,7 @@ export function StayConnectedForm({ email }: { email: string }) {
         type="submit"
         disabled={sending}
         className={`${fieldText} disabled:opacity-60 bg-black px-4 whitespace-nowrap text-white md:px-16 shadow-[inset_0_0_0_2px_#000] transition-colors duration-300 hover:bg-white hover:text-black motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black`}
-        style={{ paddingBlock: sp(32, 20) }}
+        style={{ paddingBlock: sp(32, 13.5) }}
       >
         {inline(t.stayButton, "font-bold", { links: false })}
       </button>

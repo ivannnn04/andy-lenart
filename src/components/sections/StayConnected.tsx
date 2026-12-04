@@ -1,3 +1,4 @@
+import { At, PhoneArt } from "@/components/PhoneArt";
 import { Photo } from "@/components/Photo";
 import { fs, placer, sp } from "@/lib/design";
 import type { HomeContent } from "@/lib/content/types";
@@ -17,21 +18,44 @@ export function StayConnected({
     <section
       data-reveal-children
       aria-labelledby="stay-connected-title"
-      className="gutter relative"
-      style={{ paddingTop: sp(238, 96), paddingBottom: sp(193, 80) }}
+      // Phones (Figma phone home): the photo comes first, 20px side margins.
+      className="gutter relative max-md:flex max-md:flex-col max-md:px-5!"
+      style={{ paddingTop: sp(238, 56), paddingBottom: sp(193, 94) }}
     >
+      {/*
+        Phones: the photo with the brush signature over its left side and the
+        white monogram on it, 105px above the heading.
+      */}
+      <PhoneArt height={323}>
+        <At x={164} y={0} w={147}>
+          <Photo
+            src="/images/newsletter-photo.webp"
+            alt="Black-and-white photo of the model in the white coat with a string bag, standing on concrete steps below brutalist towers"
+            width={147}
+            height={218}
+            sizes="38vw"
+          />
+        </At>
+        <At x={65} y={13} w={153} className="pointer-events-none">
+          <Photo src="/images/signature-brush.webp" alt="Brush-stroke signature" width={153} height={153} sizes="40vw" />
+        </At>
+        <At x={209} y={94} w={58} className="pointer-events-none">
+          <Photo src="/images/newsletter-mark.png" alt="White Andy Lenárt monogram and hand-lettered name over the photo" width={58} height={41} sizes="15vw" />
+        </At>
+      </PhoneArt>
+
       {/* "Own" lands on the heading, with a little white space above it. */}
       <div id="stay-connected" data-reveal-children className="scroll-mt-10 md:scroll-mt-16 md:pl-[calc(26*var(--u))]">
         <h2
           id="stay-connected-title"
-          className="font-bold uppercase leading-none md:max-w-[calc(688*var(--u))]"
-          style={{ fontSize: fs(72, 40) }}
+          className="font-bold uppercase leading-none max-md:max-w-[326px] md:max-w-[calc(688*var(--u))]"
+          style={{ fontSize: fs(72, 33) }}
         >
           {inline(text.title, "font-black")}
         </h2>
         <p
           className="font-normal leading-[1.2] md:max-w-[calc(723*var(--u))]"
-          style={{ marginTop: sp(24, 16), fontSize: fs(24, 18) }}
+          style={{ marginTop: sp(24, 13), fontSize: fs(24, 15) }}
         >
           {inlineLines(text.subtitle)}
         </p>
@@ -39,7 +63,7 @@ export function StayConnected({
       </div>
 
       <div
-        className="place relative mt-16 w-3/4 max-md:ml-auto"
+        className="place relative mt-16 w-3/4 max-md:hidden"
         style={p(895, 7382, 434)}
       >
         <Photo
@@ -66,7 +90,7 @@ export function StayConnected({
       */}
       <p
         className="[container-type:inline-size] md:pl-[calc(19*var(--u))]"
-        style={{ marginTop: sp(142, 80) }}
+        style={{ marginTop: sp(142, 48) }}
       >
         <a
           href={`mailto:${email}`}

@@ -1,3 +1,4 @@
+import { At, PhoneArt } from "@/components/PhoneArt";
 import { Photo } from "@/components/Photo";
 import { placer, stage } from "@/lib/design";
 import { getContent } from "@/lib/content/store";
@@ -11,9 +12,39 @@ export async function Departures() {
     <section
       data-reveal-children
       aria-labelledby="departures-title"
-      className="stage gutter mt-16 flex flex-col gap-6 md:m-0"
+      className="stage gutter phone-swap flex flex-col gap-6 md:m-0"
       style={stage(1360)}
     >
+      {/*
+        Phones (Figma phone home): two photos stepping down, "1 / 3" stacked
+        beside the second; no heading here. Board y 0 = 860 in the design.
+      */}
+      <PhoneArt height={900}>
+        <At x={29} y={193} w={235}>
+          <Photo
+            src="/images/img-1924.webp"
+            alt="Black-and-white photo of the model in the white coat covered in hand-drawn lettering, standing in front of brutalist tower blocks"
+            width={235}
+            height={340}
+            sizes="61vw"
+          />
+        </At>
+        <At x={49} y={625} w={60}>
+          <p aria-hidden className="text-center text-[calc(64*var(--m))] leading-[normal] font-medium tracking-[0.05em] break-all uppercase">
+            13
+          </p>
+        </At>
+        <At x={147} y={565} w={193}>
+          <Photo
+            src="/images/photo-block-standing.webp"
+            alt="Model in the white coat holding a string bag of oranges, standing on a pavement in front of a concrete housing block"
+            width={193}
+            height={286}
+            sizes="50vw"
+          />
+        </At>
+      </PhoneArt>
+
       <Photo
         src="/images/img-1924.webp"
         alt="Black-and-white photo of the model in the white coat covered in hand-drawn lettering, standing in front of brutalist tower blocks"

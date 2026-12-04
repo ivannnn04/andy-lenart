@@ -15,25 +15,25 @@ export async function Collection({ garments }: { garments: Garment[] }) {
       data-reveal-children
       id="collection"
       aria-labelledby="collection-title"
-      // Phones: a larger 96px gap after the manifesto.
-      className="gutter pt-24 md:pt-[max(32px,calc(45*var(--u)))]"
+      // Phones (Figma phone home): 55px under the handwriting, 22px side margins.
+      className="gutter pt-[55px] max-md:px-[22px]! md:pt-[max(32px,calc(45*var(--u)))]"
     >
       <p className={label}>{inline(t.collectionLabel)}</p>
       <h2
         id="collection-title"
-        className="mt-3 font-bold leading-[normal] text-ink"
-        style={{ fontSize: fs(44, 30) }}
+        className="mt-2 font-bold leading-[30px] text-ink md:mt-3 md:leading-[normal]"
+        style={{ fontSize: fs(44, 22) }}
       >
         {inline(t.collectionTitle, "font-black")}
       </h2>
-      <p className="font-medium leading-[1.2]" style={{ fontSize: fs(24, 16) }}>
+      <p className="font-medium leading-[1.2]" style={{ fontSize: fs(24, 12) }}>
         {inline(t.collectionNote)}
       </p>
 
       <ul
         data-reveal-children
-        className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 md:grid-cols-[repeat(4,calc(296*var(--u)))] md:gap-x-[calc(32*var(--u))] md:gap-y-[calc(64*var(--u))]"
-        style={{ marginTop: sp(26, 20) }}
+        className="grid grid-cols-2 gap-x-[18px] gap-y-9 sm:gap-x-8 md:grid-cols-[repeat(4,calc(296*var(--u)))] md:gap-x-[calc(32*var(--u))] md:gap-y-[calc(64*var(--u))]"
+        style={{ marginTop: sp(26, 25) }}
       >
         {garments
           .filter((g) => !g.hidden)
@@ -61,7 +61,7 @@ export async function Collection({ garments }: { garments: Garment[] }) {
         the caption image is empty, so the lettering floats just above the strip.
         Design: strip 981 wide at x=72, caption 400 wide at x=728 (66.9%).
       */}
-      <div className="relative mt-44 md:mt-[calc(146*var(--u))] md:w-[calc(981*var(--u))]">
+      <div className="relative mt-[131px] md:mt-[calc(146*var(--u))] md:w-[calc(981*var(--u))]">
         {/*
           "Listen" in the menu lands here, so the strip and its caption open the
           "For owners" section. The anchor starts where the lettering does, in
@@ -119,7 +119,7 @@ function GarmentCard({
 }) {
   return (
     <li className={dimmed ? "opacity-80" : undefined}>
-      <article className="flex flex-col gap-3.5">
+      <article className="flex flex-col gap-2 md:gap-3.5">
         {image && href ? (
           // The title below is the accessible link; the photo repeats it for pointers.
           <Link href={href} tabIndex={-1} aria-hidden className="block transition-opacity duration-300 hover:opacity-85">
@@ -155,8 +155,8 @@ function GarmentCard({
 
         {/* The design keeps the title to 226 of the card's 296px, so longer names break onto two lines. */}
         <h3
-          className="max-w-[76.4%] font-bold uppercase leading-[normal] text-ink"
-          style={{ fontSize: fs(titleSize, 16) }}
+          className="font-bold uppercase leading-[normal] tracking-[0.01em] text-ink max-md:mt-1 md:max-w-[76.4%] md:tracking-normal"
+          style={{ fontSize: fs(titleSize, 14) }}
         >
           {href ? (
             <Link href={href} className="link-draw">
@@ -167,7 +167,7 @@ function GarmentCard({
           )}
         </h3>
 
-        <p className="text-[14px] font-normal leading-[1.4] text-muted">{inlineLines(description, "font-medium")}</p>
+        <p className="text-[12px] font-normal leading-[1.4] text-muted max-md:-mt-1 md:text-[14px]">{inlineLines(description, "font-medium")}</p>
 
         <div className="flex items-start justify-between font-medium">
           {statusHref ? (
@@ -184,7 +184,7 @@ function GarmentCard({
               {inline(status)}
             </span>
           )}
-          {price && <span className="text-[13px] font-normal whitespace-nowrap text-ink">{inline(price)}</span>}
+          {price && <span className="text-[12px] font-normal whitespace-nowrap text-ink md:text-[13px]">{inline(price)}</span>}
         </div>
       </article>
     </li>

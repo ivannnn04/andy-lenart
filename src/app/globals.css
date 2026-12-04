@@ -39,6 +39,12 @@ a:has(img) {
 html {
   scroll-padding-top: 101px;
 }
+/* The home page's taller phone bar (MobileNav height 140). */
+@media (max-width: 767.98px) {
+  html:has(.site-bar[data-tall]) {
+    scroll-padding-top: 141px;
+  }
+}
 @media (min-width: 768px) {
   html {
     scroll-padding-top: calc(200 * var(--u));
@@ -759,4 +765,38 @@ html.intro-seen .preloader {
   background-image: url("/images/room-grain.png");
   background-size: 240px 240px;
   opacity: 0.8;
+}
+
+/*
+ * Phone designs placed exactly (PhoneArt): a 390-unit board scaled with the
+ * screen (--m, at most 1.6px on large phones), centred even though it is
+ * wider than the section's padded content. In a .phone-swap section the
+ * board replaces the desktop pieces on phones.
+ */
+.phone-art {
+  --m: min(calc(100cqw / 390), 1.6px);
+  position: relative;
+  width: calc(390 * var(--m));
+  height: calc(var(--ph) * var(--m));
+  margin-inline: calc((100% - 390 * var(--m)) / 2);
+  flex-shrink: 0;
+}
+.phone-at {
+  position: absolute;
+  left: calc(var(--x) * var(--m));
+  top: calc(var(--y) * var(--m));
+  width: calc(var(--w) * var(--m));
+}
+.phone-at[style*="--hh"] {
+  height: calc(var(--hh) * var(--m));
+}
+@media (min-width: 768px) {
+  .phone-art {
+    display: none;
+  }
+}
+@media (max-width: 767.98px) {
+  .phone-swap > :not(.phone-art) {
+    display: none !important;
+  }
 }

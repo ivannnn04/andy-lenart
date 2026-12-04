@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { At, PhoneArt } from "@/components/PhoneArt";
 import { Photo } from "@/components/Photo";
 import { fs, placer, stage } from "@/lib/design";
 import { getContent } from "@/lib/content/store";
@@ -14,9 +15,33 @@ export async function Manifesto({ lines }: { lines: string[] }) {
       data-reveal-children
       id="manifesto"
       aria-label="Manifesto"
-      className="stage gutter mt-16 flex flex-col gap-6 md:m-0"
+      className="stage gutter phone-swap flex flex-col gap-6 md:m-0"
       style={stage(900)}
     >
+      {/*
+        Phones (Figma phone home): just the block photo, "COLLECTION 01" under
+        its right edge and the handwriting below; the quote is desktop only.
+        Board y 0 = 1760 in the design.
+      */}
+      <PhoneArt height={400}>
+        <At x={57} y={152} w={275}>
+          <Photo
+            src="/images/photo-block-wide.webp"
+            alt="Black-and-white photo of a concrete apartment block with enclosed balconies and a bare tree"
+            width={275}
+            height={187}
+            sizes="71vw"
+          />
+        </At>
+        <At x={192} y={346} w={140}>
+          <p className="text-right text-[calc(16*var(--m))] leading-[1.5] font-bold whitespace-nowrap">{inline(t.manifestoLine2, "font-black")}</p>
+        </At>
+        {/* The ink spans 700 of the file's 782px, from 74px in. */}
+        <At x={128.6} y={365} w={236.8} className="pointer-events-none">
+          <Photo src="/images/signature-limbo.png" alt="Handwritten: Limbo, past, time, death, birth" width={782} height={64} sizes="61vw" />
+        </At>
+      </PhoneArt>
+
       <p
         // 20px on phones (no forced line break); from md, scaled with the layout.
         className="place text-center text-[20px] font-medium uppercase leading-[1.25] md:text-[clamp(16px,calc(32*var(--u)),32px)]"

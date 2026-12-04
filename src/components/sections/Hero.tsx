@@ -1,3 +1,4 @@
+import { At, PhoneArt } from "@/components/PhoneArt";
 import { Photo } from "@/components/Photo";
 import { fs, placer, stage } from "@/lib/design";
 import { inline } from "@/lib/inline";
@@ -15,9 +16,45 @@ export function Hero({ lines, tagline }: { lines: string[]; tagline: string }) {
     <section
       data-reveal-children
       aria-label="Departures 1322"
-      className="stage gutter flex flex-wrap items-end gap-x-6 gap-y-8 pt-10 md:pt-0"
+      className="stage gutter phone-swap flex flex-wrap items-end gap-x-6 gap-y-8 md:pt-0"
       style={stage(1500)}
     >
+      {/*
+        Phones (Figma phone home): the photo with "Fragments of Roots" over its
+        left edge, a short vertical rule, then the two lines and the tagline at
+        13px. Board y 0 = 140 in the design (under the 140px bar).
+      */}
+      <PhoneArt height={720}>
+        <At x={77} y={16} w={280}>
+          <Photo
+            src="/images/hero-coat.webp"
+            alt="Model in a long white coat with graffiti lettering, holding a checked bag, in front of a concrete housing block"
+            width={280}
+            height={414.6}
+            sizes="72vw"
+            preload
+          />
+        </At>
+        <At x={-19} y={104} w={220} className="pointer-events-none">
+          <Photo src="/images/fragments.png" alt="Fragments of Roots — hand-lettered title" width={220} height={138} sizes="56vw" />
+        </At>
+        <At x={194.25} y={451} w={1.5} h={101} className="bg-black">
+          <span />
+        </At>
+        <At x={48} y={609} w={330}>
+          <div className="text-[calc(13*var(--m))] leading-[1.5] font-normal uppercase">
+            <p>
+              {lines.map((line, i) => (
+                <span key={i} className="block">
+                  {inline(line)}
+                </span>
+              ))}
+            </p>
+            <p className="mt-[1.5em] font-bold">{inline(tagline, "font-black")}</p>
+          </div>
+        </At>
+      </PhoneArt>
+
       <Photo
         src="/images/hero-coat.webp"
         alt="Model in a long white coat with graffiti lettering, holding a checked bag, in front of a concrete housing block"
