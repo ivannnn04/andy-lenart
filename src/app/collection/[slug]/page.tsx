@@ -182,10 +182,14 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
               </div>
 
               <div className="mt-6 md:mt-[calc(31*var(--u))]">
-                {garment.concept.paragraphs.map((text, i) => (
+                {/* Phones follow the phone design: ++underlined++ words and the
+                    closing paragraph in Roman. The desktop design has neither. */}
+                {garment.concept.paragraphs.map((text, i, all) => (
                   <p
                     key={i}
-                    className={`font-light leading-[1.6] ${i ? "mt-[1.6em]" : ""}`}
+                    className={`leading-[1.6] md:font-light md:[&_.underline]:no-underline ${
+                      i && i === all.length - 1 ? "font-normal" : "font-light"
+                    } ${i ? "mt-[1.6em]" : ""}`}
                     style={{ fontSize: fs(22, 14) }}
                   >
                     {inline(text)}
@@ -256,7 +260,9 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                   sizes="(min-width: 768px) 39vw, 175px"
                   tone="dark"
                   label="Blurred glimpse of room"
-                  className="w-full max-md:aspect-[175/266]!"
+                  // Phones: a touch more blur, softening into the page at the
+                  // edges, as the design's layer blur does.
+                  className="w-full max-md:aspect-[175/266]! max-md:[&_img]:blur-[2.5px]"
                 />
                 <Photo
                   src="/images/signature-connectivity.png"

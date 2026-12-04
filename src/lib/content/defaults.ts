@@ -196,7 +196,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
       "concept": {
         "paragraphs": [
-          "To return is always, in some way, to depart. We carry the concept of home like a subtle, persistent weight. Opening this collection, the first piece explores our pull towards places we can no longer reach, and why certain environments, objects, and felt stillness hold onto us even after we’ve let go.",
+          "To ++return++ is always, in some way, to ++depart++. We carry the concept of home like a subtle, persistent weight. Opening this collection, the first piece explores our pull towards places we can no longer ++reach++, and why certain environments, objects, and felt stillness hold onto us even after we’ve let go.",
           "It is haunting how deeply we are carved out by the everyday world around us."
         ],
         "image": {

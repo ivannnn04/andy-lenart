@@ -194,8 +194,24 @@ function withCurrentVerse(garment: Garment): Garment {
   return verse ? { ...garment, room: { ...garment.room, verse } } : garment;
 }
 
+/**
+ * The first concept paragraph as it once shipped, before the phone design
+ * underlined its words (++return++, ++depart++, ++reach++).
+ */
+const REPLACED_CONCEPT: Record<string, string> = {
+  "born-by-the-pelican-sculpture":
+    "To return is always, in some way, to depart. We carry the concept of home like a subtle, persistent weight. Opening this collection, the first piece explores our pull towards places we can no longer reach, and why certain environments, objects, and felt stillness hold onto us even after we’ve let go.",
+};
+
+function withCurrentConcept(garment: Garment): Garment {
+  const [first, ...rest] = garment.concept.paragraphs;
+  if (!first || REPLACED_CONCEPT[garment.slug] !== first) return garment;
+  const current = DEFAULT_CONTENT.garments.find((g) => g.slug === garment.slug)?.concept.paragraphs[0];
+  return current ? { ...garment, concept: { ...garment.concept, paragraphs: [current, ...rest] } } : garment;
+}
+
 export const withCurrentDefaults = (garment: Garment) =>
-  withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentLyrics(garment))))));
+  withCurrentConcept(withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentLyrics(garment)))))));
 
 /** The order the collection once shipped in, before it followed the album. */
 const REPLACED_ORDER = [
