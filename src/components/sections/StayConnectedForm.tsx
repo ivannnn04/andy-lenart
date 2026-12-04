@@ -90,7 +90,7 @@ export function StayConnectedForm({ email }: { email: string }) {
       onSubmit={handleSubmit}
       onChange={handleChange}
       className="flex w-full flex-col md:w-[calc(700*var(--u))]"
-      style={{ marginTop: sp(109, 49), gap: sp(88, 90), fontSize: fs(40, 20) }}
+      style={{ marginTop: sp(109, 49), gap: sp(88, 64), fontSize: fs(40, 20) }}
     >
       <div className="flex flex-col" style={{ gap: sp(40, 32) }}>
         {FIELDS.map((field) => {
@@ -100,19 +100,34 @@ export function StayConnectedForm({ email }: { email: string }) {
             <div key={field.name} className="flex flex-col gap-2">
               <label className={`block border-b-2 ${error ? "border-error" : "border-black"}`}>
                 <span className="sr-only">{plainText(t[field.text])}</span>
-                <input
-                  name={field.name}
-                  type={field.type}
-                  autoComplete={field.autoComplete}
-                  required={field.required}
-                  placeholder={plainText(t[field.text])}
-                  aria-invalid={!!error || undefined}
-                  aria-describedby={error ? errorId : undefined}
-                  className={`${fieldText} w-full bg-transparent px-2 outline-none placeholder:text-black/50 focus-visible:placeholder:text-black/30`}
-                  // Fixed box height: browsers won't honour a line-height below
-                  // `normal` on inputs, so padding alone overshoots the design.
-                  style={{ height: sp(102, 46) }}
-                />
+                {field.name === "message" ? (
+                  // The message box is taller (phone design: 104px between its
+                  // line and the email line, against 78 between the others) and
+                  // takes several lines; the text starts where the label sits.
+                  <textarea
+                    name={field.name}
+                    autoComplete={field.autoComplete}
+                    placeholder={plainText(t[field.text])}
+                    rows={2}
+                    className={`${fieldText} block w-full resize-none bg-transparent [field-sizing:content] px-2 leading-[1.2]! outline-none placeholder:text-black/50 focus-visible:placeholder:text-black/30`}
+                    // Grows with what's typed (where field-sizing is supported), up to a cap.
+                    style={{ minHeight: sp(160, 69), maxHeight: sp(360, 180), paddingTop: sp(40, 18), paddingBottom: sp(14, 10) }}
+                  />
+                ) : (
+                  <input
+                    name={field.name}
+                    type={field.type}
+                    autoComplete={field.autoComplete}
+                    required={field.required}
+                    placeholder={plainText(t[field.text])}
+                    aria-invalid={!!error || undefined}
+                    aria-describedby={error ? errorId : undefined}
+                    className={`${fieldText} w-full bg-transparent px-2 outline-none placeholder:text-black/50 focus-visible:placeholder:text-black/30`}
+                    // Fixed box height: browsers won't honour a line-height below
+                    // `normal` on inputs, so padding alone overshoots the design.
+                    style={{ height: sp(102, 46) }}
+                  />
+                )}
               </label>
               {error && (
                 <span id={errorId} className="px-2 text-[14px] leading-[1.4] text-error md:text-[15px]">
