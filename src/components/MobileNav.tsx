@@ -148,11 +148,18 @@ export function MobileNav({
         className={`site-menu ${dark ? "bg-black text-white" : "bg-white text-black"}`}
       >
         {bar(
-          <button type="button" onClick={close} className={`${barText} link-draw shrink-0`}>
+          // Focus starts here when the menu opens (not on the sound wave before it).
+          <button
+            type="button"
+            onClick={close}
+            autoFocus
+            className={`${barText} shrink-0 ${boldButton ? "link-sweep font-bold! tracking-[0.02em] [--line:1px]!" : "link-draw"}`}
+          >
             {inline(t.menuClose, "font-bold", { links: false })}
           </button>,
         )}
-        <nav aria-label="Primary" className={`pt-10 ${inset}`}>
+        {/* The drawn bar's pages keep 20px sides on phones; the menu lines up with them. */}
+        <nav aria-label="Primary" className={`pt-10 ${place ? "px-5" : inset}`}>
           <ul className="flex flex-col gap-4">
             {nav.map((item) => (
               <li key={item.href}>
