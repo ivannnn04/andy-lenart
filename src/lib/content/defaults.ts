@@ -412,10 +412,11 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 198.9,
             "text": "And you might have been right all along",
-            "end": 200.89
+            "end": 203.55,
+            "words": [198.9, 199.18, 199.42, 199.66, 199.92, 200.22, 202.88, 203.15]
           },
           {
-            "time": 202.88,
+            "time": 203.55,
             "text": "A možná jsi měl celou dobu pravdu",
             "end": 204.35
           }
