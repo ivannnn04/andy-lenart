@@ -64,7 +64,7 @@ export function fromLegacy(stored: Raw): unknown[] {
  * edited in the admin are left alone.
  */
 const REPLACED_LYRICS: Record<string, string[]> = {
-  "born-by-the-pelican-sculpture": ["dc5c912c18a54791", "02bc606ab22dc7b7", "a24360cb8355d197"],
+  "born-by-the-pelican-sculpture": ["dc5c912c18a54791", "02bc606ab22dc7b7", "a24360cb8355d197", "2d17b6064f385197"],
   "paper-walls": ["293f1758c3e06cbe", "453ab96fdce3f5c5", "8685fdebb79d7ca8"],
   symmetrica: ["61db855a231e118c", "d38aa7bef152970b"],
   "aliens-and-herons": ["b5426c8af9574a42", "5dfc16333b6a61e1"],
