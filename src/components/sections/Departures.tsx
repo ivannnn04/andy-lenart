@@ -16,10 +16,11 @@ export async function Departures() {
       style={stage(1360)}
     >
       {/*
-        Phones (Figma phone home): two photos stepping down, "1 / 3" stacked
-        beside the second; no heading here. Board y 0 = 860 in the design.
+        Phones (Figma phone home): the brush stroke with "DEPARTURES 1322" set
+        in "exclusion" over it, two photos stepping down and "1 / 3" stacked
+        beside the second. Board y 0 = 860 in the design.
       */}
-      <PhoneArt height={900}>
+      <PhoneArt height={880}>
         <At x={29} y={193} w={235}>
           <Photo
             src="/images/img-1924.webp"
@@ -42,6 +43,16 @@ export async function Departures() {
             height={286}
             sizes="50vw"
           />
+        </At>
+        <At x={54} y={14} w={448.4} className="pointer-events-none">
+          <Photo src="/images/departures-banner.webp" alt="Brush-stroke signature" width={1082} height={514} sizes="115vw" objectPosition="bottom" />
+        </At>
+        <At x={90} y={142} w={273} className="mix-blend-exclusion">
+          <p aria-hidden className="text-right text-[calc(40*var(--m))] leading-[normal] font-medium tracking-[0.05em] text-white uppercase">
+            {inline(t.departuresTitle, "font-black")}
+            <br />
+            1322
+          </p>
         </At>
       </PhoneArt>
 

@@ -20,7 +20,7 @@ export function StayConnected({
       aria-labelledby="stay-connected-title"
       // Phones (Figma phone home): the photo comes first, 20px side margins.
       className="gutter relative max-md:flex max-md:flex-col max-md:px-5!"
-      style={{ paddingTop: sp(238, 56), paddingBottom: sp(193, 94) }}
+      style={{ paddingTop: sp(238, 40), paddingBottom: sp(193, 94) }}
     >
       {/*
         Phones: the photo with the brush signature over its left side and the

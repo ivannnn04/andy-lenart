@@ -10,6 +10,10 @@ const p = placer(3060);
 /** `lines`: the quote, a line each on desktop. */
 export async function Manifesto({ lines }: { lines: string[] }) {
   const { texts: t } = await getContent();
+  // Phones: the quote runs on, its last sentence set apart below.
+  const all = lines.join(" ").trim();
+  const split = all.match(/^([\s\S]*[.;!?…])\s+([^.;!?…]+[.!?…]?)$/);
+  const [body, last] = split ? [split[1], split[2]] : [all, ""];
   return (
     <section
       data-reveal-children
@@ -19,12 +23,18 @@ export async function Manifesto({ lines }: { lines: string[] }) {
       style={stage(900)}
     >
       {/*
-        Phones (Figma phone home): just the block photo, "COLLECTION 01" under
-        its right edge and the handwriting below; the quote is desktop only.
-        Board y 0 = 1760 in the design.
+        Phones (Figma phone home): the quote at 12px (its last sentence on a
+        line of its own), then the block photo, "COLLECTION 01" under its right
+        edge and the handwriting. Board y 0 = 1740 in the design.
       */}
-      <PhoneArt height={400}>
-        <At x={57} y={152} w={275}>
+      <PhoneArt height={420}>
+        <At x={37} y={6} w={334}>
+          <div className="text-[calc(12*var(--m))] leading-[1.5] font-normal uppercase">
+            <p>{inline(body)}</p>
+            {last && <p className="mt-[1.5em] font-medium">{inline(last, "font-black")}</p>}
+          </div>
+        </At>
+        <At x={57} y={172} w={275}>
           <Photo
             src="/images/photo-block-wide.webp"
             alt="Black-and-white photo of a concrete apartment block with enclosed balconies and a bare tree"
@@ -33,11 +43,11 @@ export async function Manifesto({ lines }: { lines: string[] }) {
             sizes="71vw"
           />
         </At>
-        <At x={192} y={346} w={140}>
+        <At x={192} y={366} w={140}>
           <p className="text-right text-[calc(16*var(--m))] leading-[1.5] font-bold whitespace-nowrap">{inline(t.manifestoLine2, "font-black")}</p>
         </At>
         {/* The ink spans 700 of the file's 782px, from 74px in. */}
-        <At x={128.6} y={365} w={236.8} className="pointer-events-none">
+        <At x={128.6} y={385} w={236.8} className="pointer-events-none">
           <Photo src="/images/signature-limbo.png" alt="Handwritten: Limbo, past, time, death, birth" width={782} height={64} sizes="61vw" />
         </At>
       </PhoneArt>

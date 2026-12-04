@@ -21,8 +21,8 @@ export function Hero({ lines, tagline }: { lines: string[]; tagline: string }) {
     >
       {/*
         Phones (Figma phone home): the photo with "Fragments of Roots" over its
-        left edge, a short vertical rule, then the two lines and the tagline at
-        13px. Board y 0 = 140 in the design (under the 140px bar).
+        left edge, "13 | 22" with the scrawl, then the two lines and the
+        tagline at 13px. Board y 0 = 140 in the design (under the 140px bar).
       */}
       <PhoneArt height={720}>
         <At x={77} y={16} w={280}>
@@ -37,6 +37,20 @@ export function Hero({ lines, tagline }: { lines: string[]; tagline: string }) {
         </At>
         <At x={-19} y={104} w={220} className="pointer-events-none">
           <Photo src="/images/fragments.png" alt="Fragments of Roots — hand-lettered title" width={220} height={138} sizes="56vw" />
+        </At>
+        {/* "13 | 22": the rule stands between them; the scrawl lies over "22" (set in "difference"). */}
+        <At x={64} y={438} w={134}>
+          <p aria-hidden className="text-[calc(100*var(--m))] leading-[normal] font-bold">
+            13
+          </p>
+        </At>
+        <At x={218} y={438} w={138} className="mix-blend-difference">
+          <p aria-hidden className="text-[calc(100*var(--m))] leading-[normal] font-bold text-white">
+            22
+          </p>
+        </At>
+        <At x={213.25} y={443.25} w={123.9} className="pointer-events-none">
+          <Photo src="/images/shape-4.png" alt="Handwritten scrawl of words" width={241} height={241} sizes="32vw" />
         </At>
         <At x={194.25} y={451} w={1.5} h={101} className="bg-black">
           <span />

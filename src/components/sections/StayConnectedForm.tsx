@@ -90,9 +90,9 @@ export function StayConnectedForm({ email }: { email: string }) {
       onSubmit={handleSubmit}
       onChange={handleChange}
       className="flex w-full flex-col md:w-[calc(700*var(--u))]"
-      style={{ marginTop: sp(109, 48), gap: sp(88, 56), fontSize: fs(40, 20) }}
+      style={{ marginTop: sp(109, 49), gap: sp(88, 90), fontSize: fs(40, 20) }}
     >
-      <div className="flex flex-col" style={{ gap: sp(40, 28) }}>
+      <div className="flex flex-col" style={{ gap: sp(40, 32) }}>
         {FIELDS.map((field) => {
           const error = errors[field.name as keyof Errors];
           const errorId = `${id}-${field.name}-error`;
@@ -111,7 +111,7 @@ export function StayConnectedForm({ email }: { email: string }) {
                   className={`${fieldText} w-full bg-transparent px-2 outline-none placeholder:text-black/50 focus-visible:placeholder:text-black/30`}
                   // Fixed box height: browsers won't honour a line-height below
                   // `normal` on inputs, so padding alone overshoots the design.
-                  style={{ height: sp(102, 64) }}
+                  style={{ height: sp(102, 46) }}
                 />
               </label>
               {error && (

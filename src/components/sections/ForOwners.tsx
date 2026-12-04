@@ -40,7 +40,7 @@ export function ForOwners({ owners }: { owners: HomeContent["owners"] }) {
         ))}
       </ol>
 
-      <div className="relative max-md:flex max-md:flex-col" style={{ marginTop: sp(59, 48) }}>
+      <div className="relative max-md:flex max-md:flex-col max-md:pl-[9px]" style={{ marginTop: sp(59, 32) }}>
         <Photo
           src="/images/line-thick.png"
           alt="Hand-drawn underline"
@@ -50,9 +50,9 @@ export function ForOwners({ owners }: { owners: HomeContent["owners"] }) {
           // Phones: a block under the statement (the stroke sits at ~61% of the
           // image height, so it is pulled up to land ~8px below the text).
           // From md: behind the text at the design position.
-          className="pointer-events-none w-4/5 max-md:order-last max-md:-mt-[calc(13%-8px)] md:absolute! md:top-[calc(16*var(--u))] md:left-[calc(5*var(--u))] md:w-[calc(583*var(--u))]"
+          className="pointer-events-none w-[180px] max-md:order-last max-md:-mt-[22px] md:absolute! md:top-[calc(16*var(--u))] md:left-[calc(5*var(--u))] md:w-[calc(583*var(--u))]"
         />
-        <p className="relative text-[22px] font-normal leading-[1.2] md:text-[clamp(24px,calc(40*var(--u)),40px)]">
+        <p className="relative text-[13px] font-normal leading-[1.25] md:text-[clamp(24px,calc(40*var(--u)),40px)] md:leading-[1.2]">
           {inline(owners.statement)}
           <br />
           <span className="font-medium">{inline(owners.statementBold)}</span>
