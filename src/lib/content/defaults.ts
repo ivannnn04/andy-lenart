@@ -2037,7 +2037,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 75.57,
             "text": "I am the voice of the city, can you feel?",
-            "end": 83.11
+            "end": 78.13
           },
           {
             "time": 97.62,
