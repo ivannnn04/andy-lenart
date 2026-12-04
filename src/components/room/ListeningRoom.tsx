@@ -1203,7 +1203,7 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
               // Scales with the collage, so a line wraps the same way at every width.
               // Phones get the width of the screen's text column (290 of 390), so
               // short words like "THE" don't end up on a line of their own.
-              className="mt-[calc(15*var(--m))] w-[calc(290*var(--m))] text-[calc(24*var(--m))] leading-[1.1] font-bold text-balance uppercase md:mt-[calc(13*var(--u))] md:w-[calc(333*var(--u))] md:text-[calc(40*var(--u))]"
+              className="mt-[calc(15*var(--m))] w-[calc(290*var(--m))] text-[calc(24*var(--m))] leading-[1.1] font-bold uppercase md:mt-[calc(13*var(--u))] md:w-[calc(333*var(--u))] md:text-[calc(40*var(--u))]"
             />
           </Placed>
 

@@ -1772,9 +1772,9 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 50.9
           },
           {
-            "time": 50.9,
+            "time": 51.45,
             "text": "město z panelu.",
-            "end": 52.87
+            "end": 52.8
           },
           {
             "time": 53.27,
@@ -1807,9 +1807,9 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 102.24
           },
           {
-            "time": 106.1,
+            "time": 104.6,
             "text": "with voices in the mirror line.",
-            "end": 108.29
+            "end": 108
           },
           {
             "time": 110.32,
@@ -1819,12 +1819,12 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 116.88,
             "text": "linear perfection.",
-            "end": 119.3
+            "end": 119.6
           },
           {
-            "time": 119.3,
+            "time": 119.65,
             "text": "In the space of design",
-            "end": 122.02
+            "end": 121.6
           },
           {
             "time": 122.61,
@@ -1832,9 +1832,9 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 125
           },
           {
-            "time": 125,
+            "time": 125.3,
             "text": "lies a system where visions escape.",
-            "end": 131.3
+            "end": 131.1
           },
           {
             "time": 131.5,
@@ -1857,29 +1857,29 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 171.81
           },
           {
-            "time": 181.81,
+            "time": 181.35,
             "text": "The multifaceted tapestry of urban existence.",
             "end": 185.86
           },
           {
-            "time": 197.08,
+            "time": 196.85,
             "text": "Since two shapes cannot be the same, nor two objects equal,",
-            "end": 202.14
+            "end": 202.1
           },
           {
             "time": 202.14,
             "text": "concepts such as shape and number have to belong to a realm",
-            "end": 207.29
+            "end": 206.1
           },
           {
-            "time": 207.29,
+            "time": 206.2,
             "text": "beyond sense and experience.",
-            "end": 209.66
+            "end": 209.1
           },
           {
-            "time": 210.48,
+            "time": 209.2,
             "text": "The realm of forms and ideas.",
-            "end": 213.22
+            "end": 213.4
           }
         ],
         "verse": [],
