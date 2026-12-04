@@ -2075,7 +2075,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 125.7
           },
           {
-            "time": 125.7,
+            "time": 127.02,
             "text": "The nights are witnessing the imprint of my mind,",
             "end": 129.89
           },
