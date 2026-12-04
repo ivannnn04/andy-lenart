@@ -2030,7 +2030,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "text": "Já stojím v čase, který stéká jako chvíle."
           },
           {
-            "time": 68.4,
+            "time": 68.24,
             "text": "With endless canvas, my being seems so real.",
             "end": 73.38
           },
