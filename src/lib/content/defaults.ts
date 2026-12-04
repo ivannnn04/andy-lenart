@@ -340,79 +340,84 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 146.02
           },
           {
-            "time": 159.41,
+            "time": 159.4,
             "text": "I am guiding you home",
-            "end": 162.69
+            "end": 160.55
           },
           {
-            "time": 162.9,
-            "text": "Já vedu tě domů"
+            "time": 160.6,
+            "text": "Já vedu tě domů",
+            "end": 162.4
           },
           {
-            "time": 165.17,
+            "time": 165.15,
             "text": "Where the world is open",
-            "end": 168.45
+            "end": 166.75
           },
           {
-            "time": 168.6,
-            "text": "Kde svět je otevřen"
+            "time": 166.8,
+            "text": "Kde svět je otevřen",
+            "end": 168.4
           },
           {
-            "time": 171.96,
+            "time": 171.95,
             "text": "There are four walls",
-            "end": 174.2
+            "end": 173.05
           },
           {
-            "time": 174.2,
+            "time": 173.05,
             "text": "Jsou tam čtyři stěny",
-            "end": 176.67
+            "end": 174.7
           },
           {
-            "time": 177.24,
+            "time": 177.2,
             "text": "Where you will find",
-            "end": 179.52
+            "end": 178.75
           },
           {
-            "time": 179.8,
-            "text": "Kde najdeš"
+            "time": 178.75,
+            "text": "Kde najdeš",
+            "end": 180.2
           },
           {
             "time": 183,
             "text": "Your endless time",
-            "end": 185
+            "end": 184.35
           },
           {
-            "time": 185,
+            "time": 184.35,
             "text": "Tvůj nekonečný čas",
-            "end": 187
+            "end": 186.35
           },
           {
-            "time": 187,
+            "time": 186.8,
             "text": "In one moment",
-            "end": 189.2
+            "end": 187.65
           },
           {
-            "time": 189.2,
-            "text": "V jednom momentu"
+            "time": 187.7,
+            "text": "V jednom momentu",
+            "end": 188.85
           },
           {
-            "time": 191.6,
+            "time": 191.65,
             "text": "The one you never believed was yours",
-            "end": 195.23
+            "end": 194.75
           },
           {
-            "time": 195.5,
-            "text": "Ten, co jsi nikdy nevěřil, že ti patřil"
+            "time": 194.75,
+            "text": "Ten, co jsi nikdy nevěřil, že ti patřil",
+            "end": 196.95
           },
           {
             "time": 198.9,
             "text": "And you might have been right all along",
-            "end": 201.38
+            "end": 201.25
           },
           {
-            "time": 202.52,
+            "time": 202.4,
             "text": "A možná jsi měl celou dobu pravdu",
-            "end": 205.03
+            "end": 204.35
           }
         ],
         "verse": [
