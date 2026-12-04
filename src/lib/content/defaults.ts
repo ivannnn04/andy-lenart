@@ -1593,7 +1593,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 123.38,
             "text": "engraved in the familiarity of stone.",
-            "end": 128
+            "end": 129.7
           },
           {
             "time": 133.46,
@@ -1601,8 +1601,9 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 135.39
           },
           {
-            "time": 138.71,
-            "text": "like the last day I saw you."
+            "time": 136,
+            "text": "like the last day I saw you.",
+            "end": 140
           },
           {
             "time": 143.44,
@@ -1622,7 +1623,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 155.99,
             "text": "falling to the ground.",
-            "end": 157.51
+            "end": 158
           },
           {
             "time": 163.76,
@@ -1642,30 +1643,32 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 171.38,
             "text": "Němá tvář s anonymní tváří,",
-            "end": 175.4
+            "end": 175.5
           },
           {
-            "time": 175.4,
+            "time": 176.3,
             "text": "showing a fragile face in solidity.",
-            "end": 180.58
+            "end": 180
           },
           {
             "time": 181.56,
             "text": "Placed in stillness, surrounding blocks and land,",
-            "end": 185.73
+            "end": 187.9
           },
           {
-            "time": 186.6,
-            "text": "our monumental art."
+            "time": 189.1,
+            "text": "our monumental art.",
+            "end": 191.1
           },
           {
-            "time": 192.9,
+            "time": 191.65,
             "text": "With roots, facing blocks and your windows…",
-            "end": 198.63
+            "end": 198.1
           },
           {
-            "time": 199.6,
-            "text": "…your windows."
+            "time": 199.9,
+            "text": "…your windows.",
+            "end": 200.9
           }
         ],
         "verse": [],
