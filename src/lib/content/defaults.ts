@@ -773,7 +773,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 134.45,
             "text": "The music played, the dance began,",
-            "end": 140.9
+            "end": 140.45
           },
           {
             "time": 141.64,
@@ -803,10 +803,10 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 171,
             "text": "The iron grip, the lack of choice,",
-            "end": 177.2
+            "end": 177.65
           },
           {
-            "time": 177.35,
+            "time": 177.65,
             "text": "The hidden voices, the silenced noise.",
             "end": 183.5
           },
