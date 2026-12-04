@@ -119,7 +119,7 @@ export async function SiteHeader({
           className="md:hidden"
           height={140}
           logoWidth={91}
-          top={{ title: 0, button: 65, logo: 36 }}
+          top={{ title: 0, button: 62.5, logo: 36 }}
           place={{ logoShift: 7.5, buttonRight: 33 }}
           boldButton
           lead={

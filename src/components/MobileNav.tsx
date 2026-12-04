@@ -134,7 +134,7 @@ export function MobileNav({
             type="button"
             onClick={() => menu.current?.showModal()}
             aria-haspopup="dialog"
-            className={`${barText} link-draw relative z-10 shrink-0 ${boldButton ? "font-bold! tracking-[0.02em] underline decoration-from-font underline-offset-[0.12em]" : ""}`}
+            className={`${barText} relative z-10 shrink-0 ${boldButton ? "link-sweep font-bold! tracking-[0.02em] [--line:1px]!" : "link-draw"}`}
           >
             {inline(t.menuOpen, "font-bold", { links: false })}
           </button>
