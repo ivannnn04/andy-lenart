@@ -713,15 +713,15 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 24.36,
             "text": "Dívají-li se však nepředpojatýma očima,",
-            "end": 27.42
+            "end": 26.5
           },
           {
-            "time": 27.42,
+            "time": 27.25,
             "text": "nenaleznou stopy po nezaměstnanosti,",
-            "end": 30.25
+            "end": 29.54
           },
           {
-            "time": 30.3,
+            "time": 30,
             "text": "podvyživených dětech či beznadějném stáří.",
             "end": 33.08
           },
