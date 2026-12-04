@@ -771,44 +771,44 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 77.88
           },
           {
-            "time": 136.84,
+            "time": 134.45,
             "text": "The music played, the dance began,",
-            "end": 142.2
+            "end": 140.9
           },
           {
-            "time": 142.7,
+            "time": 141,
             "text": "Community, joyous land,",
-            "end": 147.5
+            "end": 146.2
           },
           {
-            "time": 148.04,
+            "time": 146.3,
             "text": "The culture rich, the spirit high,",
-            "end": 153.04
+            "end": 152.3
           },
           {
-            "time": 153.57,
+            "time": 152.5,
             "text": "A chance to forget about asking why.",
-            "end": 159
+            "end": 158.6
           },
           {
-            "time": 159.5,
+            "time": 159,
             "text": "But deep within, the truth did hide,",
-            "end": 165.2
+            "end": 164.8
           },
           {
-            "time": 165.7,
+            "time": 164.95,
             "text": "The cost of progress, the loss of pride,",
-            "end": 171.2
+            "end": 170.8
           },
           {
-            "time": 171.5,
+            "time": 171,
             "text": "The iron grip, the lack of choice,",
-            "end": 179.4
+            "end": 177.2
           },
           {
-            "time": 179.91,
+            "time": 177.35,
             "text": "The hidden voices, the silenced noise.",
-            "end": 183.45
+            "end": 183.5
           },
           {
             "time": 196.04,
@@ -826,39 +826,40 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 213.11
           },
           {
-            "time": 213.86,
+            "time": 213.2,
             "text": "…růžový oblak kouře zrozen z našich hodnot.",
             "end": 218.61
           },
           {
-            "time": 219.8,
+            "time": 221.2,
             "text": "The beauty of life stored in the idea of living.",
             "end": 227
           },
           {
             "time": 233.67,
             "text": "And the laughter of all of us",
-            "end": 237.26
+            "end": 235.4
           },
           {
-            "time": 237.26,
+            "time": 235.5,
             "text": "with the hope in our hearts carried us through.",
-            "end": 243.09
+            "end": 243.25
           },
           {
-            "time": 243.35,
+            "time": 246.2,
             "text": "Nekonečná naděje a nekonečná láska.",
-            "end": 253.84
+            "end": 252.35
           },
           {
             "time": 258.29,
             "text": "Materiál změny.",
-            "end": 261.5
+            "end": 260.6
           },
           {
-            "time": 262.3,
+            "time": 263.96,
             "text": "Ta látka, co hýbe světem.",
-            "end": 269.43
+            "end": 269.95,
+            "words": [263.96, 264.45, 267.78, 268.82, 269.1]
           },
           {
             "time": 279.49,
