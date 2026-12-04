@@ -72,7 +72,7 @@ const REPLACED_LYRICS: Record<string, string[]> = {
   "stations-of-comfort": ["4496b8534a7fcd4a", "b22055092e71efff", "3af70522effced07", "6b3e5fce03d0350a", "f97b1917552e2283"],
   "philosophy-of-form": ["82f2566b848fef8b", "8d62605bf1cf95c7", "95bf2cc76d403c27", "f529c1012cb30254"],
   "the-blueprint": ["3fa5ab8731eea11d", "cc7fb1797af59b55"],
-  "the-signatures": ["9aff5db6a3ab0c5f", "77da473e1df4bd26", "31daca72e6381096", "ea5774f3ee632494", "f8ebdebf3dd0a5ac", "6a166301462d1556", "9382f73db7f92327", "12bfa9822147617b"],
+  "the-signatures": ["9aff5db6a3ab0c5f", "77da473e1df4bd26", "31daca72e6381096", "ea5774f3ee632494", "f8ebdebf3dd0a5ac", "6a166301462d1556", "9382f73db7f92327", "12bfa9822147617b", "4dcc69296691369d"],
   funkce: ["6bf97d67526de514", "d8f936445835245c", "7977832bf5acc8c5", "d98f97eaad22db64", "b124288f523a139c", "15450c980c1d0f51", "731c38bc226b2268"],
 };
 
@@ -443,6 +443,7 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "Tak je také třeba rozumět termínu funkcionalismus.": [[134.1, null]],
   },
   "the-signatures": {
+    "onto the messages that I will always write for you to find.#2": [[130.77, 138.4], [130.77, null]],
     "The nights are witnessing the imprint of my mind,#2": [[125.7, 129.89], [125.7, null]],
     "I am the voice of the city, can you feel?": [[75.57, 83.11], [75.57, null]],
     "With endless canvas, my being seems so real.": [[68.4, 73.38], [68.4, null]],
@@ -467,7 +468,6 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "stavíš svět na půdorysu moci.": [[114.64, null]],
     "I paint the world the way I see it,#2": [[119.54, null]],
     "my art is in my voice, can you hear it?#2": [[121.9, null]],
-    "onto the messages that I will always write for you to find.#2": [[130.77, null]],
     "After all, this is the land of my people.#2": [[138.4, null]],
     "Já stojím v čase, který stéká jako chvíle.#3": [[142.54, null]],
     "With endless canvas, my being seems so real.#2": [[146.39, null]],
