@@ -956,14 +956,15 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 82.79
           },
           {
-            "time": 87.06,
+            "time": 86.85,
             "text": "on the other side,",
-            "end": 88.45
+            "end": 88.55
           },
           {
-            "time": 91.86,
+            "time": 91.85,
             "text": "We witness time passing.",
-            "end": 93.12
+            "end": 96.5,
+            "words": [91.85, 92.25, 94.85, 95.4]
           },
           {
             "time": 103.35,
@@ -973,7 +974,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 111.67,
             "text": "frozen in patterns.",
-            "end": 114.85
+            "end": 114.4
           },
           {
             "time": 120.85,
@@ -986,53 +987,54 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 129.7
           },
           {
-            "time": 134.64,
+            "time": 134.35,
             "text": "ve slibech a naději.",
             "end": 135.94
           },
           {
-            "time": 141.5,
-            "text": "Ve slibech a naději."
-          },
-          {
-            "time": 160.66,
+            "time": 159.05,
             "text": "Použitím věžových domů",
-            "end": 163.35
+            "end": 162.5
           },
           {
-            "time": 163.35,
+            "time": 162.6,
             "text": "ztratilo sídliště uniformní vzhled, stalo se vzdušnějším",
-            "end": 167.45
+            "end": 166.6
           },
           {
-            "time": 167.45,
+            "time": 166.7,
             "text": "a otevřelo pohled do krajiny.",
-            "end": 171.78
+            "end": 170
           },
           {
-            "time": 175.19,
+            "time": 174.1,
             "text": "Ve slibech a naději.",
-            "end": 179.17
+            "end": 180.6
           },
           {
-            "time": 183.09,
+            "time": 183.1,
             "text": "Ve slibech a naději.",
-            "end": 188.29
+            "end": 188.9
           },
           {
-            "time": 191.03,
+            "time": 190.9,
             "text": "Ve slibech a naději.",
-            "end": 196.03
+            "end": 196.3
           },
           {
-            "time": 196.66,
+            "time": 196.9,
             "text": "Ve slibech a naději…",
-            "end": 199.3
+            "end": 203.5
           },
           {
-            "time": 209.46,
+            "time": 205.2,
             "text": "…a naději.",
-            "end": 210.72
+            "end": 212.3
+          },
+          {
+            "time": 213.2,
+            "text": "Ve slibech a naději.",
+            "end": 217.6
           }
         ],
         "verse": [],

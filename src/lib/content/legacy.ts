@@ -68,7 +68,7 @@ const REPLACED_LYRICS: Record<string, string[]> = {
   "paper-walls": ["293f1758c3e06cbe", "453ab96fdce3f5c5", "8685fdebb79d7ca8", "c28a0f7a3ccda905", "c19db239f4197859", "31efde9178d7d3b0"],
   symmetrica: ["61db855a231e118c", "d38aa7bef152970b"],
   "aliens-and-herons": ["b5426c8af9574a42", "5dfc16333b6a61e1"],
-  "soviet-sunset": ["cbe4a2d37bd6540d", "1f45cfe1f519f65c"],
+  "soviet-sunset": ["cbe4a2d37bd6540d", "1f45cfe1f519f65c", "ecb8c1c2d1ac71b1"],
   "stations-of-comfort": ["4496b8534a7fcd4a", "b22055092e71efff", "3af70522effced07", "6b3e5fce03d0350a"],
   "philosophy-of-form": ["82f2566b848fef8b", "8d62605bf1cf95c7", "95bf2cc76d403c27"],
   "the-blueprint": ["3fa5ab8731eea11d", "cc7fb1797af59b55"],
@@ -300,23 +300,57 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "Materiál změny.": [[258.29, 261.5]],
     "Ta látka, co hýbe světem.": [[262.3, 269.43]],
   },
+  "soviet-sunset": {
+    "on the other side,": [[87.06, 88.45], [87.06, null]],
+    "We witness time passing.": [[91.86, 93.12], [91.86, null]],
+    "frozen in patterns.": [[111.67, 114.85], [111.67, null]],
+    "ve slibech a naději.": [[134.64, 135.94], [134.64, null]],
+    "Ve slibech a naději.": [[141.5, null]],
+    "Použitím věžových domů": [[160.66, 163.35], [160.66, null]],
+    "ztratilo sídliště uniformní vzhled, stalo se vzdušnějším": [[163.35, 167.45], [163.35, null]],
+    "a otevřelo pohled do krajiny.": [[167.45, 171.78], [167.45, null]],
+    "Ve slibech a naději.#2": [[175.19, 179.17], [175.19, null]],
+    "Ve slibech a naději.#3": [[183.09, 188.29], [183.09, null]],
+    "Ve slibech a naději.#4": [[191.03, 196.03], [191.03, null]],
+    "Ve slibech a naději…": [[196.66, 199.3], [196.66, null]],
+    "…a naději.": [[209.46, 210.72], [209.46, null]],
+    "Architektonická tvorba není nikdy plně svobodná,": [[47.54, null]],
+    "je to tvorba kolektivní.": [[54.42, null]],
+    "Standing": [[81.2, null]],
+    "Frozen in moments,": [[103.35, null]],
+    "Vždy byli jsme spolu,": [[120.85, null]],
+    "v řadách,": [[128.53, null]],
+  },
 };
 
 const near = (a: number, b: number) => Math.abs(a - b) < 0.005;
+
+/** Each line's key in RETIMED_LINES: its text, with "#2", "#3"… on repeats of the same text (in time order). */
+function lineKeys(lines: { text: string }[]) {
+  const seen = new Map<string, number>();
+  return lines.map(({ text }) => {
+    const n = (seen.get(text) ?? 0) + 1;
+    seen.set(text, n);
+    return n > 1 ? `${text}#${n}` : text;
+  });
+}
 
 function withCurrentLineTimes(garment: Garment): Garment {
   const retimed = RETIMED_LINES[garment.slug];
   if (!retimed) return garment;
   const current = DEFAULT_CONTENT.garments.find((g) => g.slug === garment.slug)?.room.lyrics ?? [];
+  const currentKeys = lineKeys(current);
+  const now = new Map(current.map((l, i) => [currentKeys[i], l]));
+  const keys = lineKeys(garment.room.lyrics);
   let changed = false;
-  const lyrics = garment.room.lyrics.map((line) => {
-    const was = retimed[line.text];
-    const now = current.find((l) => l.text === line.text);
-    if (!was || !now || line.words?.length) return line;
+  const lyrics = garment.room.lyrics.map((line, i) => {
+    const was = retimed[keys[i]];
+    const next = now.get(keys[i]);
+    if (!was || !next || line.words?.length) return line;
     const builtIn = was.some(([t, e]) => near(t, line.time) && (e === null ? line.end === undefined : line.end !== undefined && near(e, line.end)));
     if (!builtIn) return line;
     changed = true;
-    return now;
+    return next;
   });
   if (!changed) return garment;
   return { ...garment, room: { ...garment.room, lyrics: [...lyrics].sort((a, b) => a.time - b.time) } };
