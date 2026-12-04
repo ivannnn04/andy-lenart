@@ -3,7 +3,7 @@ import path from "node:path";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { RoomAudioProvider, RoomCurrentLine, RoomSyncBar } from "@/components/room/RoomAudio";
+import { RoomAudioProvider, RoomCurrentLine } from "@/components/room/RoomAudio";
 import { RoomHeader } from "@/components/room/RoomHeader";
 import { RoomTape } from "@/components/room/RoomTape";
 import { fs } from "@/lib/design";
@@ -1232,8 +1232,6 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
             </Link>
           </Placed>
         </main>
-        {/* TEMPORARY: timing controls while the lyrics are synced (see RoomSyncBar). */}
-        <RoomSyncBar lines={room.lyrics} />
         </RoomAudioProvider>
       </div>
     </div>
