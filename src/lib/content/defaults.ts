@@ -2082,10 +2082,10 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 131.64,
             "text": "onto the messages that I will always write for you to find.",
-            "end": 138.4
+            "end": 136.95
           },
           {
-            "time": 138.4,
+            "time": 137,
             "text": "After all, this is the land of my people.",
             "end": 142.54
           },
