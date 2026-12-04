@@ -1173,7 +1173,7 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 67.67,
             "text": "otisk nás všech.",
-            "end": 69.67
+            "end": 68.63
           },
           {
             "time": 72.79,

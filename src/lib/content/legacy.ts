@@ -321,6 +321,7 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "v řadách,": [[128.53, null]],
   },
   "stations-of-comfort": {
+    "otisk nás všech.": [[67.67, 69.67], [67.67, null]],
     "Melodie vstupu a odchodu.": [[37.97, 40.35], [37.97, null]],
     "finding symbols of your trust.": [[108.5, 113.2], [108.5, 113.47], [108.5, null]],
     "Místo ztvárněno jen pro nás,": [[113.3, 116.3], [113.3, 118], [116.34, 119.17], [116.34, null]],
@@ -345,7 +346,6 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "Vypili jsme příliš mnoho času": [[50.07, null]],
     "nad sklenicí života.": [[55.67, null]],
     "Vůně starých budov,": [[60.92, null]],
-    "otisk nás všech.": [[67.67, null]],
     "We’ve drunk too much time": [[72.79, null]],
     "over the glass of life.": [[79.44, null]],
     "The smell of old buildings,": [[85.04, null]],
