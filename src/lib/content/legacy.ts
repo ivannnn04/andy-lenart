@@ -490,6 +490,8 @@ function lineKeys(lines: { text: string }[]) {
 /**
  * Lines since split in two, with every [start, end] the whole line once
  * shipped with: a saved line still on one of them becomes the current pair.
+ * The same words typed as one line with a pause in them ("We witness...time
+ * passing.") are split whatever their timing: that is the split asked for.
  */
 const SPLIT_LINES: Record<string, Record<string, { was: [number, number | null][]; into: string[] }>> = {
   "soviet-sunset": {
@@ -499,6 +501,16 @@ const SPLIT_LINES: Record<string, Record<string, { was: [number, number | null][
     },
   },
 };
+
+/** The words alone: no dots, ellipses, spaces or case. */
+const bareWords = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+/** The split entry for a line: the original text on a built-in timing, or the same words with a pause typed in. */
+function splitFor(split: (typeof SPLIT_LINES)[string], line: { text: string; time: number; end?: number }) {
+  const exact = split[line.text];
+  if (exact) return onBuiltIn(line, exact.was) ? exact : undefined;
+  return Object.entries(split).find(([text]) => bareWords(text) === bareWords(line.text) && /\.\.|…/.test(line.text))?.[1];
+}
 
 /** The line still has one of the timings the site once shipped with. */
 const onBuiltIn = (line: { time: number; end?: number }, was: [number, number | null][]) =>
@@ -513,8 +525,8 @@ function withCurrentLineTimes(garment: Garment): Garment {
   const keys = lineKeys(garment.room.lyrics);
   let changed = false;
   const lyrics = garment.room.lyrics.flatMap((line, i) => {
-    const parts = split[line.text];
-    if (parts && onBuiltIn(line, parts.was)) {
+    const parts = splitFor(split, line);
+    if (parts) {
       const into = current.filter((l) => parts.into.includes(l.text));
       if (into.length === parts.into.length) {
         changed = true;
