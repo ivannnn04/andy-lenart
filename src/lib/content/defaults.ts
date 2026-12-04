@@ -2216,29 +2216,29 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 49.99
           },
           {
-            "time": 51.03,
+            "time": 50.75,
             "text": "Šedá plocha, popsaná slovy.",
-            "end": 54.5
+            "end": 54.2
           },
           {
-            "time": 54.5,
+            "time": 55.25,
             "text": "A different angle,",
-            "end": 57.03
+            "end": 56.9
           },
           {
-            "time": 57.52,
+            "time": 57.65,
             "text": "inner knowing.",
-            "end": 60.2
+            "end": 59.4
           },
           {
-            "time": 60.2,
+            "time": 59.6,
             "text": "I am walking through the hall of new visions, one wall.",
-            "end": 66.53
+            "end": 67.4
           },
           {
-            "time": 68.02,
+            "time": 67.8,
             "text": "Study of language and its principle,",
-            "end": 71.52
+            "end": 71.9
           },
           {
             "time": 72.5,
@@ -2251,14 +2251,14 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 82.37
           },
           {
-            "time": 82.6,
+            "time": 83.2,
             "text": "your functional grace.",
-            "end": 85.8
+            "end": 85.95
           },
           {
-            "time": 86,
+            "time": 87.15,
             "text": "your functional grace.",
-            "end": 89.4
+            "end": 90.7
           },
           {
             "time": 93.8,
@@ -2266,22 +2266,24 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 97.2
           },
           {
-            "time": 97.5,
+            "time": 97.7,
             "text": "what works never needs questions.",
-            "end": 102.1
+            "end": 99.6
           },
           {
-            "time": 102.3,
+            "time": 99.85,
             "text": "Never needs questions.",
-            "end": 105.9
+            "end": 101.8
           },
           {
-            "time": 120.6,
-            "text": "Funkcionalisté ve svém úsilí přivést na svět"
+            "time": 120.45,
+            "text": "Funkcionalisté ve svém úsilí přivést na svět",
+            "end": 123.3
           },
           {
-            "time": 123.6,
-            "text": "moderní výtvarnou řeč odpovídající nové době"
+            "time": 123.4,
+            "text": "moderní výtvarnou řeč odpovídající nové době",
+            "end": 126.5
           },
           {
             "time": 127.03,
@@ -2299,38 +2301,39 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 137.79
           },
           {
-            "time": 138.52,
+            "time": 138.35,
             "text": "Bylo to jméno pro metodu, která měla přivést designéra",
-            "end": 141.9
+            "end": 141.4
           },
           {
-            "time": 141.9,
-            "text": "k oněm skrytým inherentním formám."
+            "time": 141.4,
+            "text": "k oněm skrytým inherentním formám.",
+            "end": 143.6
           },
           {
             "time": 143.67,
             "text": "Jinými slovy, funkcionalisté neplédovali pro funkční metodu",
-            "end": 147.47
+            "end": 148.2
           },
           {
-            "time": 147.47,
+            "time": 148.35,
             "text": "kvůli tomu, že měli na mysli lepší fungování budov",
-            "end": 150.85
+            "end": 151.6
           },
           {
-            "time": 150.85,
+            "time": 151.7,
             "text": "a tím dobro uživatelů,",
-            "end": 153.12
+            "end": 153
           },
           {
-            "time": 153.36,
+            "time": 153.4,
             "text": "nýbrž kvůli tomu, že měli na mysli novou výtvarnou řeč,",
-            "end": 157.82
+            "end": 157
           },
           {
-            "time": 157.82,
+            "time": 157.55,
             "text": "která měla touto metodou vzniknout.",
-            "end": 159.91
+            "end": 160.35
           }
         ],
         "verse": [],
