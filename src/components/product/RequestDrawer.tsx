@@ -13,9 +13,9 @@ import type { SiteTexts } from "@/lib/content/texts";
 
 const buttonClass =
   "flex w-full items-center justify-center bg-ink px-7 py-[18px] text-[13px] font-medium uppercase tracking-[0.08em] whitespace-nowrap text-white shadow-[inset_0_0_0_1px_#1a1a1a] transition-colors duration-300 hover:bg-white hover:text-ink motion-reduce:transition-none";
-const fieldLabel = "text-[14px] leading-[normal] font-semibold uppercase tracking-[0.1em] text-[#595959]";
+const fieldLabel = "text-[14px] leading-[normal] font-medium uppercase tracking-[0.1em] text-[#595959] md:font-semibold";
 const fieldInput =
-  "w-full rounded-none border border-[#4d4d4d] bg-white p-4 text-[15px] leading-[normal] text-ink placeholder:text-[#999] focus:border-ink focus:shadow-[inset_0_0_0_1px_#1a1a1a] focus:outline-none aria-invalid:border-error aria-invalid:focus:shadow-[inset_0_0_0_1px_var(--color-error)]";
+  "w-full rounded-none border border-[#4d4d4d] bg-white p-4 text-[15px] leading-[normal] text-ink placeholder:text-[#999] max-md:tracking-[0.03em] focus:border-ink focus:shadow-[inset_0_0_0_1px_#1a1a1a] focus:outline-none aria-invalid:border-error aria-invalid:focus:shadow-[inset_0_0_0_1px_var(--color-error)]";
 const outlineButtonClass =
   "flex w-full items-center justify-center border border-ink px-7 py-[18px] text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-ink transition-colors duration-300 hover:bg-ink hover:text-white motion-reduce:transition-none";
 
@@ -140,14 +140,15 @@ export function RequestDrawer({
 
       <dialog ref={dialog} aria-labelledby={`${id}-title`} className="drawer">
         {/*
-          A window in the middle of the screen (from md), a sheet rising from
-          the bottom on phones. A click beside it closes it.
+          A window in the middle of the screen (from md); on phones it fills
+          the screen (Figma 3007:270), rising from the bottom. A click beside
+          the window closes it.
         */}
         <div
           className="absolute inset-0 flex items-end justify-center md:items-center md:p-6"
           onClick={(e) => e.target === e.currentTarget && close()}
         >
-          <div className="drawer-sheet flex max-h-[92dvh] w-full overflow-hidden bg-white max-md:rounded-t-xl md:max-h-[min(780px,calc(100dvh-48px))] md:max-w-[960px]">
+          <div className="drawer-sheet flex h-dvh w-full overflow-hidden bg-white md:h-auto md:max-h-[min(780px,calc(100dvh-48px))] md:max-w-[960px]">
             {photo?.src && (
               <div aria-hidden className="relative w-[40%] shrink-0 max-md:hidden">
                 {/* Eager, so the photo is ready by the time the window opens. */}
@@ -162,9 +163,9 @@ export function RequestDrawer({
               </div>
             )}
 
-            <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-8 text-ink md:px-12 md:py-10">
+            <div className="flex min-w-0 flex-1 flex-col overflow-y-auto pt-6 pr-[31px] pb-10 pl-[26px] text-ink md:gap-6 md:px-12 md:py-10">
             <div className="flex items-start justify-between">
-              <p className="text-[12px] leading-[normal] font-semibold uppercase tracking-[0.12em] text-muted">
+              <p className="text-[12px] leading-[normal] font-medium uppercase tracking-[0.12em] text-muted md:font-semibold">
                 {inline(sent ? t.requestSentLabel : t.requestLabel)}
               </p>
               <button
@@ -173,15 +174,15 @@ export function RequestDrawer({
                 aria-label={plainText(t.menuClose)}
                 className="-m-2 p-2 transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-black"
               >
-                <svg aria-hidden viewBox="0 0 14 14" className="size-3.5" stroke="currentColor" strokeWidth="1.4">
+                <svg aria-hidden viewBox="0 0 14 14" className="size-[15px] md:size-3.5" stroke="currentColor" strokeWidth="1.4">
                   <path d="M1 1l12 12M13 1 1 13" />
                 </svg>
               </button>
             </div>
 
             {!sent && (
-            <div className="flex flex-col gap-1 border-y border-[#d9d9d9] py-4 leading-[normal]">
-              <p className="text-[15px] font-semibold">
+            <div className="flex flex-col gap-1 border-y border-[#d9d9d9] pt-3 pb-[11px] leading-[normal] max-md:mt-[22px] max-md:-mr-[3px] max-md:-ml-1 max-md:px-1 md:py-4">
+              <p className="text-[15px] font-bold md:font-semibold">
                 No. {no} — <span className="uppercase">{title}</span>
               </p>
               <p className="text-[13px] text-muted">{inline(summary)}</p>
@@ -189,7 +190,7 @@ export function RequestDrawer({
             )}
 
             {sent ? (
-              <div className="mt-4 flex flex-col gap-6" role="status">
+              <div className="mt-4 flex flex-col gap-6 max-md:mt-8" role="status">
                 <h2 id={`${id}-title`} className="text-[32px] leading-[1.2] font-semibold">
                   {inline(t.requestSentTitle, "font-bold")}
                 </h2>
@@ -218,12 +219,18 @@ export function RequestDrawer({
               </div>
             ) : (
               <>
-                <h2 id={`${id}-title`} className="text-[28px] leading-[normal] font-semibold">
+                <h2 id={`${id}-title`} className="text-[28px] leading-[normal] font-bold max-md:mt-[39px] md:font-semibold">
                   {inline(t.requestWhy, "font-bold")}
                 </h2>
 
-                <form noValidate onSubmit={submit} onChange={recheck} className="flex flex-col gap-6">
-                  <div className="grid grid-cols-2 gap-4 max-[480px]:grid-cols-1 max-[480px]:gap-6">
+                <form
+                  noValidate
+                  onSubmit={submit}
+                  onChange={recheck}
+                  className="flex flex-col gap-[35px] max-md:mt-[25px] md:gap-6"
+                >
+                  {/* Side by side on phones too, as in the design (170 : 144). */}
+                  <div className="grid grid-cols-[170fr_144fr] gap-[18px] md:grid-cols-2 md:gap-4">
                     <label className="flex min-w-0 flex-col gap-2">
                       <span className={fieldLabel}>{inline(t.requestName)}</span>
                       <input
@@ -283,12 +290,12 @@ export function RequestDrawer({
                       name="message"
                       rows={3}
                       placeholder={plainText(t.requestMessagePlaceholder)}
-                      className={`${fieldInput} min-h-[114px] resize-y`}
+                      className={`${fieldInput} min-h-[114px] resize-y max-md:resize-none max-md:text-[13px]`}
                     />
                   </label>
 
-                  <div className="flex flex-col gap-2">
-                    <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-[18px] text-[#595959]">
+                  <div className="flex flex-col gap-2 max-md:-mt-[5px]">
+                    <label className="flex cursor-pointer items-start gap-3 text-[12px] leading-[18px] text-[#595959] md:text-[13px]">
                       <span className="relative flex size-[18px] shrink-0">
                         <input
                           type="checkbox"
@@ -323,15 +330,20 @@ export function RequestDrawer({
                       {failure}
                     </p>
                   )}
-                  <button type="submit" disabled={sending} className={`${buttonClass} disabled:opacity-60`}>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className={`${buttonClass} disabled:opacity-60 max-md:-mt-[5px] max-md:h-[44px] max-md:py-0`}
+                  >
                     {inline(t.requestSubmit, "font-bold", { links: false })}
                     <Arrow className="ml-[0.65em]" />
                   </button>
                 </form>
 
-                {/* One line in the design (Light, 13px); where it has to wrap (phones, narrow windows), the lines are evened out so no word is left alone. */}
-                <p className="text-[13px] leading-[1.4] font-light text-balance text-muted lg:tracking-[-0.012em] lg:whitespace-nowrap">
-                  {inline(t.requestNote, "font-medium")}
+                {/* One line in the design (Light, 13px); where it has to wrap (narrow windows), the lines are evened out so no word is left alone.
+                    Phones (12px): the first sentence in Medium on a line of its own. */}
+                <p className="text-[12px] leading-[normal] font-normal text-muted max-md:mt-3.5 md:text-[13px] md:leading-[1.4] md:font-light md:text-balance lg:tracking-[-0.012em] lg:whitespace-nowrap">
+                  <FirstSentence text={t.requestNote} />
                 </p>
               </>
             )}
@@ -339,6 +351,18 @@ export function RequestDrawer({
           </div>
         </div>
       </dialog>
+    </>
+  );
+}
+
+/** The note under the button; on phones its first sentence is Medium, on a line of its own. */
+function FirstSentence({ text }: { text: string }) {
+  const split = text.match(/^([^.!?]*[.!?])\s+([\s\S]+)$/);
+  if (!split) return inline(text, "font-medium");
+  return (
+    <>
+      <span className="max-md:block max-md:font-medium">{inline(split[1], "font-medium")}</span>{" "}
+      {inline(split[2], "font-medium")}
     </>
   );
 }
