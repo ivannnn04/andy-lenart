@@ -17,7 +17,7 @@ export function Accordion({ items }: { items: Item[] }) {
   const baseId = useId();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2 md:gap-4">
       {items.map((item, i) => {
         const isOpen = open === i;
         const panelId = `${baseId}-panel-${i}`;
@@ -29,12 +29,12 @@ export function Accordion({ items }: { items: Item[] }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpen(isOpen ? null : i)}
-                className="group flex w-full items-center justify-between py-1 text-left text-[15px] text-ink"
+                className="group flex w-full items-center justify-between py-1 text-left text-[14px] text-ink max-md:h-[30px] md:text-[15px]"
               >
                 <span>{item.title}</span>
                 <span
                   aria-hidden
-                  className={`text-[18px] font-light transition-transform duration-[600ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${
+                  className={`text-[18px] font-normal transition-transform md:font-light duration-[600ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${
                     isOpen ? "rotate-45" : ""
                   }`}
                 >

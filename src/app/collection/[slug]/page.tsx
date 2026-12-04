@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/Arrow";
 import { ImageSlot } from "@/components/ImageSlot";
+import { Photo } from "@/components/Photo";
 import { Accordion } from "@/components/product/Accordion";
 import { Gallery } from "@/components/product/Gallery";
 import { PreviewPlayer } from "@/components/product/PreviewPlayer";
@@ -48,14 +49,19 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
           id="top"
           className="mx-auto w-full max-w-(--page) [container-type:inline-size]"
         >
-          <SiteHeader variant="compact" title="Collection" />
+          {/* Phones (Figma 3004:166): the home page's drawn bar, a few px apart. */}
+          <SiteHeader
+            variant="compact"
+            title="Collection"
+            phoneArt={{ waveLeft: -14, logoShift: -0.5, buttonRight: 32 }}
+          />
 
           <main>
             {/* Gallery + purchase info */}
-            <section data-reveal-children aria-labelledby="garment-title" className="gutter">
+            <section data-reveal-children aria-labelledby="garment-title" className="gutter max-md:px-6!">
               <nav
                 aria-label="Breadcrumb"
-                className="mt-10 text-[13px] tracking-[0.04em] text-muted md:mt-[calc(25*var(--u))]"
+                className="mt-4 text-[12px] tracking-[0.04em] text-muted md:mt-[calc(25*var(--u))] md:text-[13px]"
               >
                 <Link href="/#collection" className="link-draw">
                   <Arrow left className="mr-[0.65em]" />{inline(t.garmentBack, "font-bold", { links: false })}
@@ -64,17 +70,33 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 <span aria-current="page">No. {garment.no}</span>
               </nav>
 
-              <div className="mt-6 grid grid-cols-1 items-start gap-10 md:mt-[calc(24*var(--u))] md:grid-cols-[calc(723*var(--u))_minmax(0,1fr)] md:gap-[calc(77*var(--u))]">
+              {/* Phones: the title and number sit above the gallery. Only one of
+                  the two titles is ever displayed, so there is one h1 at a time. */}
+              <div className="md:hidden">
+                <h1 className="mt-[30px] text-[28px] font-bold uppercase leading-[32px] tracking-[-0.01em]">
+                  {garment.titleLines.map((line, i) => (
+                    <span key={line} className="block">
+                      {inline(line)}
+                      {i < garment.titleLines.length - 1 && " "}
+                    </span>
+                  ))}
+                </h1>
+                <p className={`${label} mt-1`}>
+                  No. {garment.no} {inline(t.garmentOf)} <span aria-hidden>·</span> {inline(t.garmentCollection)}
+                </p>
+              </div>
+
+              <div className="mt-[25px] grid grid-cols-1 items-start gap-[26px] md:mt-[calc(24*var(--u))] md:grid-cols-[calc(723*var(--u))_minmax(0,1fr)] md:gap-[calc(77*var(--u))]">
                 <Gallery images={garment.gallery} />
 
                 {/* Stays in view while the gallery scrolls past (desktop). */}
-                <div className="flex flex-col gap-7 md:sticky md:top-6">
-                  <p className={label}>
+                <div className="flex flex-col md:sticky md:top-6 md:gap-7">
+                  <p className={`${label} max-md:hidden`}>
                     No. {garment.no} {inline(t.garmentOf)} <span aria-hidden>·</span> {inline(t.garmentCollection)}
                   </p>
                   <h1
                     id="garment-title"
-                    className="font-bold uppercase leading-[normal] tracking-[-0.01em]"
+                    className="font-bold uppercase leading-[normal] tracking-[-0.01em] max-md:hidden"
                     style={{ fontSize: fs(40, 30) }}
                   >
                     {garment.titleLines.map((line, i) => (
@@ -84,35 +106,42 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                       </span>
                     ))}
                   </h1>
-                  <p className="font-light italic leading-[1.4] text-[#595959]" style={{ fontSize: fs(20, 18) }}>
+                  <p
+                    className="font-light leading-[1.4] text-[#595959] max-md:px-[19px] max-md:text-center md:italic"
+                    style={{ fontSize: fs(20, 15) }}
+                  >
                     {inlineLines(garment.tagline, "font-medium")}
                   </p>
 
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-3 max-md:mt-[22px]">
                     <PreviewPlayer
                       src={garment.preview.src}
                       duration={garment.preview.duration}
                       waveform={garment.preview.waveform}
                     />
-                    <p className="text-[13px] font-light text-muted">
-                      {inline(t.garmentPreviewNote, "font-medium")}
+                    <p className="text-[12px] font-normal tracking-[0.04em] text-muted md:text-[13px] md:font-light md:tracking-normal">
+                      <NoteLines text={t.garmentPreviewNote} />
                     </p>
                   </div>
 
-                  <div className={divider} />
+                  <div className={`${divider} max-md:mt-2.5`} />
 
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                    <p className="font-ui font-bold leading-[normal] text-ink" style={{ fontSize: fs(32, 26) }}>
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-md:mt-9">
+                    <p
+                      className="font-light leading-[normal] text-ink md:font-ui md:font-bold"
+                      style={{ fontSize: fs(32, 16) }}
+                    >
                       {inline(garment.price)}
                     </p>
                     <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#595959]">
                       {inline(garment.availability)}
                     </p>
                   </div>
-                  <p className="text-[15px] font-medium uppercase tracking-[0.1em] text-[#595959]">
+                  <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#595959] max-md:mt-3.5 md:text-[15px]">
                     {inline(garment.size)}
                   </p>
 
+                  <div className="max-md:mt-[29px]">
                   <RequestDrawer
                     no={garment.no}
                     title={plainText(garment.titleLines.join(" "))}
@@ -120,10 +149,13 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                     photo={garment.gallery[garment.requestPhoto]}
                     email={settings.contactEmail}
                   />
+                  </div>
 
-                  <div className={divider} />
+                  <div className={`${divider} max-md:hidden`} />
 
-                  <Accordion items={garment.details} />
+                  <div className="max-md:mt-9">
+                    <Accordion items={garment.details} />
+                  </div>
                 </div>
               </div>
             </section>
@@ -132,14 +164,14 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
             <section
               data-reveal-children
               aria-labelledby="concept-title"
-              className={`${sectionRule} gutter mt-16 pt-12 pb-10 md:mt-[calc(54*var(--u))] md:grid md:grid-cols-[calc(321*var(--u))_minmax(0,1fr)] md:gap-x-[calc(65*var(--u))] md:pt-[calc(43*var(--u))] md:pb-[calc(33*var(--u))]`}
+              className={`${sectionRule} gutter mt-[41px] max-md:px-6! pt-[34px] pb-7 md:mt-[calc(54*var(--u))] md:grid md:grid-cols-[calc(321*var(--u))_minmax(0,1fr)] md:gap-x-[calc(65*var(--u))] md:pt-[calc(43*var(--u))] md:pb-[calc(33*var(--u))]`}
             >
               <div>
                 <p className={`${sectionLabel} text-muted`}>{inline(t.garmentConcept)}</p>
                 <h2
                   id="concept-title"
-                  className="mt-3 font-bold uppercase leading-[normal]"
-                  style={{ fontSize: fs(30, 26) }}
+                  className="mt-[9px] font-bold uppercase leading-[normal] md:mt-3"
+                  style={{ fontSize: fs(30, 24) }}
                 >
                   {garment.titleLines.map((line) => (
                     <span key={line} className="block">
@@ -154,7 +186,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                   <p
                     key={i}
                     className={`font-light leading-[1.6] ${i ? "mt-[1.6em]" : ""}`}
-                    style={{ fontSize: fs(22, 18) }}
+                    style={{ fontSize: fs(22, 14) }}
                   >
                     {inline(text)}
                   </p>
@@ -162,24 +194,24 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 <ImageSlot
                   image={garment.concept.image}
                   sizes="(min-width: 768px) 64vw, 100vw"
-                  className="mt-10 w-full md:mt-[calc(40*var(--u))] md:-ml-[calc(9*var(--u))] md:w-[calc(918*var(--u))]"
+                  className="mx-auto mt-6 w-[82.5%] md:mt-[calc(40*var(--u))] md:-ml-[calc(9*var(--u))] md:w-[calc(918*var(--u))]"
                 />
                 <blockquote
-                  className="mt-7 text-center font-light italic leading-[1.35] md:mt-[calc(28*var(--u))]"
-                  style={{ fontSize: fs(30, 22) }}
+                  className="mx-auto mt-[17px] max-w-[232px] text-center font-light italic leading-[1.35] md:mt-[calc(28*var(--u))] md:max-w-none"
+                  style={{ fontSize: fs(30, 14) }}
                 >
                   {inline(garment.concept.quote, "font-medium")}
                 </blockquote>
               </div>
 
-              <p className={`${sectionLabel} mt-16 text-muted md:mt-[calc(100*var(--u))]`}>{inline(t.garmentMusic)}</p>
-              <ul className="mt-4 flex flex-col gap-6 md:mt-[calc(100*var(--u))] md:flex-row md:gap-[calc(80*var(--u))]">
+              <p className={`${sectionLabel} mt-[55px] text-muted max-md:text-[13px] md:mt-[calc(100*var(--u))]`}>{inline(t.garmentMusic)}</p>
+              <ul className="mt-[18px] flex flex-col gap-[15px] md:mt-[calc(100*var(--u))] md:flex-row md:gap-[calc(80*var(--u))]">
                 {garment.credits.map((credit) => (
                   <li key={credit.name} className="md:w-[calc(410*var(--u))]">
-                    <p className="font-medium" style={{ fontSize: fs(20, 18) }}>
+                    <p className="font-medium" style={{ fontSize: fs(20, 13) }}>
                       {inline(credit.name)}
                     </p>
-                    <p className="mt-1.5 font-light text-muted" style={{ fontSize: fs(18, 16) }}>
+                    <p className="font-normal text-muted md:mt-1.5 md:font-light" style={{ fontSize: fs(18, 12) }}>
                       {inline(credit.role, "font-medium")}
                     </p>
                   </li>
@@ -191,14 +223,14 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
             <section
               data-reveal-children
               aria-labelledby="inside-title"
-              className={`${sectionRule} gutter grid grid-cols-1 items-start gap-10 pt-16 pb-24 md:grid-cols-[calc(656*var(--u))_calc(560*var(--u))] md:gap-[calc(46*var(--u))] md:pt-[calc(129*var(--u))] md:pb-[calc(160*var(--u))]`}
+              className={`${sectionRule} gutter grid max-md:px-6! grid-cols-1 items-start gap-[46px] pt-[49px] pb-[103px] md:grid-cols-[calc(656*var(--u))_calc(560*var(--u))] md:gap-[calc(46*var(--u))] md:pt-[calc(129*var(--u))] md:pb-[calc(160*var(--u))]`}
             >
               <div>
                 <p className={`${sectionLabel} text-[#8c8c8c]`}>{inline(t.garmentInside)}</p>
                 <h2
                   id="inside-title"
-                  className="mt-5 font-bold uppercase leading-[normal]"
-                  style={{ fontSize: fs(44, 30) }}
+                  className="mt-3 font-bold uppercase leading-[normal] md:mt-5"
+                  style={{ fontSize: fs(44, 24) }}
                 >
                   {garment.inside.title.map((line) => (
                     <span key={line} className="block">
@@ -210,25 +242,52 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                   <p
                     key={i}
                     className={`max-w-[535px] font-normal leading-[1.55] ${i ? "mt-[1.55em]" : "mt-5"}`}
-                    style={{ fontSize: fs(18, 16) }}
+                    style={{ fontSize: fs(18, 12) }}
                   >
                     {inline(text, "font-medium")}
                   </p>
                 ))}
               </div>
-              <ImageSlot
-                image={garment.inside.image}
-                sizes="(min-width: 768px) 39vw, 100vw"
-                tone="dark"
-                label="Blurred glimpse of room"
-                className="w-full"
-              />
+              {/* Phones: a narrower glimpse with the "Connectivity" lettering
+                  trailing off it, as in the design. */}
+              <div className="relative max-md:ml-8 max-md:w-[175px]">
+                <ImageSlot
+                  image={garment.inside.image}
+                  sizes="(min-width: 768px) 39vw, 175px"
+                  tone="dark"
+                  label="Blurred glimpse of room"
+                  className="w-full max-md:aspect-[175/266]!"
+                />
+                <Photo
+                  src="/images/signature-connectivity.png"
+                  alt=""
+                  width={400}
+                  height={229}
+                  sizes="227px"
+                  className="pointer-events-none absolute! top-[185px] left-[76px] w-[227px] md:hidden"
+                />
+              </div>
             </section>
           </main>
         </div>
       </div>
       <SiteFooter />
       <ScrollReveal />
+    </>
+  );
+}
+
+/**
+ * The note under the player; on phones its first sentence gets a line of its
+ * own ("Preview · 30 seconds." / "You'll find the full track…").
+ */
+function NoteLines({ text }: { text: string }) {
+  const split = text.match(/^([^.!?]*[.!?])\s+([\s\S]+)$/);
+  if (!split) return inline(text, "font-medium");
+  return (
+    <>
+      {inline(split[1], "font-medium")}{" "}
+      <span className="max-md:block">{inline(split[2], "font-medium")}</span>
     </>
   );
 }

@@ -47,14 +47,22 @@ export async function SiteHeader({
   variant = "home",
   title,
   inset,
+  phoneArt,
 }: {
   variant?: keyof typeof VARIANTS;
+  /**
+   * Phones: the art-directed bar (drawn wave · monogram · underlined "Public")
+   * instead of the page-name bar. The home page always has it; a garment page
+   * asks for it with its own small offsets from the design.
+   */
+  phoneArt?: { waveLeft: number; logoShift: number; buttonRight: number };
   /** Page name shown on the left of the phone header (none puts "Public" there). */
   title?: string;
   /** Side padding of the phone header, when the page uses its own. */
   inset?: string;
 }) {
   const v = VARIANTS[variant];
+  const art = phoneArt ?? { waveLeft: -11, logoShift: 7.5, buttonRight: 33 };
   const { nav } = (await getContent()).settings;
   const contents = (
     <>
@@ -109,7 +117,7 @@ export async function SiteHeader({
   );
   return (
     <>
-      {variant === "home" ? (
+      {variant === "home" || phoneArt ? (
         // Figma (phone home): the sound wave on the left, a 91px monogram 36px
         // down, "Public" bold and underlined on the right; the bar is 140px.
         <MobileNav
@@ -120,10 +128,10 @@ export async function SiteHeader({
           height={140}
           logoWidth={91}
           top={{ title: 0, button: 62.5, logo: 36 }}
-          place={{ logoShift: 7.5, buttonRight: 33 }}
+          place={{ logoShift: art.logoShift, buttonRight: art.buttonRight }}
           boldButton
           lead={
-            <SoundWave className="absolute top-[21px] left-[-11px] z-10 w-[186px]">
+            <SoundWave className="absolute top-[21px] z-10 w-[186px]" style={{ left: art.waveLeft }}>
               <Photo src="/images/radio-wave.png" alt="Hand-drawn sound wave" width={308} height={194} sizes="186px" />
             </SoundWave>
           }

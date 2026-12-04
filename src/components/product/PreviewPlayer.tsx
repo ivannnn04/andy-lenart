@@ -190,7 +190,7 @@ export function PreviewPlayer({
   const aimed = hover !== null && total ? Math.round((hover / total) * fit) : 0;
 
   return (
-    <div className="flex items-center gap-4 border border-ink py-3.5 pr-5 pl-4">
+    <div className="flex items-center gap-[11px] border border-ink py-3 pr-3.5 pl-[9px] md:gap-4 md:py-3.5 md:pr-5 md:pl-4">
       {src && <audio ref={audio} src={src} preload="metadata" />}
       <button
         type="button"
@@ -198,7 +198,7 @@ export function PreviewPlayer({
         disabled={!src}
         aria-label={src ? (playing ? "Pause preview" : "Play preview") : "Preview coming soon"}
         title={src ? undefined : "Preview coming soon"}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed"
+        className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-ink md:size-11 text-white transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed"
       >
         {playing ? (
           <svg aria-hidden viewBox="0 0 12 12" className="size-3 fill-current">
@@ -242,7 +242,7 @@ export function PreviewPlayer({
           />
         ))}
       </div>
-      <p className="shrink-0 font-ui text-[12px] font-medium whitespace-nowrap text-body" aria-live="off">
+      <p className="shrink-0 font-ui text-[11px] font-medium whitespace-nowrap text-body md:text-[12px]" aria-live="off">
         {toClock(time)} / {duration}
       </p>
     </div>

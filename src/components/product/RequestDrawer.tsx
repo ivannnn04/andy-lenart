@@ -133,7 +133,7 @@ export function RequestDrawer({
 
   return (
     <>
-      <button type="button" onClick={open} aria-haspopup="dialog" className={buttonClass}>
+      <button type="button" onClick={open} aria-haspopup="dialog" className={`${buttonClass} max-md:h-[51px] max-md:py-0`}>
         {inline(t.garmentRequest, "font-bold", { links: false })}
         <Arrow className="ml-[0.65em]" />
       </button>
