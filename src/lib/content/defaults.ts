@@ -2011,17 +2011,17 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 47.3
           },
           {
-            "time": 47.3,
+            "time": 48.52,
             "text": "The nights are witnessing the imprint of my mind,",
             "end": 51.65
           },
           {
             "time": 53.36,
             "text": "onto the messages that I will always write for you to find.",
-            "end": 59.6
+            "end": 58.7
           },
           {
-            "time": 59.6,
+            "time": 58.75,
             "text": "After all, this is the land of my people.",
             "end": 63.6
           },
