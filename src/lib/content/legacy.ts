@@ -353,6 +353,7 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "between walls, between us,": [[104.53, null]],
   },
   "aliens-and-herons": {
+    "…your windows.": [[199.9, 200.9], [199.6, null]],
     "engraved in the familiarity of stone.": [[123.38, 128], [123.38, null]],
     "like the last day I saw you.": [[138.71, null]],
     "falling to the ground.": [[155.99, 157.51], [155.99, null]],
@@ -361,7 +362,6 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "Placed in stillness, surrounding blocks and land,": [[181.56, 185.73], [181.56, null]],
     "our monumental art.": [[186.6, null]],
     "With roots, facing blocks and your windows…": [[192.9, 198.63], [192.9, null]],
-    "…your windows.": [[199.6, null]],
     "Creating imagery,": [[90.45, null]],
     "I am leaving your silhouette.": [[95.4, null]],
     "In the black and white tone,": [[100.72, null]],

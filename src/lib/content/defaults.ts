@@ -1670,7 +1670,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 198.1
           },
           {
-            "time": 199.9,
+            "time": 199.5,
             "text": "…your windows.",
             "end": 200.9
           }
