@@ -66,13 +66,33 @@ export function RoomCurrentLine({
   useLayoutEffect(() => {
     const el = span.current;
     if (!el || !phoneLines) return;
+    // The largest size within the line limit; and when setting the line a
+    // little smaller saves a line (no "AND" left on a line of its own), that
+    // size: up to 25% smaller on desktop, 15% on phones (already small there).
     const fit = () => {
-      const limit = matchMedia("(min-width: 768px)").matches ? desktopLines : phoneLines;
-      for (let scale = 1; scale >= 0.5; scale -= 0.05) {
+      const desktop = matchMedia("(min-width: 768px)").matches;
+      const limit = desktop ? desktopLines : phoneLines;
+      const floor = desktop ? 0.75 : 0.85;
+      const linesAt = (scale: number) => {
         el.style.fontSize = `${scale}em`;
         const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-        if (el.getBoundingClientRect().height <= lineHeight * limit + 1) return;
+        return Math.round(el.getBoundingClientRect().height / lineHeight);
+      };
+      let best = 0;
+      let fewest = Infinity;
+      for (let step = 0; step <= 10; step++) {
+        const scale = 1 - step * 0.05;
+        const lines = linesAt(scale);
+        if (lines > limit) continue;
+        // Below the floor only to keep within the limit, never to save a line.
+        if (scale < floor - 1e-6 && fewest <= limit) break;
+        if (lines < fewest) {
+          fewest = lines;
+          best = scale;
+        }
+        if (scale < floor - 1e-6) break;
       }
+      el.style.fontSize = `${best || 0.5}em`;
     };
     fit();
     const watch = new ResizeObserver(fit);
