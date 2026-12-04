@@ -26,7 +26,8 @@ export async function Collection({ garments }: { garments: Garment[] }) {
       >
         {inline(t.collectionTitle, "font-black")}
       </h2>
-      <p className="font-medium leading-[1.2]" style={{ fontSize: fs(24, 12) }}>
+      {/* Phones: Roman, as in the phone design; desktop keeps Medium. */}
+      <p className="font-normal leading-[1.2] md:font-medium" style={{ fontSize: fs(24, 12) }}>
         {inline(t.collectionNote)}
       </p>
 
@@ -142,7 +143,7 @@ function GarmentCard({
         ) : (
           <div
             aria-hidden
-            className="flex aspect-[296/380] items-center justify-center border border-dashed border-[#bfbfbf] bg-[#f5f5f5] text-[64px] font-bold text-[#d1d1d1]"
+            className="flex aspect-[296/380] items-center justify-center border border-dashed border-[#bfbfbf] bg-[#f5f5f5] text-[40px] font-bold md:text-[64px] text-[#d1d1d1]"
           >
             {no}
           </div>
@@ -167,7 +168,8 @@ function GarmentCard({
           )}
         </h3>
 
-        <p className="text-[12px] font-normal leading-[1.4] text-muted max-md:-mt-1 md:text-[14px]">{inlineLines(description, "font-medium")}</p>
+        {/* The design sets this in Neue Haas Text, a wider cut than the Display we load; 0.04em of tracking brings ours close to its width. */}
+        <p className="text-[12px] font-normal leading-[1.4] tracking-[0.04em] text-muted max-md:-mt-1 md:text-[14px]">{inlineLines(description, "font-medium")}</p>
 
         <div className="flex items-start justify-between font-medium">
           {statusHref ? (
@@ -179,12 +181,12 @@ function GarmentCard({
             </a>
           ) : (
             <span
-              className={`text-[11px] whitespace-nowrap uppercase tracking-[0.08em] max-[400px]:whitespace-normal ${price ? "text-ink" : "text-subtle"}`}
+              className={`text-[11px] whitespace-nowrap uppercase tracking-[0.02em] md:tracking-[0.08em] max-[400px]:whitespace-normal ${price ? "text-ink" : "text-subtle"}`}
             >
               {inline(status)}
             </span>
           )}
-          {price && <span className="text-[12px] font-normal whitespace-nowrap text-ink md:text-[13px]">{inline(price)}</span>}
+          {price && <span className="text-[12px] font-medium whitespace-nowrap text-ink md:text-[13px] md:font-normal">{inline(price)}</span>}
         </div>
       </article>
     </li>
