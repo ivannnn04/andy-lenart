@@ -775,6 +775,18 @@ html.intro-seen .preloader {
   opacity: 0.8;
 }
 
+/* The garment page's blurred room glimpse: the same black-and-white grain
+   (about 25% each, as the design's Duo noise), a pixel per speck, kept crisp
+   so the specks don't average out to grey. */
+.glimpse-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/images/room-grain.png");
+  background-size: 240px 240px;
+  image-rendering: pixelated;
+}
+
 /*
  * Phone designs placed exactly (PhoneArt): a 390-unit board scaled with the
  * screen (--m, at most 1.6px on large phones), centred even though it is

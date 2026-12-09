@@ -273,6 +273,8 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                   // edges, as the design's layer blur does.
                   className="w-full max-md:aspect-[175/266]! max-md:[&_img]:blur-[2.5px]"
                 />
+                {/* Figma "Noise" (Duo, black and white at 25%, fine) over the glimpse. */}
+                <span aria-hidden className="glimpse-noise" />
                 <Photo
                   src="/images/signature-connectivity.png"
                   alt=""
