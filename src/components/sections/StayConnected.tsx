@@ -1,9 +1,10 @@
+import { FirstSentenceLine } from "@/components/FirstSentenceLine";
 import { At, PhoneArt } from "@/components/PhoneArt";
 import { Photo } from "@/components/Photo";
 import { fs, placer, sp } from "@/lib/design";
 import type { HomeContent } from "@/lib/content/types";
 import { StayConnectedForm } from "./StayConnectedForm";
-import { inline, inlineLines } from "@/lib/inline";
+import { inline } from "@/lib/inline";
 
 const p = placer(7185);
 
@@ -49,7 +50,8 @@ export function StayConnected({
       <div id="stay-connected" data-reveal-children className="scroll-mt-10 md:scroll-mt-16 md:pl-[calc(26*var(--u))]">
         <h2
           id="stay-connected-title"
-          className="font-bold uppercase leading-none max-md:max-w-[326px] md:max-w-[calc(688*var(--u))]"
+          // Medium, a touch lighter than the design's Bold, as Andy asked.
+          className="font-medium uppercase leading-none max-md:max-w-[326px] md:max-w-[calc(688*var(--u))]"
           style={{ fontSize: fs(72, 33) }}
         >
           {inline(text.title, "font-black")}
@@ -58,7 +60,8 @@ export function StayConnected({
           className="font-normal leading-[1.2] md:max-w-[calc(723*var(--u))]"
           style={{ marginTop: sp(24, 13), fontSize: fs(24, 15) }}
         >
-          {inlineLines(text.subtitle)}
+          {/* Phones: "Receive an email…" starts a line, as in the design. */}
+          <FirstSentenceLine text={text.subtitle} />
         </p>
         <StayConnectedForm email={email} />
       </div>
