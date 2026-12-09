@@ -148,7 +148,7 @@ export function RequestDrawer({
           className="absolute inset-0 flex items-end justify-center md:items-center md:p-6"
           onClick={(e) => e.target === e.currentTarget && close()}
         >
-          <div className="drawer-sheet flex h-dvh w-full overflow-hidden bg-white md:h-auto md:max-h-[min(780px,calc(100dvh-48px))] md:max-w-[960px]">
+          <div className="drawer-sheet flex h-full w-full overflow-hidden bg-white md:h-auto md:max-h-[min(780px,calc(100dvh-48px))] md:max-w-[960px]">
             {photo?.src && (
               <div aria-hidden className="relative w-[40%] shrink-0 max-md:hidden">
                 {/* Eager, so the photo is ready by the time the window opens. */}
@@ -163,7 +163,7 @@ export function RequestDrawer({
               </div>
             )}
 
-            <div className="flex min-w-0 flex-1 flex-col overflow-y-auto pt-6 pr-[31px] pb-10 pl-[26px] text-ink md:gap-6 md:px-12 md:py-10">
+            <div className="flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain pt-6 pr-[31px] pb-10 pl-[26px] text-ink md:gap-6 md:px-12 md:py-10">
             <div className="flex items-start justify-between">
               <p className="text-[12px] leading-[normal] font-medium uppercase tracking-[0.12em] text-muted md:font-semibold">
                 {inline(sent ? t.requestSentLabel : t.requestLabel)}

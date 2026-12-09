@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
 import { CardPreview } from "@/components/product/PreviewPlayer";
@@ -6,7 +7,8 @@ import type { Garment } from "@/lib/content/types";
 import { garmentHref, getContent } from "@/lib/content/store";
 import { inline, inlineLines, plainText } from "@/lib/inline";
 
-const label = "text-[12px] leading-[normal] font-medium tracking-[0.14em] text-muted";
+// Phones: 13 (the design's 12, a touch larger to read better, as Andy asked).
+const label = "text-[13px] leading-[normal] font-medium tracking-[0.14em] text-muted md:text-[12px]";
 
 export async function Collection({ garments }: { garments: Garment[] }) {
   const { texts: t } = await getContent();
@@ -21,13 +23,14 @@ export async function Collection({ garments }: { garments: Garment[] }) {
       <p className={label}>{inline(t.collectionLabel)}</p>
       <h2
         id="collection-title"
-        className="mt-2 font-bold leading-[30px] text-ink md:mt-3 md:leading-[normal]"
-        style={{ fontSize: fs(44, 22) }}
+        // Phones: 24 (the design's 22, ~10% larger like the lines around it).
+        className="mt-2 font-bold leading-[33px] text-ink md:mt-3 md:leading-[normal]"
+        style={{ fontSize: fs(44, 24) }}
       >
         {inline(t.collectionTitle, "font-black")}
       </h2>
       {/* Phones: Roman, as in the phone design; desktop keeps Medium. */}
-      <p className="font-normal leading-[1.2] md:font-medium" style={{ fontSize: fs(24, 12) }}>
+      <p className="font-normal leading-[1.2] md:font-medium" style={{ fontSize: fs(24, 13) }}>
         {inline(t.collectionNote)}
       </p>
 
@@ -43,6 +46,9 @@ export async function Collection({ garments }: { garments: Garment[] }) {
               key={g.slug}
               no={g.no}
               title={g.cardTitle || g.titleLines.join(" ")}
+              // The garment's title breaks where its lines do ("BORN BY THE / PELICAN
+              // SCULPTURE"); a card title of its own wraps by itself.
+              titleLines={g.cardTitle ? undefined : g.titleLines}
               description={g.tagline}
               status={g.status}
               statusHref={g.statusHref}
@@ -106,6 +112,7 @@ function GarmentCard({
   image,
   dimmed,
   titleSize = 22,
+  titleLines,
 }: {
   no: string;
   title: string;
@@ -118,7 +125,22 @@ function GarmentCard({
   image?: Garment["cardImage"];
   dimmed?: boolean;
   titleSize?: number;
+  titleLines?: string[];
 }) {
+  const shownTitle = (strong: string, links: boolean) =>
+    titleLines && titleLines.length > 1
+      ? titleLines.map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 && (
+              <>
+                {" "}
+                <br />
+              </>
+            )}
+            {inline(line, strong, { links })}
+          </Fragment>
+        ))
+      : inline(title, strong, { links });
   return (
     <li className={dimmed ? "opacity-80" : undefined}>
       <article className="flex flex-col gap-2 md:gap-3.5">
@@ -162,10 +184,10 @@ function GarmentCard({
         >
           {href ? (
             <Link href={href} className="link-draw">
-              {inline(title, "font-bold", { links: false })}
+              {shownTitle("font-bold", false)}
             </Link>
           ) : (
-            inline(title)
+            shownTitle("font-bold", true)
           )}
         </h3>
 

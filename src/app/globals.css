@@ -254,11 +254,14 @@ summary {
  * it moves *to*, hence separate open / closed timings.
  */
 .drawer {
+  /* Pinned to all four edges rather than sized in dvh: on iPhones a dvh
+     height could stay at the keyboard-shortened value, leaving the window
+     half the screen tall with the page showing below it. */
   position: fixed;
   inset: 0;
-  width: 100%;
+  width: auto;
   max-width: none;
-  height: 100dvh;
+  height: auto;
   max-height: none;
   margin: 0;
   padding: 0;
@@ -268,6 +271,11 @@ summary {
   transition:
     display 0.5s allow-discrete,
     overlay 0.5s allow-discrete;
+}
+
+/* The page under an open window stays put (iOS scrolled it under the form). */
+html:has(.drawer[open]) {
+  overflow: hidden;
 }
 
 /* Closed state (and the timing used while closing). */
