@@ -29,6 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/collection/[slug]
 }
 
 const label = "text-[12px] leading-[normal] font-medium uppercase tracking-[0.12em] text-muted";
+/** A paragraph's sentences (a closing **, _ or ++ stays with its sentence). */
+const sentences = (text: string) => text.split(/(?<=[.!?…](?:\*\*|_|\+\+)?)\s+/);
 const sectionLabel = "text-[14px] leading-[normal] font-medium uppercase tracking-[0.14em] md:text-[16px]";
 const divider = "h-px w-full bg-[#d1d1d1]";
 // A top rule spanning the full viewport width, beyond the 1440px page.
@@ -254,10 +256,18 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 {garment.inside.paragraphs.map((text, i) => (
                   <p
                     key={i}
-                    className={`max-w-[535px] font-normal leading-[1.55] ${i ? "mt-[1.55em]" : "mt-5"}`}
+                    // Phones, as in Figma: each sentence on a line of its own, set
+                    // in the design's text block (355 of 390px, so 11px from the
+                    // right edge) at 11.3px, so the lines break where the design's do.
+                    className={`max-w-[535px] font-normal leading-[1.55] max-md:-mr-[13px] max-md:text-[11.3px]! ${i ? "mt-[1.55em]" : "mt-5"}`}
                     style={{ fontSize: fs(18, 12) }}
                   >
-                    {inline(text, "font-medium")}
+                    {sentences(text).map((sentence, j) => (
+                      <span key={j} className="max-md:block">
+                        {j > 0 && " "}
+                        {inline(sentence, "font-medium")}
+                      </span>
+                    ))}
                   </p>
                 ))}
               </div>

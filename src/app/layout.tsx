@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { BackgroundTrack } from "@/components/BackgroundTrack";
 import { NoImageDrag } from "@/components/NoImageDrag";
+import { NoInputZoom } from "@/components/NoInputZoom";
 import { TextsProvider } from "@/components/TextsProvider";
 import { getContent } from "@/lib/content/store";
 import "./globals.css";
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${neueHaas.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NoImageDrag />
+        <NoInputZoom />
         <BackgroundTrack src={home.preloader.track} />
         <TextsProvider texts={texts}>{children}</TextsProvider>
       </body>

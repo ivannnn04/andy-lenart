@@ -120,6 +120,8 @@ export async function SiteHeader({
       {variant === "home" || phoneArt ? (
         // Figma (phone home): the sound wave on the left, a 91px monogram 36px
         // down, "Public" bold and underlined on the right; the bar is 140px.
+        // Drawn in --hu (globals.css): with the screen's width, 10% larger
+        // than the design, as Andy asked.
         <MobileNav
           nav={nav}
           title={<span aria-hidden />}
@@ -130,9 +132,13 @@ export async function SiteHeader({
           top={{ title: 0, button: 62.5, logo: 36 }}
           place={{ logoShift: art.logoShift, buttonRight: art.buttonRight }}
           boldButton
+          scale="var(--hu)"
           lead={
-            <SoundWave className="absolute top-[21px] z-10 w-[186px]" style={{ left: art.waveLeft }}>
-              <Photo src="/images/radio-wave.png" alt="Hand-drawn sound wave" width={308} height={194} sizes="186px" />
+            <SoundWave
+              className="absolute z-10"
+              style={{ left: `calc(${art.waveLeft} * var(--hu))`, top: "calc(21 * var(--hu))", width: "calc(186 * var(--hu))" }}
+            >
+              <Photo src="/images/radio-wave.png" alt="Hand-drawn sound wave" width={308} height={194} sizes="230px" />
             </SoundWave>
           }
         />

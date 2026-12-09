@@ -39,10 +39,18 @@ a:has(img) {
 html {
   scroll-padding-top: 101px;
 }
-/* The home page's taller phone bar (MobileNav height 140). */
+/*
+ * The drawn phone bar (home, garment and privacy pages) is drawn in --hu: a
+ * design px at the 390px phone width, growing with the screen, 10% larger
+ * than the design (Andy asked for a slightly larger bar).
+ */
+:root {
+  --hu: calc(min(100vw, 600px) / 390 * 1.1);
+}
+/* The taller phone bar (MobileNav height 140 design px). */
 @media (max-width: 767.98px) {
   html:has(.site-bar[data-tall]) {
-    scroll-padding-top: 141px;
+    scroll-padding-top: calc(140 * var(--hu) + 1px);
   }
 }
 @media (min-width: 768px) {
@@ -289,8 +297,6 @@ html:has(.drawer[open]) {
 
 .drawer-sheet {
   translate: 0 100%;
-  /* Its own compositor layer, so the photo moves without repainting. */
-  will-change: translate, opacity;
   transition:
     translate 0.5s ease-in,
     opacity 0.5s ease-in;
@@ -312,8 +318,10 @@ html:has(.drawer[open]) {
     overlay 0.5s allow-discrete;
 }
 
+/* Once open, nothing is left shifted: iOS placed taps and the text caret
+   wrongly in fields inside a moved (transformed) box. */
 .drawer[open] .drawer-sheet {
-  translate: 0 0;
+  translate: none;
   opacity: 1;
   transition:
     translate 0.7s ease-out,

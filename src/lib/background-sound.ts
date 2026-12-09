@@ -1,3 +1,5 @@
+import { appleTouch } from "@/lib/apple-touch";
+
 /**
  * The site's background track, shared by everything that shows or switches
  * it: the opening screen's "Sound on / off" and the sound wave in the header.
@@ -27,8 +29,6 @@ const fadable = new WeakMap<HTMLAudioElement, boolean>();
 // iPhones and iPads (iPadOS reports itself as a Mac with touch): the element
 // may even take a new volume value, but the sound stays at full volume, so a
 // fade only delays the stop. There, on and off act at once.
-const appleTouch = () =>
-  /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const canFade = (a: HTMLAudioElement) => {
   if (appleTouch()) return false;
   let works = fadable.get(a);

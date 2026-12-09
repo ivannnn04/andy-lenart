@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Arrow } from "@/components/Arrow";
 import type { GarmentImage } from "@/lib/content/types";
 import { sendRequest } from "@/app/actions";
@@ -73,14 +73,47 @@ export function RequestDrawer({
   const id = useId();
   const t = useTexts();
 
+  const [shown, setShown] = useState(false);
+
   const open = () => {
     setSent(false);
     setFailure(null);
     setErrors({});
     setAttempted(false);
     dialog.current?.showModal();
+    setShown(true);
   };
   const close = () => dialog.current?.close();
+
+  // While the window is open it covers exactly the part of the screen the
+  // visitor sees. On iPhones the keyboard does not shrink the page: Safari
+  // slides the view up instead, and a window pinned to the page's edges
+  // went with it, half off the screen. Following window.visualViewport
+  // keeps the form above the keyboard; the page goes back where it was on close.
+  useEffect(() => {
+    const el = dialog.current;
+    const vv = window.visualViewport;
+    if (!shown || !el) return;
+    const scrollY = window.scrollY;
+    const fit = () => {
+      if (!vv) return;
+      el.style.top = `${vv.offsetTop}px`;
+      el.style.bottom = "auto";
+      el.style.height = `${vv.height}px`;
+    };
+    const closed = () => setShown(false);
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    el.addEventListener("close", closed);
+    return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      el.removeEventListener("close", closed);
+      el.style.top = el.style.bottom = el.style.height = "";
+      if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
+    };
+  }, [shown]);
 
   const recheck = (e: FormEvent<HTMLFormElement>) => {
     if (attempted) setErrors(validate(new FormData(e.currentTarget), t));
