@@ -8,6 +8,7 @@ import { Accordion } from "@/components/product/Accordion";
 import { Gallery } from "@/components/product/Gallery";
 import { PreviewPlayer } from "@/components/product/PreviewPlayer";
 import { RequestDrawer } from "@/components/product/RequestDrawer";
+import { requestSummary, requestTitle } from "@/components/product/request-summary";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 import { SiteHeader } from "@/components/sections/SiteHeader";
@@ -146,17 +147,10 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
 
                   <div className="max-md:mt-[29px]">
                   <RequestDrawer
+                    slug={garment.slug}
                     no={garment.no}
-                    title={plainText(garment.titleLines.join(" "))}
-                    // With nothing left to count, the edition from the availability line
-                    // ("Limited edition · Available" → "LIMITED EDITION"), as in the design.
-                    summary={[
-                      garment.size.toUpperCase(),
-                      garment.price,
-                      garment.remaining || plainText(garment.availability).split("·")[0].trim().toUpperCase(),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    title={requestTitle(garment)}
+                    summary={requestSummary(garment)}
                     photo={garment.gallery[garment.requestPhoto]}
                     email={settings.contactEmail}
                   />
