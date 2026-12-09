@@ -114,6 +114,8 @@ export type Garment = {
   cardImage?: { src: string; alt: string };
   /** Chapters further out are shown faded. */
   dimmed?: boolean;
+  /** Whether the card's 30-second preview plays on the home page (set per garment in the admin). */
+  previewOnHome?: boolean;
 
   // Shared by the card and the page
   /** Card text and the page's tagline. */

@@ -83,6 +83,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   "garments": [
     {
       "slug": "born-by-the-pelican-sculpture",
+      "previewOnHome": true,
       "no": "01",
       "titleLines": [
         "Born by the",
@@ -432,6 +433,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "paper-walls",
+      "previewOnHome": true,
       "no": "02",
       "titleLines": [
         "Paper Walls"
@@ -628,6 +630,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "the-blueprint",
+      "previewOnHome": false,
       "no": "03",
       "titleLines": [
         "The Blueprint"
@@ -873,6 +876,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "soviet-sunset",
+      "previewOnHome": false,
       "no": "04",
       "titleLines": [
         "Soviet Sunset"
@@ -1047,6 +1051,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "stations-of-comfort",
+      "previewOnHome": false,
       "no": "05",
       "titleLines": [
         "Stations of Comfort"
@@ -1272,6 +1277,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "symmetrica",
+      "previewOnHome": false,
       "no": "06",
       "titleLines": [
         "Symmetrica"
@@ -1480,6 +1486,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "aliens-and-herons",
+      "previewOnHome": false,
       "no": "07",
       "titleLines": [
         "Aliens and Herons"
@@ -1682,6 +1689,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "philosophy-of-form",
+      "previewOnHome": false,
       "no": "08",
       "titleLines": [
         "Philosophy of Form"
@@ -1892,6 +1900,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "the-signatures",
+      "previewOnHome": false,
       "no": "09",
       "titleLines": [
         "The Signatures"
@@ -2111,6 +2120,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       "slug": "funkce",
+      "previewOnHome": false,
       "no": "10",
       "titleLines": [
         "Funkce"

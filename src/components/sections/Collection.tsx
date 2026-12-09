@@ -48,7 +48,8 @@ export async function Collection({ garments }: { garments: Garment[] }) {
               statusHref={g.statusHref}
               href={g.page ? garmentHref(g.slug) : undefined}
               price={g.price || undefined}
-              preview={g.preview.src ? g.preview : undefined}
+              // Only where Andy has switched it on for the home page (Admin → garment → Card).
+              preview={g.previewOnHome && g.preview.src ? g.preview : undefined}
               image={g.cardImage}
               dimmed={g.dimmed}
               titleSize={g.titleSize}

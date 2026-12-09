@@ -244,6 +244,12 @@ function garmentSchema(collage: Collage | null): Schema {
           { kind: "text", key: "statusHref", label: "Status link", help: "Optional, e.g. #stay-connected." },
           { kind: "text", key: "price", format: "inline", label: "Price", placeholder: "£1,500", help: "Shown on the card and the page; leave empty to hide." },
           { kind: "preview", key: "preview", label: "30-second preview", waveform: true },
+          {
+            kind: "checkbox",
+            key: "previewOnHome",
+            label: "Preview on the home page",
+            help: "On: the card’s ▶ 0:30 plays the preview. Off: no play button on the card (the preview still plays on the garment page).",
+          },
           image("cardImage", "Card photo", "Leave empty for the numbered placeholder.", true),
           { kind: "number", key: "titleSize", label: "Card title size (px)", help: "Optional; default 22." },
           { kind: "checkbox", key: "dimmed", label: "Card shown faded (a later chapter)" },

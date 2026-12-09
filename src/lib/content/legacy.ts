@@ -543,10 +543,21 @@ function withCurrentLineTimes(garment: Garment): Garment {
   return { ...garment, room: { ...garment.room, lyrics: [...lyrics].sort((a, b) => a.time - b.time) } };
 }
 
+/**
+ * A garment saved before the home-page preview switch existed takes the
+ * built-in choice (on for the released piece and the next release, off for
+ * the rest); a garment that isn't built in plays it once its page is out.
+ */
+function withPreviewOnHome(garment: Garment): Garment {
+  if (garment.previewOnHome !== undefined) return garment;
+  const builtIn = DEFAULT_CONTENT.garments.find((g) => g.slug === garment.slug)?.previewOnHome;
+  return { ...garment, previewOnHome: builtIn ?? garment.page };
+}
+
 export const withCurrentDefaults = (garment: Garment) =>
-  withCurrentConcept(
+  withPreviewOnHome(withCurrentConcept(
     withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentLineTimes(withCurrentLyrics(garment))))))),
-  );
+  ));
 
 /** The order the collection once shipped in, before it followed the album. */
 const REPLACED_ORDER = [

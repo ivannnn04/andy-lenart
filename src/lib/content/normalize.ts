@@ -132,6 +132,8 @@ export function garment(v: unknown): Garment {
     statusHref: href(o.statusHref),
     cardImage: cardSrc ? { src: cardSrc, alt: str(card.alt, 400) } : undefined,
     dimmed: o.dimmed === true || undefined,
+    // Unset (saved before the switch existed): the built-in choice applies (see legacy.ts).
+    previewOnHome: typeof o.previewOnHome === "boolean" ? o.previewOnHome : undefined,
 
     tagline: str(o.tagline, 400),
     price: str(o.price, 60),
