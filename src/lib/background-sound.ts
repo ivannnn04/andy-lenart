@@ -19,15 +19,22 @@ const set = (on: boolean) => {
   emit();
 };
 
-// Whether this browser lets the page change the volume (iPhones and iPads do not).
-let volumeWorks: boolean | undefined;
-const canFade = () => {
-  if (volumeWorks === undefined) {
-    const probe = new Audio();
-    probe.volume = 0.5;
-    volumeWorks = probe.volume === 0.5;
+// Whether the page can change this element's volume (iPhones and iPads do
+// not). Asked of the playing element itself: a spare new Audio() can report
+// a volume change that the element on the page then ignores, and a fade that
+// waits for the volume to reach 0 would then never stop the music.
+const fadable = new WeakMap<HTMLAudioElement, boolean>();
+const canFade = (a: HTMLAudioElement) => {
+  let works = fadable.get(a);
+  if (works === undefined) {
+    const before = a.volume;
+    const probe = before > 0.5 ? before - 0.25 : before + 0.25;
+    a.volume = probe;
+    works = Math.abs(a.volume - probe) < 0.001;
+    a.volume = before;
+    fadable.set(a, works);
   }
-  return volumeWorks;
+  return works;
 };
 
 function ramp(to: number, then?: () => void) {
@@ -36,12 +43,19 @@ function ramp(to: number, then?: () => void) {
   window.clearInterval(fade);
   fade = window.setInterval(() => {
     const up = to > a.volume;
-    const next = a.volume + (up ? 0.04 : -0.06);
+    const next = Math.max(0, Math.min(1, a.volume + (up ? 0.04 : -0.06)));
     if (up ? next >= to : next <= to) {
       a.volume = to;
       window.clearInterval(fade);
       then?.();
-    } else a.volume = Math.max(0, Math.min(1, next));
+      return;
+    }
+    a.volume = next;
+    // The volume didn't take: finish now rather than step forever.
+    if (Math.abs(a.volume - next) > 0.001) {
+      window.clearInterval(fade);
+      then?.();
+    }
   }, 60);
 }
 
@@ -100,7 +114,7 @@ export const backgroundSound = {
     const a = el;
     if (!a) return;
     // Without a settable volume (iOS): no fade, just play and pause.
-    const smooth = canFade();
+    const smooth = canFade(a);
     window.clearInterval(fade);
     if (on) {
       set(true);
@@ -111,8 +125,13 @@ export const backgroundSound = {
         .catch(() => set(!a.paused));
     } else {
       set(false);
-      if (smooth) ramp(0, () => a.pause());
-      else a.pause();
+      if (smooth) {
+        ramp(0, () => a.pause());
+        // Whatever the fade does, "off" ends in silence.
+        window.setTimeout(() => {
+          if (!playing && !a.paused) a.pause();
+        }, 1500);
+      } else a.pause();
     }
   },
   toggle() {
