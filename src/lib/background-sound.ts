@@ -45,25 +45,47 @@ function ramp(to: number, then?: () => void) {
   }, 60);
 }
 
-// Any other sound on the page (a garment's preview) takes over from the track.
+// Any other sound on the page (a garment's preview, a room's track) takes
+// over from the track. Asks the element itself whether it is playing: the
+// flag can lag behind it (see below).
 function onOtherPlay(e: Event) {
-  if (e.target !== el && playing) {
+  if (e.target !== el && el && (!el.paused || playing)) {
     window.clearInterval(fade);
-    el?.pause();
+    el.pause();
     set(false);
   }
 }
+
+// The flag follows the element too. On iPhones and iPads the music can start
+// or stop without this code asking (a play() whose promise fails while the
+// sound still starts, Control Center, a call, the lock screen): without this
+// the wave read "off" while the music played, so the first tap only "turned
+// it on" again and a garment's track didn't stop it.
+const onPlaying = () => set(true);
+const onStopped = () => {
+  window.clearInterval(fade);
+  set(false);
+};
 
 export const backgroundSound = {
   /** Called by BackgroundTrack with its <audio> (null when it goes). */
   attach(audio: HTMLAudioElement | null) {
     if (audio === el) return;
     window.clearInterval(fade);
-    el?.pause();
+    if (el) {
+      el.pause();
+      el.removeEventListener("playing", onPlaying);
+      el.removeEventListener("pause", onStopped);
+      el.removeEventListener("ended", onStopped);
+    }
     el = audio;
     playing = false;
-    if (audio) document.addEventListener("play", onOtherPlay, true);
-    else document.removeEventListener("play", onOtherPlay, true);
+    if (audio) {
+      audio.addEventListener("playing", onPlaying);
+      audio.addEventListener("pause", onStopped);
+      audio.addEventListener("ended", onStopped);
+      document.addEventListener("play", onOtherPlay, true);
+    } else document.removeEventListener("play", onOtherPlay, true);
     emit();
   },
   subscribe(listener: () => void) {
@@ -85,7 +107,8 @@ export const backgroundSound = {
       if (smooth) a.volume = 0;
       a.play()
         .then(() => smooth && ramp(VOLUME))
-        .catch(() => set(false));
+        // Only "off" if it really isn't playing (iOS can reject and still play).
+        .catch(() => set(!a.paused));
     } else {
       set(false);
       if (smooth) ramp(0, () => a.pause());
@@ -93,6 +116,8 @@ export const backgroundSound = {
     }
   },
   toggle() {
+    // The flag follows the element (onPlaying / onStopped), so a tap always
+    // does what the wave shows; during a fade-out it already reads "off".
     backgroundSound.turn(!playing);
   },
 };

@@ -22,7 +22,7 @@ export function Hero({ lines, tagline }: { lines: string[]; tagline: string }) {
       {/*
         Phones (Figma phone home): the photo with "Fragments of Roots" over its
         left edge, "13 | 22" with the scrawl, then the two lines and the
-        tagline at 13px. Board y 0 = 140 in the design (under the 140px bar).
+        tagline at 15px (13 in the design, set in the wider Text Pro). Board y 0 = 140 in the design (under the 140px bar).
       */}
       <PhoneArt height={720}>
         <At x={77} y={16} w={280}>
@@ -56,7 +56,7 @@ export function Hero({ lines, tagline }: { lines: string[]; tagline: string }) {
           <span />
         </At>
         <At x={48} y={609} w={330}>
-          <div className="text-[calc(13*var(--m))] leading-[1.5] font-normal uppercase">
+          <div className="text-[calc(15*var(--m))] leading-[1.5] font-normal uppercase">
             <p>
               {lines.map((line, i) => (
                 <span key={i} className="block">
@@ -81,7 +81,7 @@ export function Hero({ lines, tagline }: { lines: string[]; tagline: string }) {
       />
 
       <div
-        className="place w-full text-[min(22px,4.3vw)] font-light uppercase leading-[1.5] max-md:order-5 md:text-[clamp(18px,calc(36*var(--u)),36px)]"
+        className="place w-full text-[min(22px,4.3vw)] font-normal uppercase leading-[1.5] max-md:order-5 md:text-[clamp(18px,calc(36*var(--u)),36px)]"
         // Two lines at every width. Phones: up to 22px, shrinking with the
         // screen (4.3vw) so each line still fits. From md: slightly larger
         // than the design's 32px, scaled with the layout.
