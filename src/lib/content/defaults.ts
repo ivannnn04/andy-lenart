@@ -9,8 +9,8 @@ import type { SiteContent } from "./types";
 
 export const DEFAULT_CONTENT: SiteContent = {
   "settings": {
-    "siteTitle": "Andy Lenárt — Departures 1322",
-    "siteDescription": "Departures 1322, Collection 01 by Andy Lenárt: 10 designs, 10 tracks. Every garment holds a world of sound.",
+    "siteTitle": "Andy Lenárt",
+    "siteDescription": "Andy Lenárt is an independent Eastern European artist based in London, creating garments with built-in listening experiences.",
     "contactEmail": "connect@andylenart.com",
     "roomAttempts": 5,
     "roomLockMinutes": 1,

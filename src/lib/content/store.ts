@@ -2,7 +2,7 @@ import "server-only";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { DEFAULT_CONTENT } from "./defaults";
 import { getStorage } from "./storage";
-import { fromLegacy, withCurrentDefaults, withCurrentOrder, withCurrentPrivacy } from "./legacy";
+import { fromLegacy, withCurrentDefaults, withCurrentOrder, withCurrentPrivacy, withCurrentSiteMeta } from "./legacy";
 import { filterWords, garment as normalizeGarment } from "./normalize";
 import { normalizeTexts } from "./texts";
 import type { Room, SiteContent } from "./types";
@@ -17,7 +17,11 @@ async function readContent(): Promise<SiteContent> {
   return {
     // Settings added later (e.g. the room entry pause) come from the defaults until saved.
     settings: stored?.settings
-      ? { ...DEFAULT_CONTENT.settings, ...stored.settings, filterWords: filterWords(stored.settings as Record<string, unknown>) }
+      ? withCurrentSiteMeta({
+          ...DEFAULT_CONTENT.settings,
+          ...stored.settings,
+          filterWords: filterWords(stored.settings as Record<string, unknown>),
+        })
       : DEFAULT_CONTENT.settings,
     // Home sections added later (e.g. the preloader) come from the defaults until saved.
     home: stored?.home ? { ...DEFAULT_CONTENT.home, ...stored.home } : DEFAULT_CONTENT.home,

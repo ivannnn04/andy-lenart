@@ -606,3 +606,24 @@ export function withCurrentPrivacy(privacy: Privacy): Privacy {
     updated: REPLACED_PRIVACY_DATES.includes(privacy.updated) ? DEFAULT_CONTENT.privacy.updated : privacy.updated,
   };
 }
+
+/**
+ * The site title and description as they once shipped ("— Departures 1322"):
+ * saved settings still carrying them get the current ones (the brand name
+ * alone, Andy's description). Wording changed in the admin is left alone.
+ */
+const REPLACED_SITE_TITLES = ["Andy Lenárt — Departures 1322"];
+const REPLACED_SITE_DESCRIPTIONS = [
+  "Departures 1322, Collection 01 by Andy Lenárt: 10 designs, 10 tracks. Every garment holds a world of sound.",
+];
+
+export function withCurrentSiteMeta<T extends { siteTitle: string; siteDescription: string }>(settings: T): T {
+  const title = REPLACED_SITE_TITLES.includes(settings.siteTitle.trim());
+  const description = REPLACED_SITE_DESCRIPTIONS.includes(settings.siteDescription.trim());
+  if (!title && !description) return settings;
+  return {
+    ...settings,
+    ...(title && { siteTitle: DEFAULT_CONTENT.settings.siteTitle }),
+    ...(description && { siteDescription: DEFAULT_CONTENT.settings.siteDescription }),
+  };
+}

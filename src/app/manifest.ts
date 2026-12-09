@@ -7,7 +7,7 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Andy Lenárt — Departures 1322",
+    name: "Andy Lenárt",
     short_name: "Andy Lenárt",
     start_url: "/",
     display: "browser",
