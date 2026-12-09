@@ -126,10 +126,11 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
 
                   <div className={`${divider} max-md:mt-2.5`} />
 
+                  {/* Figma "Frame" 857:373: the price in Light, 20 (phones 16), beside the availability. */}
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-md:mt-9">
                     <p
-                      className="font-light leading-[normal] text-ink md:font-ui md:font-bold"
-                      style={{ fontSize: fs(32, 16) }}
+                      className="font-light leading-[normal] text-ink"
+                      style={{ fontSize: fs(20, 16) }}
                     >
                       {inline(garment.price)}
                     </p>
