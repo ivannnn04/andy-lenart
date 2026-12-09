@@ -9,6 +9,8 @@ import { listRequests, listSubscribers } from "@/lib/content/inbox";
 import { allMarks } from "@/lib/content/marks";
 import { getStorage } from "@/lib/content/storage";
 import { getContentFresh } from "@/lib/content/store";
+import { orderStatus } from "@/lib/content/types";
+import { emailConnected } from "@/lib/email/send";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -43,7 +45,7 @@ export default async function Dashboard() {
     listSubscribers(),
     allMarks(),
   ]);
-  const openRequests = requests.filter((r) => !r.done).length;
+  const openRequests = requests.filter((r) => !["completed", "dispatched"].includes(orderStatus(r))).length;
   const roomSecret = Boolean(process.env.ROOM_SECRET);
 
   const stats = [
@@ -133,6 +135,20 @@ export default async function Dashboard() {
                 : process.env.ADMIN_PASSWORD
                   ? "Set with ADMIN_PASSWORD. It can be changed in Settings."
                   : "Using the development password “admin”. Set ADMIN_PASSWORD in Vercel before going live."}
+            </Check>
+            <Check ok={emailConnected()} title={emailConnected() ? "Emails: Resend" : "Emails: not connected"}>
+              {emailConnected() ? (
+                <>
+                  Offers, reminders, dispatch emails and announcements are sent through Resend.
+                  {!process.env.RESEND_WEBHOOK_SECRET &&
+                    " To see “Delivered” / “Not delivered” on its own, add the webhook (Resend → Webhooks → www.andylenart.com/api/email-events) and its secret as RESEND_WEBHOOK_SECRET; until then use “Check delivery”."}
+                </>
+              ) : (
+                <>
+                  To send emails from the admin: sign up at resend.com, add the domain andylenart.com there and the DNS records
+                  it shows, then in Vercel → Settings → Environment Variables add <strong>RESEND_API_KEY</strong> and redeploy.
+                </>
+              )}
             </Check>
             <Check ok={roomSecret} title="Room access secret">
               {roomSecret

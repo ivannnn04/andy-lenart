@@ -230,8 +230,79 @@ export type PieceRequest = {
   city: string;
   email: string;
   message: string;
+  /** Before order statuses: "done" reads as Completed. */
   done?: boolean;
+  /** Where the order is (see ORDER_STATUSES); none yet means a new request. */
+  status?: OrderStatus;
+  /** When each status was set, oldest first. */
+  history?: { status: OrderStatus; at: number }[];
+  /** Andy's own notes on the order. */
+  notes?: string;
+  /** The offer from the "selected" email, reused by the payment reminder. */
+  offer?: { price: string; paymentLink: string; sentAt?: number };
+  /** From the dispatch email. */
+  tracking?: { number: string; link: string };
+  /** Every email sent about this order, oldest first. */
+  emails?: EmailRecord[];
 };
+
+/** An order's steps, in order (Admin → Inbox). */
+export const ORDER_STATUSES = [
+  { id: "new", label: "New request" },
+  { id: "selected", label: "Selected / offer sent" },
+  { id: "paid", label: "Paid" },
+  { id: "production", label: "In production" },
+  { id: "ready", label: "Ready to dispatch" },
+  { id: "dispatched", label: "Dispatched" },
+  { id: "completed", label: "Completed" },
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number]["id"];
+
+export const orderStatus = (r: Pick<PieceRequest, "status" | "done">): OrderStatus =>
+  r.status ?? (r.done ? "completed" : "new");
+
+/**
+ * Where an email stands. "sent": the email service took it; "delivered":
+ * the recipient's mail server accepted it; "bounced" / "failed" /
+ * "complained" (marked as spam): it did not reach them.
+ */
+export type EmailStatus = "sent" | "delivered" | "delayed" | "bounced" | "failed" | "complained";
+
+export type EmailKind = "announcement" | "selected" | "reminder" | "dispatched";
+
+export type EmailRecord = {
+  /** The email service's id (to follow its delivery), when it took the email. */
+  id?: string;
+  kind: EmailKind;
+  to: string;
+  subject: string;
+  body: string;
+  sentAt: number;
+  status: EmailStatus;
+  /** Why it did not arrive, in the email service's words. */
+  error?: string;
+  updatedAt?: number;
+};
+
+/** "Next garment announcement" emails (Admin → Emails). */
+export type Announcement = {
+  id: string;
+  createdAt: number;
+  status: "draft" | "sent" | "done";
+  /** The garment it announces (fills the text in). */
+  garment: string;
+  subject: string;
+  body: string;
+  /** Who it is (or was) sent to. */
+  recipients: { email: string; name: string }[];
+  /** One per recipient, once sent. */
+  emails: EmailRecord[];
+  sentAt?: number;
+};
+
+/** The ready-made emails; {name}, {garment} and the rest are filled in when sending. */
+export type EmailTemplate = { subject: string; body: string };
+export type EmailTemplates = Record<EmailKind, EmailTemplate>;
 
 export type Subscriber = {
   id: string;

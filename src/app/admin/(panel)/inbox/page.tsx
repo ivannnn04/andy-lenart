@@ -1,55 +1,95 @@
 import type { Metadata } from "next";
-import { markRequestDone, removeRequest, removeSubscriber } from "@/app/admin/actions";
+import Link from "next/link";
+import { removeRequest, removeSubscriber } from "@/app/admin/actions";
 import { ActionButton } from "@/components/admin/ActionButton";
+import { EmailBadge, isProblem } from "@/components/admin/EmailHistory";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { listRequests, listSubscribers } from "@/lib/content/inbox";
+import { ORDER_STATUSES, orderStatus, type OrderStatus } from "@/lib/content/types";
 
 export const metadata: Metadata = { title: "Inbox" };
 
 const date = (t: number) => new Date(t).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 const exportLink = "rounded-md border border-[#d4d4d0] bg-white px-3 py-1.5 text-[12px] font-semibold hover:bg-[#f0f0ec]";
 
-export default async function Inbox() {
-  const [requests, subscribers] = await Promise.all([listRequests(), listSubscribers()]);
+const chip = (active: boolean) =>
+  `rounded-full border px-3 py-1 text-[12px] font-semibold whitespace-nowrap ${
+    active ? "border-ink bg-ink text-white" : "border-[#d4d4d0] bg-white text-[#444] hover:border-ink"
+  }`;
+
+export default async function Inbox({ searchParams }: PageProps<"/admin/inbox">) {
+  const [all, subscribers] = await Promise.all([listRequests(), listSubscribers()]);
+  const wanted = (await searchParams).status;
+  const filter = ORDER_STATUSES.find((s) => s.id === wanted)?.id as OrderStatus | undefined;
+  const requests = filter ? all.filter((r) => orderStatus(r) === filter) : all;
+  const count = (id: OrderStatus) => all.filter((r) => orderStatus(r) === id).length;
   return (
     <>
-      <PageHeader title="Inbox" intro="Requests for a piece and sign-ups from “Hear when the next piece is out”." />
+      <PageHeader
+        title="Inbox"
+        intro="Requests for a piece (each one is an order: open it to change its status and send the emails) and sign-ups from “Hear when the next piece is out”."
+      />
 
       <section aria-labelledby="requests" className="mb-10">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id="requests" className="text-[17px] font-bold">
             Requests <span className="text-[#999]">({requests.length})</span>
           </h2>
+          {/* A file download (a route handler), not a page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/admin/inbox/export?kind=requests" className={exportLink}>
             Download CSV
           </a>
         </div>
+        <nav aria-label="Filter by status" className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+          <Link href="/admin/inbox" className={chip(!filter)}>
+            All <span className="opacity-60">{all.length}</span>
+          </Link>
+          {ORDER_STATUSES.map((st) => (
+            <Link key={st.id} href={`/admin/inbox?status=${st.id}`} className={chip(filter === st.id)}>
+              {st.label} <span className="opacity-60">{count(st.id)}</span>
+            </Link>
+          ))}
+        </nav>
         <ul className="flex flex-col gap-3">
-          {requests.map((r) => (
-            <li key={r.id} className={`rounded-xl border border-[#e4e4e0] bg-white p-4 ${r.done ? "opacity-60" : ""}`}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="text-[13px] leading-[1.5]">
-                  <p className="text-[15px] font-bold">
-                    {r.name} <span className="font-normal text-[#777]">· {r.city}</span>
-                  </p>
-                  <p>
-                    <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Your request: ${r.garment}`)}`} className="underline">
-                      {r.email}
-                    </a>
-                  </p>
-                  <p className="text-[#777]">
-                    {r.garment} · {date(r.createdAt)}
-                  </p>
+          {requests.map((r) => {
+            const status = ORDER_STATUSES.find((st) => st.id === orderStatus(r))!;
+            const last = r.emails?.at(-1);
+            return (
+              <li key={r.id} className={`rounded-xl border border-[#e4e4e0] bg-white p-4 ${status.id === "completed" ? "opacity-60" : ""}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <Link href={`/admin/inbox/${r.id}`} className="group text-[13px] leading-[1.5]">
+                    <p className="text-[15px] font-bold group-hover:underline">
+                      {r.name} <span className="font-normal text-[#777]">· {r.city}</span>
+                    </p>
+                    <p>{r.email}</p>
+                    <p className="text-[#777]">
+                      {r.garment} · {date(r.createdAt)}
+                    </p>
+                  </Link>
+                  <div className="flex flex-col items-end gap-2">
+                    <span className="rounded-full bg-[#f0f0ec] px-2.5 py-1 text-[12px] font-bold">{status.label}</span>
+                    {last && (
+                      <span className="flex items-center gap-1.5 text-[12px] text-[#777]">
+                        Last email <EmailBadge status={last.status} />
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <ActionButton action={markRequestDone.bind(null, r.id, !r.done)} label={r.done ? "Mark as open" : "Mark as done"} />
+                {r.emails?.some((e) => isProblem(e.status)) && (
+                  <p className="mt-2 text-[13px] font-semibold text-error">An email did not arrive: open the order to see why.</p>
+                )}
+                {r.message && <p className="mt-3 line-clamp-3 whitespace-pre-wrap border-t border-[#eee] pt-3 text-[14px] leading-[1.5]">{r.message}</p>}
+                <div className="mt-3 flex gap-2">
+                  <Link href={`/admin/inbox/${r.id}`} className="rounded-md bg-ink px-3 py-1.5 text-[12px] font-semibold text-white">
+                    Open order
+                  </Link>
                   <ActionButton tone="danger" action={removeRequest.bind(null, r.id)} label="Delete" confirmText="Delete this request?" />
                 </div>
-              </div>
-              {r.message && <p className="mt-3 whitespace-pre-wrap border-t border-[#eee] pt-3 text-[14px] leading-[1.5]">{r.message}</p>}
-            </li>
-          ))}
-          {!requests.length && <li className="text-[14px] text-[#777]">No requests yet.</li>}
+              </li>
+            );
+          })}
+          {!requests.length && <li className="text-[14px] text-[#777]">{filter ? "None with this status." : "No requests yet."}</li>}
         </ul>
       </section>
 
@@ -58,6 +98,8 @@ export default async function Inbox() {
           <h2 id="subscribers-title" className="text-[17px] font-bold">
             Subscribers <span className="text-[#999]">({subscribers.length})</span>
           </h2>
+          {/* A file download (a route handler), not a page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/admin/inbox/export?kind=subscribers" className={exportLink}>
             Download CSV
           </a>

@@ -9,9 +9,34 @@ import { moveToSupabase, type MoveReport } from "@/lib/admin/move-to-supabase";
 import { deleteRequest, deleteSubscriber, setRequestDone, withinLimit } from "@/lib/content/inbox";
 import { deleteMark, restoreMark, updateMark } from "@/lib/content/marks";
 import * as normalize from "@/lib/content/normalize";
-import { CONTENT_TAG, saveContent } from "@/lib/content/store";
+import { CONTENT_TAG, getContentFresh, saveContent } from "@/lib/content/store";
 import { mergeTexts } from "@/lib/content/texts";
-import { DEFAULT_GATE_TEXT, type Garment, type SiteContent } from "@/lib/content/types";
+import { randomUUID } from "node:crypto";
+import {
+  applyEmailStatus,
+  deleteAnnouncement,
+  getAnnouncement,
+  getRequest,
+  saveAnnouncement,
+  saveTemplates,
+  updateRequest,
+  withStatus,
+} from "@/lib/content/orders";
+import {
+  DEFAULT_GATE_TEXT,
+  ORDER_STATUSES,
+  type Announcement,
+  type EmailKind,
+  type EmailRecord,
+  type EmailTemplates,
+  type Garment,
+  type OrderStatus,
+  type PieceRequest,
+  type SiteContent,
+} from "@/lib/content/types";
+import { checkStatus, emailConnected, NOT_CONNECTED, sendMany, sendOne, sender } from "@/lib/email/send";
+import { fill, unfilled } from "@/lib/email/templates";
+import { unsubscribeLink } from "@/lib/email/unsubscribe";
 
 export type ActionResult = { ok: true; slug?: string } | { ok: false; error: string };
 
@@ -245,4 +270,214 @@ export async function copyToSupabase(): Promise<{ ok: true; report: MoveReport }
   } catch (error) {
     return { ok: false, error: (error as Error).message || "Could not copy." };
   }
+}
+
+// --- Orders and emails -------------------------------------------------------
+
+const RECORD_BODY_LIMIT = 20_000;
+
+/** Sends one email about an order and keeps it in the order's history (failed ones too, with the reason). */
+async function emailOrder(r: PieceRequest, kind: EmailKind, subject: string, body: string) {
+  const left = unfilled(`${subject}\n${body}`);
+  if (left.length) throw new Error(`Fill in ${left.join(", ")} first.`);
+  if (!emailConnected()) throw new Error(NOT_CONNECTED);
+  const { settings } = await getContentFresh();
+  const sent = await sendOne({ to: r.email, subject, body }, sender(settings.contactEmail));
+  const record: EmailRecord = {
+    id: sent.id,
+    kind,
+    to: r.email,
+    subject: subject.slice(0, 300),
+    body: body.slice(0, RECORD_BODY_LIMIT),
+    sentAt: Date.now(),
+    status: sent.id ? "sent" : "failed",
+    error: sent.error,
+  };
+  return { record, error: sent.error };
+}
+
+export async function setOrderStatus(id: string, status: OrderStatus) {
+  return run(async () => {
+    if (!ORDER_STATUSES.some((s) => s.id === status)) throw new Error("Unknown status.");
+    await updateRequest(id, (r) => withStatus(r, status));
+  });
+}
+
+export async function saveOrderNotes(id: string, notes: string) {
+  return run(async () => {
+    await updateRequest(id, (r) => ({ ...r, notes: String(notes).slice(0, 10_000) }));
+  });
+}
+
+export type OrderEmailInput = {
+  kind: "selected" | "reminder" | "dispatched";
+  subject: string;
+  body: string;
+  price?: string;
+  paymentLink?: string;
+  trackingNumber?: string;
+  trackingLink?: string;
+};
+
+/** "Send" on an order: the offer, a payment reminder or the dispatch email. */
+export async function sendOrderEmail(id: string, input: OrderEmailInput): Promise<ActionResult> {
+  return run(async () => {
+    const r = await getRequest(id);
+    if (!r) throw new Error("This request no longer exists.");
+    if (!["selected", "reminder", "dispatched"].includes(input.kind)) throw new Error("Unknown email.");
+    const { record, error } = await emailOrder(r, input.kind, String(input.subject).trim(), String(input.body));
+    await updateRequest(id, (current) => {
+      let next: PieceRequest = { ...current, emails: [...(current.emails ?? []), record] };
+      if (!error && input.kind === "selected") {
+        next = withStatus(next, "selected");
+        next.offer = { price: String(input.price ?? ""), paymentLink: String(input.paymentLink ?? ""), sentAt: record.sentAt };
+      }
+      if (!error && input.kind === "dispatched") {
+        next = withStatus(next, "dispatched");
+        next.tracking = { number: String(input.trackingNumber ?? ""), link: String(input.trackingLink ?? "") };
+      }
+      return next;
+    });
+    if (error) throw new Error(`Not sent: ${error}`);
+  });
+}
+
+/** Sends a failed or bounced email about an order again, as it was. */
+export async function resendOrderEmail(id: string, index: number) {
+  return run(async () => {
+    const r = await getRequest(id);
+    const old = r?.emails?.[index];
+    if (!r || !old) throw new Error("This email no longer exists.");
+    const { record, error } = await emailOrder(r, old.kind, old.subject, old.body);
+    await updateRequest(id, (current) => ({ ...current, emails: [...(current.emails ?? []), record] }));
+    if (error) throw new Error(`Not sent: ${error}`);
+  });
+}
+
+/** Asks the email service whether the emails still "sent" have arrived. */
+async function refresh(emails: EmailRecord[]) {
+  for (const e of emails) {
+    if (!e.id || (e.status !== "sent" && e.status !== "delayed")) continue;
+    const status = await checkStatus(e.id).catch(() => null);
+    if (status && status !== e.status) await applyEmailStatus(e.id, status);
+  }
+}
+
+export async function refreshOrderEmails(id: string) {
+  return run(async () => {
+    await refresh((await getRequest(id))?.emails ?? []);
+  });
+}
+
+export async function createAnnouncement() {
+  return run(async () => {
+    const id = randomUUID();
+    await saveAnnouncement({
+      id,
+      createdAt: Date.now(),
+      status: "draft",
+      garment: "",
+      subject: "",
+      body: "",
+      recipients: [],
+      emails: [],
+    });
+    return { slug: id };
+  });
+}
+
+export type AnnouncementDraft = Pick<Announcement, "garment" | "subject" | "body" | "recipients">;
+
+const cleanDraft = (d: AnnouncementDraft): AnnouncementDraft => ({
+  garment: String(d.garment ?? "").slice(0, 200),
+  subject: String(d.subject ?? "").slice(0, 300),
+  body: String(d.body ?? "").slice(0, RECORD_BODY_LIMIT),
+  recipients: (Array.isArray(d.recipients) ? d.recipients : [])
+    .map((x) => ({ email: String(x.email ?? "").trim(), name: String(x.name ?? "").trim() }))
+    .filter((x) => x.email),
+});
+
+export async function saveAnnouncementDraft(id: string, draft: AnnouncementDraft) {
+  return run(async () => {
+    const a = await getAnnouncement(id);
+    if (!a) throw new Error("This announcement no longer exists.");
+    if (a.status !== "draft") throw new Error("Already sent.");
+    await saveAnnouncement({ ...a, ...cleanDraft(draft) });
+  });
+}
+
+/** Sends the announcement to `recipients` (all of the draft's, or the failed ones again). */
+async function deliver(a: Announcement, recipients: { email: string; name: string }[]) {
+  const left = unfilled(`${a.subject}\n${a.body}`).filter((b) => b !== "{name}");
+  if (left.length) throw new Error(`Fill in ${left.join(", ")} first.`);
+  if (!recipients.length) throw new Error("Pick at least one person to send it to.");
+  if (!emailConnected()) throw new Error(NOT_CONNECTED);
+  const { settings } = await getContentFresh();
+  const personal = recipients.map((x) => ({
+    to: x.email,
+    subject: fill(a.subject, { name: x.name }),
+    body: fill(a.body, { name: x.name || "friend" }),
+    unsubscribe: unsubscribeLink(x.email),
+  }));
+  const results = await sendMany(personal, sender(settings.contactEmail));
+  const now = Date.now();
+  const records: EmailRecord[] = personal.map((m, i) => ({
+    id: results[i].id,
+    kind: "announcement",
+    to: m.to,
+    subject: m.subject,
+    body: "",
+    sentAt: now,
+    status: results[i].id ? "sent" : "failed",
+    error: results[i].error,
+  }));
+  return records;
+}
+
+export async function sendAnnouncement(id: string, draft: AnnouncementDraft) {
+  return run(async () => {
+    const a = await getAnnouncement(id);
+    if (!a) throw new Error("This announcement no longer exists.");
+    if (a.status !== "draft") throw new Error("Already sent.");
+    const ready = { ...a, ...cleanDraft(draft) };
+    const records = await deliver(ready, ready.recipients);
+    const anySent = records.some((r) => r.id);
+    await saveAnnouncement({ ...ready, emails: records, status: anySent ? "sent" : "draft", sentAt: anySent ? Date.now() : undefined });
+    if (!anySent) throw new Error(`Not sent: ${records[0]?.error ?? "unknown error"}`);
+  });
+}
+
+/** Sends again to the people it did not reach. */
+export async function resendAnnouncementFailed(id: string) {
+  return run(async () => {
+    const a = await getAnnouncement(id);
+    if (!a) throw new Error("This announcement no longer exists.");
+    const failed = new Set(a.emails.filter((e) => e.status === "failed" || e.status === "bounced").map((e) => e.to));
+    const records = await deliver(a, a.recipients.filter((x) => failed.has(x.email)));
+    const again = new Set(records.map((r) => r.to));
+    await saveAnnouncement({ ...a, emails: [...a.emails.filter((e) => !again.has(e.to)), ...records] });
+  });
+}
+
+export async function setAnnouncementDone(id: string, done: boolean) {
+  return run(async () => {
+    const a = await getAnnouncement(id);
+    if (!a) throw new Error("This announcement no longer exists.");
+    if (a.status === "draft") throw new Error("Send it first.");
+    await saveAnnouncement({ ...a, status: done ? "done" : "sent" });
+  });
+}
+
+export async function removeAnnouncement(id: string) {
+  return run(() => deleteAnnouncement(id));
+}
+
+export async function refreshAnnouncementEmails(id: string) {
+  return run(async () => {
+    await refresh((await getAnnouncement(id))?.emails ?? []);
+  });
+}
+
+export async function saveEmailTemplates(value: EmailTemplates) {
+  return run(() => saveTemplates(value));
 }
