@@ -34,8 +34,9 @@ export function ForOwners({ owners }: { owners: HomeContent["owners"] }) {
       <p className="text-[12px] leading-[normal] font-medium tracking-[0.14em] text-muted">{inline(owners.label)}</p>
       <h2
         id="owners-title"
+        // Phones: 28 (the design's 25, a little larger as Andy asked).
         className="mt-2 font-bold leading-[normal] md:mt-3"
-        style={{ fontSize: fs(44, 25) }}
+        style={{ fontSize: fs(44, 28) }}
       >
         {inline(owners.title, "font-black")}
       </h2>

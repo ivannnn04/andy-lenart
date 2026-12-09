@@ -24,10 +24,11 @@ export function StayConnected({
     >
       {/*
         Phones: the photo with the brush signature over its left side and the
-        white monogram on it, 105px above the heading.
+        white monogram on it, 105px above the heading. Set 12% larger than the
+        design (around its centre), as Andy asked, so it reads better.
       */}
-      <PhoneArt height={323}>
-        <At x={164} y={0} w={147}>
+      <PhoneArt height={349}>
+        <At x={161.12} y={0} w={164.64}>
           <Photo
             src="/images/newsletter-photo.webp"
             alt="Black-and-white photo of the model in the white coat with a string bag, standing on concrete steps below brutalist towers"
@@ -36,10 +37,10 @@ export function StayConnected({
             sizes="38vw"
           />
         </At>
-        <At x={65} y={13} w={153} className="pointer-events-none">
+        <At x={50.24} y={14.56} w={171.36} className="pointer-events-none">
           <Photo src="/images/signature-brush.webp" alt="Brush-stroke signature" width={153} height={153} sizes="40vw" />
         </At>
-        <At x={209} y={94} w={58} className="pointer-events-none">
+        <At x={211.52} y={105.28} w={64.96} className="pointer-events-none">
           <Photo src="/images/newsletter-mark.png" alt="White Andy Lenárt monogram and hand-lettered name over the photo" width={58} height={41} sizes="15vw" />
         </At>
       </PhoneArt>
