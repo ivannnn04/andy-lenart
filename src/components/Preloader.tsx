@@ -35,6 +35,15 @@ const seenBefore = () => {
 };
 const noSubscribe = () => () => {};
 
+/** Marks the opening as seen in this tab, for pages that are a way into the site of their own (a Listening Room, The Staircase). */
+export function IntroSeen() {
+  useEffect(() => {
+    remember();
+    shownThisLoad = true;
+  }, []);
+  return null;
+}
+
 /**
  * The opening screen (Figma "Desktop - 36"): the line of text fades in
  * quietly while the page loads and then stays until the visitor picks "Sound
