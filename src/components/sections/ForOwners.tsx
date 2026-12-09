@@ -3,6 +3,25 @@ import type { HomeContent } from "@/lib/content/types";
 import { fs, sp } from "@/lib/design";
 import { inline, inlineLines } from "@/lib/inline";
 
+// Phones: the width each step's text has in the design (01–03), which sets
+// where its lines break ("…connecting every" / "owner across…").
+const PHONE_BODY_WIDTH = ["max-md:max-w-[356px]", "max-md:max-w-[345px]", "max-md:max-w-[312px]"];
+
+/**
+ * A step's text. Phones (as in the design): its first sentence on a line of
+ * its own when no line break was typed in the admin ("Sound and garment
+ * exist as a single work." / "Accessible only…").
+ */
+function StepBody({ text }: { text: string }) {
+  const split = /\n/.test(text) ? null : text.match(/^([^.!?]*[.!?])\s+([\s\S]+)$/);
+  if (!split) return inlineLines(text);
+  return (
+    <>
+      <span className="max-md:block">{inline(split[1])}</span> {inline(split[2])}
+    </>
+  );
+}
+
 export function ForOwners({ owners }: { owners: HomeContent["owners"] }) {
   return (
     <section
@@ -31,10 +50,10 @@ export function ForOwners({ owners }: { owners: HomeContent["owners"] }) {
               {inline(step.title, "font-black")}
             </h3>
             <p
-              className="mt-[22px] font-normal leading-[1.55] text-body md:mt-1.5 md:max-w-[calc(1227*var(--u))]"
+              className={`mt-[22px] font-normal leading-[1.55] text-body md:mt-1.5 md:max-w-[calc(1227*var(--u))] ${PHONE_BODY_WIDTH[i] ?? ""}`}
               style={{ fontSize: fs(20, 13) }}
             >
-              {inlineLines(step.body)}
+              <StepBody text={step.body} />
             </p>
           </li>
         ))}
