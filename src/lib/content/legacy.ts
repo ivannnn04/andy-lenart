@@ -638,3 +638,18 @@ export function withCurrentSiteMeta<T extends { siteTitle: string; siteDescripti
     ...(description && { siteDescription: DEFAULT_CONTENT.settings.siteDescription }),
   };
 }
+
+/**
+ * The phone design underlines "strangers asleep" and "in grief" in the
+ * manifesto quote. A saved quote with no underlines of its own gets them
+ * (the words are found whatever the case); one with ++marks++ typed in the
+ * admin is left as it is.
+ */
+export function withManifestoUnderlines(lines: string[]): string[] {
+  if (lines.some((line) => line.includes("++"))) return lines;
+  const mark = (text: string, words: string) => {
+    const i = text.toLowerCase().indexOf(words);
+    return i < 0 ? text : `${text.slice(0, i)}++${text.slice(i, i + words.length)}++${text.slice(i + words.length)}`;
+  };
+  return lines.map((line) => mark(mark(line, "strangers asleep"), "in grief"));
+}

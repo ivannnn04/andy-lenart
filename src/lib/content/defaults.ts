@@ -47,8 +47,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       "track": ""
     },
     "manifesto": [
-      "One night I dreamed I broke into the flat I grew up in and found strangers asleep in every room. I wasn’t there to take anything.",
-      "I just sat on the floor in grief. That’s where this collection began."
+      "One night I dreamed I broke into the flat I grew up in and found ++strangers asleep++ in every room. I wasn’t there to take anything;",
+      "I just sat on the floor ++in grief++. That’s where this collection began."
     ],
     "owners": {
       "label": "FOR OWNERS",

@@ -10,10 +10,12 @@ const p = placer(3060);
 /** `lines`: the quote, a line each on desktop. */
 export async function Manifesto({ lines }: { lines: string[] }) {
   const { texts: t } = await getContent();
-  // Phones: the quote runs on, its last sentence set apart below.
+  // Phones: each sentence (or clause ending in ";") starts a line, and the last
+  // sentence is set apart below, as in the phone design.
   const all = lines.join(" ").trim();
   const split = all.match(/^([\s\S]*[.;!?…])\s+([^.;!?…]+[.!?…]?)$/);
   const [body, last] = split ? [split[1], split[2]] : [all, ""];
+  const sentences = body.split(/(?<=[.;!?…])\s+/);
   return (
     <section
       data-reveal-children
@@ -23,14 +25,22 @@ export async function Manifesto({ lines }: { lines: string[] }) {
       style={stage(900)}
     >
       {/*
-        Phones (Figma phone home): the quote at 12px (its last sentence on a
-        line of its own), then the block photo, "COLLECTION 01" under its right
-        edge and the handwriting. Board y 0 = 1740 in the design.
+        Phones (Figma phone home): the quote at 12px Roman, a line per sentence,
+        ++underlined++ words as typed in the admin ("strangers asleep", "in
+        grief"), the last sentence in Medium below; then the block photo,
+        "COLLECTION 01" under its right edge and the handwriting. Board y 0 =
+        1740 in the design.
       */}
       <PhoneArt height={420}>
         <At x={37} y={6} w={334}>
           <div className="text-[calc(12*var(--m))] leading-[1.5] font-normal uppercase">
-            <p>{inline(body)}</p>
+            <p>
+              {sentences.map((s, i) => (
+                <span key={i} className="block">
+                  {inline(s)}
+                </span>
+              ))}
+            </p>
             {last && <p className="mt-[1.5em] font-medium">{inline(last, "font-black")}</p>}
           </div>
         </At>
@@ -54,7 +64,8 @@ export async function Manifesto({ lines }: { lines: string[] }) {
 
       <p
         // 20px on phones (no forced line break); from md, scaled with the layout.
-        className="place text-center text-[20px] font-medium uppercase leading-[1.25] md:text-[clamp(16px,calc(32*var(--u)),32px)]"
+        // The underlines belong to the phone design; the desktop line runs plain.
+        className="place text-center text-[20px] font-medium uppercase leading-[1.25] md:text-[clamp(16px,calc(32*var(--u)),32px)] md:[&_.underline]:no-underline"
         style={p(132, 3096, 1175)}
       >
         {lines.map((line, i) => (

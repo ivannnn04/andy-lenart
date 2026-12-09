@@ -2,7 +2,14 @@ import "server-only";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { DEFAULT_CONTENT } from "./defaults";
 import { getStorage } from "./storage";
-import { fromLegacy, withCurrentDefaults, withCurrentOrder, withCurrentPrivacy, withCurrentSiteMeta } from "./legacy";
+import {
+  fromLegacy,
+  withCurrentDefaults,
+  withCurrentOrder,
+  withCurrentPrivacy,
+  withCurrentSiteMeta,
+  withManifestoUnderlines,
+} from "./legacy";
 import { filterWords, garment as normalizeGarment } from "./normalize";
 import { normalizeTexts } from "./texts";
 import type { Room, SiteContent } from "./types";
@@ -24,7 +31,12 @@ async function readContent(): Promise<SiteContent> {
         })
       : DEFAULT_CONTENT.settings,
     // Home sections added later (e.g. the preloader) come from the defaults until saved.
-    home: stored?.home ? { ...DEFAULT_CONTENT.home, ...stored.home } : DEFAULT_CONTENT.home,
+    home: stored?.home
+      ? (({ manifesto, ...rest }) => ({ ...rest, manifesto: withManifestoUnderlines(manifesto) }))({
+          ...DEFAULT_CONTENT.home,
+          ...stored.home,
+        })
+      : DEFAULT_CONTENT.home,
     privacy: stored?.privacy ? withCurrentPrivacy(stored.privacy) : DEFAULT_CONTENT.privacy,
     // Checked on the way out too, so an older saved shape never breaks a page.
     garments: legacy

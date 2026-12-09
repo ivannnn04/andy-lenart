@@ -31,7 +31,7 @@ export async function Departures() {
           />
         </At>
         <At x={49} y={625} w={60}>
-          <p aria-hidden className="text-center text-[calc(64*var(--m))] leading-[normal] font-medium tracking-[0.05em] break-all uppercase">
+          <p aria-hidden className="text-center text-[calc(64*var(--m))] leading-[normal] font-bold tracking-[0.05em] break-all uppercase">
             13
           </p>
         </At>
