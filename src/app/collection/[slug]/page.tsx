@@ -250,10 +250,11 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 {garment.inside.paragraphs.map((text, i) => (
                   <p
                     key={i}
-                    // Phones, as in Figma: each sentence on a line of its own, set
-                    // in the design's text block (355 of 390px, so 11px from the
-                    // right edge) at 11.3px, so the lines break where the design's do.
-                    className={`max-w-[535px] font-normal leading-[1.55] max-md:-mr-[13px] max-md:text-[11.3px]! ${i ? "mt-[1.55em]" : "mt-5"}`}
+                    // Phones, as in Figma: each sentence on a line of its own, at
+                    // 11.3px in a block as wide as the design's (340 of 390px; the
+                    // longest lines reach its edge). Both grow with the screen, so
+                    // the lines break where the design's do on any phone.
+                    className={`max-w-[535px] font-normal leading-[1.55] max-md:w-[calc(340*min(100cqw/390,1.6px))] max-md:max-w-none max-md:text-[calc(11.3*min(100cqw/390,1.6px))]! ${i ? "mt-[1.55em]" : "mt-5"}`}
                     style={{ fontSize: fs(18, 12) }}
                   >
                     {sentences(text).map((sentence, j) => (
