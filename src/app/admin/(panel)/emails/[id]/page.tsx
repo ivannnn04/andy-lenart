@@ -9,12 +9,13 @@ import {
 } from "@/app/admin/actions";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { EmailBadge, isProblem, when } from "@/components/admin/EmailHistory";
-import { AnnouncementEditor } from "@/components/admin/Emails";
+import { AnnouncementEditor, EmailPreview } from "@/components/admin/Emails";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { listSubscribers } from "@/lib/content/inbox";
 import { getAnnouncement, getTemplates } from "@/lib/content/orders";
 import { getContentFresh } from "@/lib/content/store";
-import { plainText } from "@/lib/inline";
+import { announcementGarment } from "@/lib/email/garment";
+import { emailHtml } from "@/lib/email/layout";
 import { siteUrl } from "@/lib/email/send";
 
 export const metadata: Metadata = { title: "Announcement" };
@@ -28,6 +29,7 @@ export default async function AnnouncementPage({ params }: PageProps<"/admin/ema
     listSubscribers(),
   ]);
   if (!a) notFound();
+  const site = siteUrl();
 
   const back = (
     <p className="mb-3 text-[13px]">
@@ -38,12 +40,7 @@ export default async function AnnouncementPage({ params }: PageProps<"/admin/ema
   );
 
   if (a.status === "draft") {
-    const garments = content.garments.map((g) => ({
-      slug: g.slug,
-      garment: `No. ${g.no} — ${plainText(g.titleLines.join(" "))}`,
-      description: plainText(g.tagline),
-      link: `${siteUrl()}/collection/${g.slug}`,
-    }));
+    const garments = content.garments.map((g) => ({ slug: g.slug, ...announcementGarment(g, site) }));
     // One line per address (the newest sign-up's name).
     const seen = new Set<string>();
     const people = subscribers
@@ -67,11 +64,13 @@ export default async function AnnouncementPage({ params }: PageProps<"/admin/ema
           template={templates.announcement}
           garments={garments}
           people={people}
+          site={site}
         />
       </>
     );
   }
 
+  const sentGarment = content.garments.find((g) => g.slug === a.garment);
   const problems = a.emails.filter((e) => isProblem(e.status));
   const waiting = a.emails.some((e) => e.id && (e.status === "sent" || e.status === "delayed"));
   return (
@@ -113,8 +112,15 @@ export default async function AnnouncementPage({ params }: PageProps<"/admin/ema
         </section>
         <section className="rounded-xl border border-[#e4e4e0] bg-white p-5">
           <h2 className="mb-3 text-[15px] font-bold">The email</h2>
-          <p className="mb-2 text-[13px] font-semibold">{a.subject}</p>
-          <p className="whitespace-pre-wrap text-[13px] leading-[1.5] text-[#333]">{a.body}</p>
+          <p className="mb-3 text-[13px] font-semibold">{a.subject}</p>
+          {sentGarment ? (
+            <EmailPreview
+              label="As it was sent"
+              html={emailHtml({ kind: "announcement", ...announcementGarment(sentGarment, site), note: a.body, unsubscribe: `${site}/unsubscribe` }, site)}
+            />
+          ) : (
+            <p className="whitespace-pre-wrap text-[13px] leading-[1.5] text-[#333]">{a.body}</p>
+          )}
         </section>
       </div>
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   saveAnnouncementDraft,
   saveEmailTemplates,
@@ -14,6 +14,7 @@ import {
   type OrderEmailInput,
 } from "@/app/admin/actions";
 import { ORDER_STATUSES, type EmailKind, type EmailTemplate, type EmailTemplates, type OrderStatus } from "@/lib/content/types";
+import { emailHtml, type EmailContent } from "@/lib/email/layout";
 import { fill, TEMPLATE_INFO, unfilled } from "@/lib/email/templates";
 import { input, smallButton } from "./fields";
 
@@ -40,6 +41,51 @@ function useAction() {
   );
   return { pending, go, note };
 }
+
+/**
+ * The email as it will arrive: the real HTML in a frame 600 px wide (the
+ * design's width), scaled down to fit the column.
+ */
+export function EmailPreview({ html, label = "Preview" }: { html: string; label?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [width, setWidth] = useState(600);
+  const [height, setHeight] = useState(900);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const measure = () => {
+    const doc = frame.current?.contentDocument;
+    if (doc) setHeight(doc.documentElement.scrollHeight);
+  };
+  const scale = Math.min(1, width / 600);
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[13px] font-semibold text-ink">{label}</span>
+      <div ref={box} className="overflow-hidden rounded-lg border border-[#e4e4e0] bg-white" style={{ height: height * scale }}>
+        <iframe
+          ref={frame}
+          title="Email preview"
+          srcDoc={html}
+          sandbox="allow-same-origin"
+          onLoad={() => {
+            measure();
+            // Again once the fonts have come in.
+            setTimeout(measure, 500);
+          }}
+          className="pointer-events-none block origin-top-left border-0"
+          style={{ width: 600, height, transform: `scale(${scale})` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+const markupHelp = "A blank line starts a new paragraph. **Words between double stars** are set in medium weight.";
 
 // --- Orders ------------------------------------------------------------------
 
@@ -93,25 +139,24 @@ export function NotesEditor({ id, notes }: { id: string; notes: string }) {
 }
 
 type OrderFieldKey = "price" | "paymentLink" | "trackingNumber" | "trackingLink";
-const ORDER_FIELDS: Record<"selected" | "reminder" | "dispatched", { key: OrderFieldKey; label: string; placeholder: string }[]> = {
-  selected: [
-    { key: "price", label: "Price", placeholder: "£1,600" },
-    { key: "paymentLink", label: "Stripe payment link", placeholder: "https://buy.stripe.com/…" },
-  ],
-  reminder: [
-    { key: "price", label: "Price", placeholder: "£1,600" },
-    { key: "paymentLink", label: "Stripe payment link", placeholder: "https://buy.stripe.com/…" },
-  ],
+type OrderField = { key: OrderFieldKey; label: string; placeholder: string; required: boolean };
+const OFFER_FIELDS: OrderField[] = [
+  { key: "price", label: "Price", placeholder: "£1,600", required: true },
+  { key: "paymentLink", label: "Stripe payment link", placeholder: "https://buy.stripe.com/…", required: true },
+];
+const ORDER_FIELDS: Record<"selected" | "reminder" | "dispatched", OrderField[]> = {
+  selected: OFFER_FIELDS,
+  reminder: OFFER_FIELDS,
   dispatched: [
-    { key: "trackingNumber", label: "Tracking number", placeholder: "AB123456789GB" },
-    { key: "trackingLink", label: "Tracking link", placeholder: "https://…" },
+    { key: "trackingNumber", label: "Tracking number", placeholder: "AB123456789GB", required: true },
+    { key: "trackingLink", label: "Tracking link", placeholder: "https://…", required: false },
   ],
 };
 
 /**
  * One ready-made email for an order: fill in the few details, read (and if
- * needed change) the text, Send. The text follows the details until it is
- * edited by hand.
+ * needed change) the text, see the email as it will arrive, Send. The text
+ * follows the details until it is edited by hand.
  */
 export function OrderEmail({
   id,
@@ -122,6 +167,7 @@ export function OrderEmail({
   initial,
   intro,
   open,
+  site,
 }: {
   id: string;
   kind: "selected" | "reminder" | "dispatched";
@@ -131,18 +177,25 @@ export function OrderEmail({
   initial: Partial<Record<OrderFieldKey, string>>;
   intro?: string;
   open?: boolean;
+  /** The site's address, for the preview's logos and fonts. */
+  site: string;
 }) {
   const [fields, setFields] = useState<Partial<Record<OrderFieldKey, string>>>(initial);
-  const values = { name, garment, ...fields };
-  const auto = { subject: fill(template.subject, values), body: fill(template.body, values) };
-  const [edited, setEdited] = useState<{ subject?: string; body?: string }>({});
+  const values = { name, garment };
+  const auto = { subject: fill(template.subject, values), body: fill(template.body, values), note: fill(template.note, values) };
+  const [edited, setEdited] = useState<{ subject?: string; body?: string; note?: string }>({});
   const subject = edited.subject ?? auto.subject;
   const body = edited.body ?? auto.body;
-  const left = unfilled(`${subject}\n${body}`);
-  const { pending, go, note } = useAction();
+  const note = edited.note ?? auto.note;
+  const missing = ORDER_FIELDS[kind].filter((f) => f.required && !fields[f.key]?.trim()).map((f) => f.label.toLowerCase());
+  const left = [...unfilled(`${subject}\n${body}\n${note}`), ...missing];
+  const content: EmailContent = { kind, name, garment, body, note, ...fields };
+  // A string: the preview reloads only when the email changes.
+  const html = emailHtml(content, site);
+  const { pending, go, note: result } = useAction();
   const send = () => {
     if (!confirm(`Send “${subject}” to ${name}?`)) return;
-    const payload: OrderEmailInput = { kind, subject, body, ...fields };
+    const payload: OrderEmailInput = { kind, subject, body, note, ...fields };
     go(() => sendOrderEmail(id, payload), "Sent.");
   };
   return (
@@ -156,7 +209,10 @@ export function OrderEmail({
         <div className="grid gap-3 sm:grid-cols-2">
           {ORDER_FIELDS[kind].map((f) => (
             <label key={f.key} className="flex flex-col gap-1">
-              <span className={label}>{f.label}</span>
+              <span className={label}>
+                {f.label}
+                {!f.required && <span className="font-normal text-[#999]"> (optional)</span>}
+              </span>
               <input
                 value={fields[f.key] ?? ""}
                 onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
@@ -171,20 +227,26 @@ export function OrderEmail({
           <input value={subject} onChange={(e) => setEdited({ ...edited, subject: e.target.value })} className={input} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={label}>Email</span>
-          <textarea value={body} onChange={(e) => setEdited({ ...edited, body: e.target.value })} rows={12} className={`${input} font-[inherit]`} />
-          {(edited.subject !== undefined || edited.body !== undefined) && (
+          <span className={label}>Text (after “Dear {name},”)</span>
+          <textarea value={body} onChange={(e) => setEdited({ ...edited, body: e.target.value })} rows={7} className={`${input} font-[inherit]`} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className={label}>Under the button</span>
+          <textarea value={note} onChange={(e) => setEdited({ ...edited, note: e.target.value })} rows={4} className={`${input} font-[inherit]`} />
+          <span className={help}>{markupHelp}</span>
+          {(edited.subject !== undefined || edited.body !== undefined || edited.note !== undefined) && (
             <button type="button" onClick={() => setEdited({})} className={`${smallButton} w-fit`}>
               Back to the template
             </button>
           )}
         </label>
+        <EmailPreview html={html} />
         {left.length > 0 && <p className="text-[13px] font-semibold text-[#8a5a00]">Still to fill in: {left.join(", ")}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={pending || left.length > 0} onClick={send} className={primary}>
             {pending ? "Sending…" : `Send to ${name}`}
           </button>
-          {note}
+          {result}
         </div>
       </div>
     </details>
@@ -193,7 +255,7 @@ export function OrderEmail({
 
 // --- Announcements -----------------------------------------------------------
 
-export type GarmentChoice = { slug: string; garment: string; description: string; link: string };
+export type GarmentChoice = { slug: string; garment: string; link: string; photo?: string };
 export type Person = { email: string; name: string; since: number };
 
 /** A "next garment" email: pick the garment, read the text, tick who gets it, send. */
@@ -203,31 +265,33 @@ export function AnnouncementEditor({
   template,
   garments,
   people,
+  site,
 }: {
   id: string;
   draft: AnnouncementDraft;
   template: EmailTemplate;
   garments: GarmentChoice[];
   people: Person[];
+  site: string;
 }) {
   const [garment, setGarment] = useState(draft.garment);
   const [subject, setSubject] = useState(draft.subject);
-  const [body, setBody] = useState(draft.body);
+  // Its text is the line under the button.
+  const [body, setBody] = useState(draft.body || template.note);
   const [picked, setPicked] = useState(() => new Set(draft.recipients.map((r) => r.email)));
   const { pending, go, note } = useAction();
+  const chosen = garments.find((x) => x.slug === garment);
 
   const choose = (slug: string) => {
     setGarment(slug);
     const g = garments.find((x) => x.slug === slug);
     if (!g) return;
-    // {name} stays: it is filled in for each person when sending.
-    const values = { garment: g.garment, description: g.description, link: g.link };
-    setSubject(fill(template.subject, values));
-    setBody(fill(template.body, values));
+    setSubject(fill(template.subject, { garment: g.garment }));
+    setBody((b) => fill(b, { garment: g.garment }));
   };
   const recipients = useMemo(() => people.filter((p) => picked.has(p.email)).map(({ email, name }) => ({ email, name })), [people, picked]);
   const current: AnnouncementDraft = { garment, subject, body, recipients };
-  const left = unfilled(`${subject}\n${body}`).filter((b) => b !== "{name}");
+  const left = unfilled(`${subject}\n${body}`);
   const all = people.length > 0 && picked.size === people.length;
   const toggle = (email: string) => {
     const next = new Set(picked);
@@ -235,6 +299,14 @@ export function AnnouncementEditor({
     else next.add(email);
     setPicked(next);
   };
+  const html = useMemo(
+    () =>
+      emailHtml(
+        { kind: "announcement", garment: chosen?.garment, link: chosen?.link ?? `${site}/collection`, photo: chosen?.photo, note: body, unsubscribe: `${site}/unsubscribe` },
+        site,
+      ),
+    [chosen, body, site],
+  );
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -249,19 +321,19 @@ export function AnnouncementEditor({
               </option>
             ))}
           </select>
-          <span className={help}>Fills in its name, text and link. You can change the email below.</span>
+          <span className={help}>Its photo and a button to its page go in the email.</span>
         </label>
         <label className="flex flex-col gap-1">
           <span className={label}>Subject</span>
           <input value={subject} onChange={(e) => setSubject(e.target.value)} className={input} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={label}>Email</span>
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={12} className={input} />
-          <span className={help}>
-            {"{name}"} becomes each person’s name. An unsubscribe link is added at the bottom.
-          </span>
+          <span className={label}>Under the button</span>
+          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} className={input} />
+          <span className={help}>{markupHelp} An unsubscribe link is added at the bottom.</span>
         </label>
+        <EmailPreview html={html} />
+        {!garment && <p className="text-[13px] font-semibold text-[#8a5a00]">Choose the garment.</p>}
         {left.length > 0 && <p className="text-[13px] font-semibold text-[#8a5a00]">Still to fill in: {left.join(", ")}</p>}
       </section>
 
@@ -306,7 +378,7 @@ export function AnnouncementEditor({
         </button>
         <button
           type="button"
-          disabled={pending || !picked.size || left.length > 0 || !subject.trim()}
+          disabled={pending || !picked.size || left.length > 0 || !subject.trim() || !garment}
           onClick={() => confirm(`Send “${subject}” to ${picked.size} ${picked.size === 1 ? "person" : "people"}?`) && go(() => sendAnnouncement(id, current), "Sent.")}
           className={primary}
         >
@@ -320,37 +392,60 @@ export function AnnouncementEditor({
 
 // --- Templates ---------------------------------------------------------------
 
-export function TemplatesEditor({ templates }: { templates: EmailTemplates }) {
+/** What the templates page shows in its previews. */
+export type TemplateSample = { name: string; garment: string; link: string; photo?: string };
+
+export function TemplatesEditor({ templates, site, sample }: { templates: EmailTemplates; site: string; sample: TemplateSample }) {
   const [value, setValue] = useState(templates);
   const { pending, go, note } = useAction();
   const kinds = Object.keys(TEMPLATE_INFO) as EmailKind[];
+  const set = (kind: EmailKind, key: keyof EmailTemplate, text: string) => setValue({ ...value, [kind]: { ...value[kind], [key]: text } });
+  const preview = (kind: EmailKind) => {
+    const t = value[kind];
+    const values = { name: sample.name, garment: sample.garment };
+    const content: EmailContent =
+      kind === "announcement"
+        ? { kind, garment: sample.garment, link: sample.link, photo: sample.photo, note: fill(t.note, values), unsubscribe: `${site}/unsubscribe` }
+        : {
+            kind,
+            name: sample.name,
+            garment: sample.garment,
+            body: fill(t.body, values),
+            note: fill(t.note, values),
+            ...(kind === "dispatched"
+              ? { trackingNumber: "AB123456789GB", trackingLink: "https://www.royalmail.com/track-your-item" }
+              : { price: "1,600", paymentLink: "https://buy.stripe.com/" }),
+          };
+    return emailHtml(content, site);
+  };
   return (
     <div className="flex flex-col gap-6 pb-12">
       {kinds.map((kind) => (
-        <section key={kind} className="flex flex-col gap-3 rounded-xl border border-[#e4e4e0] bg-white p-5">
-          <div>
-            <h2 className="text-[15px] font-bold">{TEMPLATE_INFO[kind].label}</h2>
-            <p className={help}>
-              {TEMPLATE_INFO[kind].help} Blanks: {TEMPLATE_INFO[kind].blanks.map((b) => `{${b}}`).join(", ")}.
-            </p>
+        <section key={kind} className="grid gap-5 rounded-xl border border-[#e4e4e0] bg-white p-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-[15px] font-bold">{TEMPLATE_INFO[kind].label}</h2>
+              <p className={help}>
+                {TEMPLATE_INFO[kind].help} Blanks: {TEMPLATE_INFO[kind].blanks.map((b) => `{${b}}`).join(", ")}.
+              </p>
+            </div>
+            <label className="flex flex-col gap-1">
+              <span className={label}>Subject</span>
+              <input value={value[kind].subject} onChange={(e) => set(kind, "subject", e.target.value)} className={input} />
+            </label>
+            {kind !== "announcement" && (
+              <label className="flex flex-col gap-1">
+                <span className={label}>Text (after “Dear {"{name}"},”)</span>
+                <textarea value={value[kind].body} onChange={(e) => set(kind, "body", e.target.value)} rows={7} className={input} />
+              </label>
+            )}
+            <label className="flex flex-col gap-1">
+              <span className={label}>Under the button</span>
+              <textarea value={value[kind].note} onChange={(e) => set(kind, "note", e.target.value)} rows={4} className={input} />
+              <span className={help}>{markupHelp}</span>
+            </label>
           </div>
-          <label className="flex flex-col gap-1">
-            <span className={label}>Subject</span>
-            <input
-              value={value[kind].subject}
-              onChange={(e) => setValue({ ...value, [kind]: { ...value[kind], subject: e.target.value } })}
-              className={input}
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className={label}>Email</span>
-            <textarea
-              value={value[kind].body}
-              onChange={(e) => setValue({ ...value, [kind]: { ...value[kind], body: e.target.value } })}
-              rows={10}
-              className={input}
-            />
-          </label>
+          <EmailPreview html={preview(kind)} label={`Preview (with ${sample.name} and ${sample.garment})`} />
         </section>
       ))}
       <div className="flex items-center gap-3">

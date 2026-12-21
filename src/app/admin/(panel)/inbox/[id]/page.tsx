@@ -8,7 +8,7 @@ import { NotesEditor, OrderEmail, OrderStatusBar } from "@/components/admin/Emai
 import { PageHeader } from "@/components/admin/PageHeader";
 import { getRequest, getTemplates } from "@/lib/content/orders";
 import { ORDER_STATUSES, orderStatus } from "@/lib/content/types";
-import { emailConnected } from "@/lib/email/send";
+import { emailConnected, siteUrl } from "@/lib/email/send";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -26,7 +26,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
   const at = (s: string) => ORDER_STATUSES.findIndex((x) => x.id === s);
   const offerDays = r.offer?.sentAt ? daysSince(r.offer.sentAt) : null;
   const waiting = r.emails?.some((e) => e.id && (e.status === "sent" || e.status === "delayed"));
-  const common = { id: r.id, name: r.name, garment: r.garment };
+  const common = { id: r.id, name: r.name, garment: r.garment, site: siteUrl() };
 
   return (
     <>

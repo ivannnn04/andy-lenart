@@ -282,6 +282,20 @@ export type EmailRecord = {
   /** Why it did not arrive, in the email service's words. */
   error?: string;
   updatedAt?: number;
+  /** What an order email was made from (to send it again exactly as it was). */
+  content?: OrderEmailContent;
+};
+
+/** The parts of an order email that change from one to the next (the rest is the design). */
+export type OrderEmailContent = {
+  name: string;
+  garment: string;
+  body: string;
+  note: string;
+  price?: string;
+  paymentLink?: string;
+  trackingNumber?: string;
+  trackingLink?: string;
 };
 
 /** "Next garment announcement" emails (Admin → Emails). */
@@ -301,7 +315,13 @@ export type Announcement = {
 };
 
 /** The ready-made emails; {name}, {garment} and the rest are filled in when sending. */
-export type EmailTemplate = { subject: string; body: string };
+export type EmailTemplate = {
+  subject: string;
+  /** The main text, after "Dear …," (announcements have none). */
+  body: string;
+  /** The lines under the button. */
+  note: string;
+};
 export type EmailTemplates = Record<EmailKind, EmailTemplate>;
 
 export type Subscriber = {

@@ -4,76 +4,74 @@ import type { EmailKind, EmailTemplates } from "@/lib/content/types";
 export const TEMPLATE_INFO: Record<EmailKind, { label: string; help: string; blanks: string[] }> = {
   announcement: {
     label: "Next garment announcement",
-    help: "Sent to the people you pick from your list. An unsubscribe link is added at the bottom.",
-    blanks: ["name", "garment", "description", "link"],
+    help: "Sent to the people you pick from your list: the garment's photo and a button to its page. An unsubscribe link is added at the bottom.",
+    blanks: ["garment"],
   },
   selected: {
     label: "Request selected (offer)",
-    help: "Sent from an order: tells them they have been selected and how to pay.",
-    blanks: ["name", "garment", "price", "paymentLink"],
+    help: "Sent from an order: tells them they have been selected, with the price and a button to pay.",
+    blanks: ["name", "garment"],
   },
   reminder: {
     label: "Payment reminder",
     help: "Sent from an order that has an offer but is not paid yet.",
-    blanks: ["name", "garment", "price", "paymentLink"],
+    blanks: ["name", "garment"],
   },
   dispatched: {
     label: "Garment dispatched",
-    help: "Sent from an order once it ships.",
-    blanks: ["name", "garment", "trackingNumber", "trackingLink"],
+    help: "Sent from an order once it ships, with the tracking number (and a button to follow it, if there is a link).",
+    blanks: ["name", "garment"],
   },
 };
 
+/** The words from the design (Figma, Page 4). The headings, card and buttons are part of the design itself. */
 export const DEFAULT_TEMPLATES: EmailTemplates = {
   announcement: {
-    subject: "New piece: {garment}",
-    body: [
-      "Dear {name},",
-      "A new garment is ready: {garment}.",
-      "{description}",
-      "See it here: {link}",
-      "Andy Lenárt",
-    ].join("\n\n"),
+    subject: "A new garment is ready: {garment}",
+    body: "",
+    note: "Each garment holds a different track from an unreleased album.",
   },
   selected: {
-    subject: "Your request for {garment}: you have been selected",
+    subject: "Your request for {garment} has been selected",
     body: [
-      "Dear {name},",
-      "Thank you for your request for {garment}. I am happy to tell you that you have been selected to own this piece.",
-      "Price: {price}\nTo complete your purchase, please pay through this secure Stripe link:\n{paymentLink}",
-      "Once you have paid, please reply to this email with your full shipping address and a phone number for the courier.",
-      "Each garment is made to order. I will write again when yours is on its way.",
-      "With gratitude,\nAndy Lenárt",
+      "Thank you for your interest in this garment.",
+      "Each design is produced in limited quantities, allowing me to remain closely involved in the making of each piece and keep the private world surrounding the collection intimate and personal.",
+      "I am pleased to offer you the opportunity to make this piece yours.",
+    ].join("\n\n"),
+    note: [
+      "Following payment, please reply with your full shipping address & contact telephone number for delivery.",
+      "We will begin making your garment once your details have been received.",
     ].join("\n\n"),
   },
   reminder: {
-    subject: "Reminder: {garment} is waiting for you",
+    subject: "Regarding your garment request: {garment}",
     body: [
-      "Dear {name},",
-      "A gentle reminder that {garment} is reserved for you.",
-      "Price: {price}\nTo complete your purchase, please pay through this secure Stripe link:\n{paymentLink}",
-      "If you have already paid, thank you, and please ignore this email. If you have any questions, simply reply.",
-      "Andy Lenárt",
+      "This is a brief follow-up regarding your selected request for {garment}.",
+      "Your garment is awaiting completion of payment. If you would still like to proceed with this purchase, you can access the payment page below.",
     ].join("\n\n"),
+    note: "If you have already completed payment, please disregard this email.",
   },
   dispatched: {
-    subject: "{garment} is on its way",
+    subject: "Your garment is on its way",
     body: [
-      "Dear {name},",
-      "Your {garment} is on its way.",
-      "Tracking number: {trackingNumber}\nTrack your parcel: {trackingLink}",
-      "Thank you for being part of this collection.",
-      "Andy Lenárt",
+      "Your garment has been made & dispatched.",
+      "Inside the packaging, you will find a newspaper designed for this collection.\n**It includes instructions on how to access your private Listening Room.**",
     ].join("\n\n"),
+    note: ["Thank you for becoming part of this work.", "I hope the garment finds its place in your everyday life."].join("\n\n"),
   },
 };
 
-/** The templates as saved in the admin, any missing ones from the defaults. */
+/**
+ * The templates as saved in the admin, any missing ones from the defaults.
+ * Ones saved before the emails had their design (no "note") are dropped:
+ * their text held the price, links and greeting the design now shows itself.
+ */
 export function withDefaults(saved: Partial<EmailTemplates> | null | undefined): EmailTemplates {
   const out = { ...DEFAULT_TEMPLATES };
   for (const kind of Object.keys(DEFAULT_TEMPLATES) as EmailKind[]) {
     const t = saved?.[kind];
-    if (t && typeof t.subject === "string" && typeof t.body === "string") out[kind] = { subject: t.subject, body: t.body };
+    if (t && typeof t.subject === "string" && typeof t.body === "string" && typeof t.note === "string")
+      out[kind] = { subject: t.subject, body: t.body, note: t.note };
   }
   return out;
 }

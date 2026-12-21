@@ -30,12 +30,15 @@ import {
   type EmailRecord,
   type EmailTemplates,
   type Garment,
+  type OrderEmailContent,
   type OrderStatus,
   type PieceRequest,
   type SiteContent,
 } from "@/lib/content/types";
-import { checkStatus, emailConnected, NOT_CONNECTED, sendMany, sendOne, sender } from "@/lib/email/send";
-import { fill, unfilled } from "@/lib/email/templates";
+import { announcementGarment } from "@/lib/email/garment";
+import { emailHtml, emailText, type EmailContent } from "@/lib/email/layout";
+import { checkStatus, emailConnected, NOT_CONNECTED, sendMany, sendOne, sender, siteUrl } from "@/lib/email/send";
+import { unfilled } from "@/lib/email/templates";
 import { unsubscribeLink } from "@/lib/email/unsubscribe";
 
 export type ActionResult = { ok: true; slug?: string } | { ok: false; error: string };
@@ -277,24 +280,38 @@ export async function copyToSupabase(): Promise<{ ok: true; report: MoveReport }
 const RECORD_BODY_LIMIT = 20_000;
 
 /** Sends one email about an order and keeps it in the order's history (failed ones too, with the reason). */
-async function emailOrder(r: PieceRequest, kind: EmailKind, subject: string, body: string) {
-  const left = unfilled(`${subject}\n${body}`);
+async function emailOrder(r: PieceRequest, kind: EmailKind, subject: string, email: EmailContent) {
+  const left = unfilled([subject, email.body, email.note].join("\n"));
   if (left.length) throw new Error(`Fill in ${left.join(", ")} first.`);
   if (!emailConnected()) throw new Error(NOT_CONNECTED);
   const { settings } = await getContentFresh();
-  const sent = await sendOne({ to: r.email, subject, body }, sender(settings.contactEmail));
+  const site = siteUrl();
+  const text = emailText(email, site);
+  const sent = await sendOne({ to: r.email, subject, html: emailHtml(email, site), text }, sender(settings.contactEmail));
   const record: EmailRecord = {
     id: sent.id,
     kind,
     to: r.email,
     subject: subject.slice(0, 300),
-    body: body.slice(0, RECORD_BODY_LIMIT),
+    body: text.slice(0, RECORD_BODY_LIMIT),
     sentAt: Date.now(),
     status: sent.id ? "sent" : "failed",
     error: sent.error,
+    content: email.kind === "plain" ? undefined : orderContent(email),
   };
   return { record, error: sent.error };
 }
+
+const orderContent = (e: EmailContent): OrderEmailContent => ({
+  name: e.name ?? "",
+  garment: e.garment ?? "",
+  body: e.body ?? "",
+  note: e.note ?? "",
+  price: e.price,
+  paymentLink: e.paymentLink,
+  trackingNumber: e.trackingNumber,
+  trackingLink: e.trackingLink,
+});
 
 export async function setOrderStatus(id: string, status: OrderStatus) {
   return run(async () => {
@@ -312,12 +329,16 @@ export async function saveOrderNotes(id: string, notes: string) {
 export type OrderEmailInput = {
   kind: "selected" | "reminder" | "dispatched";
   subject: string;
+  /** The main text and the lines under the button (see the templates). */
   body: string;
+  note: string;
   price?: string;
   paymentLink?: string;
   trackingNumber?: string;
   trackingLink?: string;
 };
+
+const field = (v: unknown, max = 2_000) => String(v ?? "").trim().slice(0, max);
 
 /** "Send" on an order: the offer, a payment reminder or the dispatch email. */
 export async function sendOrderEmail(id: string, input: OrderEmailInput): Promise<ActionResult> {
@@ -325,16 +346,29 @@ export async function sendOrderEmail(id: string, input: OrderEmailInput): Promis
     const r = await getRequest(id);
     if (!r) throw new Error("This request no longer exists.");
     if (!["selected", "reminder", "dispatched"].includes(input.kind)) throw new Error("Unknown email.");
-    const { record, error } = await emailOrder(r, input.kind, String(input.subject).trim(), String(input.body));
+    const offer = input.kind !== "dispatched";
+    const email: EmailContent = {
+      kind: input.kind,
+      name: r.name,
+      garment: r.garment,
+      body: field(input.body, RECORD_BODY_LIMIT),
+      note: field(input.note, RECORD_BODY_LIMIT),
+      ...(offer
+        ? { price: field(input.price, 100), paymentLink: field(input.paymentLink) }
+        : { trackingNumber: field(input.trackingNumber, 200), trackingLink: field(input.trackingLink) }),
+    };
+    if (offer && (!email.price || !email.paymentLink)) throw new Error("Fill in the price and the payment link first.");
+    if (!offer && !email.trackingNumber) throw new Error("Fill in the tracking number first.");
+    const { record, error } = await emailOrder(r, input.kind, field(input.subject, 300), email);
     await updateRequest(id, (current) => {
       let next: PieceRequest = { ...current, emails: [...(current.emails ?? []), record] };
       if (!error && input.kind === "selected") {
         next = withStatus(next, "selected");
-        next.offer = { price: String(input.price ?? ""), paymentLink: String(input.paymentLink ?? ""), sentAt: record.sentAt };
+        next.offer = { price: email.price ?? "", paymentLink: email.paymentLink ?? "", sentAt: record.sentAt };
       }
       if (!error && input.kind === "dispatched") {
         next = withStatus(next, "dispatched");
-        next.tracking = { number: String(input.trackingNumber ?? ""), link: String(input.trackingLink ?? "") };
+        next.tracking = { number: email.trackingNumber ?? "", link: email.trackingLink ?? "" };
       }
       return next;
     });
@@ -348,7 +382,9 @@ export async function resendOrderEmail(id: string, index: number) {
     const r = await getRequest(id);
     const old = r?.emails?.[index];
     if (!r || !old) throw new Error("This email no longer exists.");
-    const { record, error } = await emailOrder(r, old.kind, old.subject, old.body);
+    // Emails from before the design: their text, in the new frame.
+    const email: EmailContent = old.content ? { kind: old.kind, ...old.content } : { kind: "plain", body: old.body };
+    const { record, error } = await emailOrder(r, old.kind, old.subject, email);
     await updateRequest(id, (current) => ({ ...current, emails: [...(current.emails ?? []), record] }));
     if (error) throw new Error(`Not sent: ${error}`);
   });
@@ -406,19 +442,26 @@ export async function saveAnnouncementDraft(id: string, draft: AnnouncementDraft
   });
 }
 
-/** Sends the announcement to `recipients` (all of the draft's, or the failed ones again). */
+/**
+ * Sends the announcement to `recipients` (all of the draft's, or the failed
+ * ones again). Its `body` is the line under the button; the garment's name,
+ * photo and link come from the collection.
+ */
 async function deliver(a: Announcement, recipients: { email: string; name: string }[]) {
-  const left = unfilled(`${a.subject}\n${a.body}`).filter((b) => b !== "{name}");
+  const left = unfilled(`${a.subject}\n${a.body}`);
   if (left.length) throw new Error(`Fill in ${left.join(", ")} first.`);
   if (!recipients.length) throw new Error("Pick at least one person to send it to.");
   if (!emailConnected()) throw new Error(NOT_CONNECTED);
-  const { settings } = await getContentFresh();
-  const personal = recipients.map((x) => ({
-    to: x.email,
-    subject: fill(a.subject, { name: x.name }),
-    body: fill(a.body, { name: x.name || "friend" }),
-    unsubscribe: unsubscribeLink(x.email),
-  }));
+  const { settings, garments } = await getContentFresh();
+  const g = garments.find((x) => x.slug === a.garment);
+  if (!g) throw new Error("Choose the garment first.");
+  const site = siteUrl();
+  const shown = announcementGarment(g, site);
+  const personal = recipients.map((x) => {
+    const unsubscribe = unsubscribeLink(x.email);
+    const email: EmailContent = { kind: "announcement", ...shown, note: a.body, unsubscribe };
+    return { to: x.email, subject: a.subject, html: emailHtml(email, site), text: emailText(email, site), unsubscribe };
+  });
   const results = await sendMany(personal, sender(settings.contactEmail));
   const now = Date.now();
   const records: EmailRecord[] = personal.map((m, i) => ({
