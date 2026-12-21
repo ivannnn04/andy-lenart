@@ -168,6 +168,7 @@ export function OrderEmail({
   intro,
   open,
   site,
+  payLink,
 }: {
   id: string;
   kind: "selected" | "reminder" | "dispatched";
@@ -179,7 +180,10 @@ export function OrderEmail({
   open?: boolean;
   /** The site's address, for the preview's logos and fonts. */
   site: string;
+  /** With Stripe connected: the payment page the site makes for this order. */
+  payLink?: string;
 }) {
+  const shown = ORDER_FIELDS[kind].filter((f) => !(payLink && f.key === "paymentLink"));
   const [fields, setFields] = useState<Partial<Record<OrderFieldKey, string>>>(initial);
   const values = { name, garment };
   const auto = { subject: fill(template.subject, values), body: fill(template.body, values), note: fill(template.note, values) };
@@ -187,9 +191,9 @@ export function OrderEmail({
   const subject = edited.subject ?? auto.subject;
   const body = edited.body ?? auto.body;
   const note = edited.note ?? auto.note;
-  const missing = ORDER_FIELDS[kind].filter((f) => f.required && !fields[f.key]?.trim()).map((f) => f.label.toLowerCase());
+  const missing = shown.filter((f) => f.required && !fields[f.key]?.trim()).map((f) => f.label.toLowerCase());
   const left = [...unfilled(`${subject}\n${body}\n${note}`), ...missing];
-  const content: EmailContent = { kind, name, garment, body, note, ...fields };
+  const content: EmailContent = { kind, name, garment, body, note, ...fields, ...(payLink && kind !== "dispatched" ? { paymentLink: payLink } : {}) };
   // A string: the preview reloads only when the email changes.
   const html = emailHtml(content, site);
   const { pending, go, note: result } = useAction();
@@ -207,7 +211,7 @@ export function OrderEmail({
       </summary>
       <div className="flex flex-col gap-4 border-t border-[#eee] p-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          {ORDER_FIELDS[kind].map((f) => (
+          {shown.map((f) => (
             <label key={f.key} className="flex flex-col gap-1">
               <span className={label}>
                 {f.label}
@@ -221,6 +225,11 @@ export function OrderEmail({
               />
             </label>
           ))}
+          {payLink && kind !== "dispatched" && (
+            <p className={`${help} sm:col-span-2`}>
+              “Proceed to payment” opens a Stripe page for this price; the address and phone are entered there and come back to this order once paid.
+            </p>
+          )}
         </div>
         <label className="flex flex-col gap-1">
           <span className={label}>Subject</span>

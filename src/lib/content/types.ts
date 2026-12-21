@@ -242,8 +242,27 @@ export type PieceRequest = {
   offer?: { price: string; paymentLink: string; sentAt?: number };
   /** From the dispatch email. */
   tracking?: { number: string; link: string };
+  /** The Stripe payment page last made for it (reused while open, so one link never makes two payments). */
+  checkout?: { id: string; url: string; expiresAt: number; amount: number };
+  /** Paid through Stripe (amount in pence). */
+  payment?: { amount: number; currency: string; paidAt: number; session: string };
+  /** Where it goes, as entered when paying. */
+  shipping?: ShippingAddress;
   /** Every email sent about this order, oldest first. */
   emails?: EmailRecord[];
+};
+
+export type ShippingAddress = {
+  name: string;
+  phone: string;
+  email: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state?: string;
+  postalCode: string;
+  /** ISO code, e.g. "GB". */
+  country: string;
 };
 
 /** An order's steps, in order (Admin → Inbox). */

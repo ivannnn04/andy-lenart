@@ -12,6 +12,7 @@ import * as normalize from "@/lib/content/normalize";
 import { CONTENT_TAG, getContentFresh, saveContent } from "@/lib/content/store";
 import { mergeTexts } from "@/lib/content/texts";
 import { randomUUID } from "node:crypto";
+import { MIN_PENCE, payLink, pence, stripeConnected } from "@/lib/stripe";
 import {
   applyEmailStatus,
   deleteAnnouncement,
@@ -354,9 +355,17 @@ export async function sendOrderEmail(id: string, input: OrderEmailInput): Promis
       body: field(input.body, RECORD_BODY_LIMIT),
       note: field(input.note, RECORD_BODY_LIMIT),
       ...(offer
-        ? { price: field(input.price, 100), paymentLink: field(input.paymentLink) }
+        ? {
+            price: field(input.price, 100),
+            // With Stripe connected the site makes the payment page itself.
+            paymentLink: stripeConnected() ? payLink(id) : field(input.paymentLink),
+          }
         : { trackingNumber: field(input.trackingNumber, 200), trackingLink: field(input.trackingLink) }),
     };
+    if (offer && stripeConnected()) {
+      const amount = pence(email.price);
+      if (!amount || amount < MIN_PENCE) throw new Error("Fill in the price as a number of pounds, e.g. 1600.");
+    }
     if (offer && (!email.price || !email.paymentLink)) throw new Error("Fill in the price and the payment link first.");
     if (!offer && !email.trackingNumber) throw new Error("Fill in the tracking number first.");
     const { record, error } = await emailOrder(r, input.kind, field(input.subject, 300), email);
@@ -365,6 +374,10 @@ export async function sendOrderEmail(id: string, input: OrderEmailInput): Promis
       if (!error && input.kind === "selected") {
         next = withStatus(next, "selected");
         next.offer = { price: email.price ?? "", paymentLink: email.paymentLink ?? "", sentAt: record.sentAt };
+      }
+      // A reminder with a new price: the payment page asks for that one.
+      if (!error && input.kind === "reminder") {
+        next.offer = { sentAt: record.sentAt, ...next.offer, price: email.price ?? "", paymentLink: email.paymentLink ?? "" };
       }
       if (!error && input.kind === "dispatched") {
         next = withStatus(next, "dispatched");

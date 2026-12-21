@@ -2,6 +2,7 @@ import "server-only";
 import { withDefaults } from "@/lib/email/templates";
 import { getStorage } from "./storage";
 import {
+  ORDER_STATUSES,
   orderStatus,
   type Announcement,
   type EmailRecord,
@@ -9,6 +10,7 @@ import {
   type EmailTemplates,
   type OrderStatus,
   type PieceRequest,
+  type ShippingAddress,
 } from "./types";
 
 /**
@@ -38,6 +40,18 @@ export const withStatus = (r: PieceRequest, status: OrderStatus): PieceRequest =
   orderStatus(r) === status
     ? r
     : { ...r, status, done: status === "completed", history: [...(r.history ?? []), { status, at: Date.now() }] };
+
+/**
+ * A Stripe payment for an order: keeps the amount and address, and moves a
+ * new or offered order to "Paid" (one further along stays where it is).
+ */
+export function recordPayment(id: string, payment: NonNullable<PieceRequest["payment"]>, shipping: ShippingAddress | undefined) {
+  const at = (s: OrderStatus) => ORDER_STATUSES.findIndex((x) => x.id === s);
+  return updateRequest(id, (r) => {
+    const next = at(orderStatus(r)) < at("paid") ? withStatus(r, "paid") : r;
+    return { ...next, payment, shipping: shipping ?? r.shipping, checkout: undefined };
+  });
+}
 
 // --- Announcements -----------------------------------------------------------
 

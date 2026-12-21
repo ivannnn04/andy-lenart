@@ -11,6 +11,7 @@ import { getStorage } from "@/lib/content/storage";
 import { getContentFresh } from "@/lib/content/store";
 import { orderStatus } from "@/lib/content/types";
 import { emailConnected } from "@/lib/email/send";
+import { stripeConnected } from "@/lib/stripe";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -147,6 +148,25 @@ export default async function Dashboard() {
                 <>
                   To send emails from the admin: sign up at resend.com, add the domain andylenart.com there and the DNS records
                   it shows, then in Vercel → Settings → Environment Variables add <strong>RESEND_API_KEY</strong> and redeploy.
+                </>
+              )}
+            </Check>
+            <Check
+              ok={stripeConnected()}
+              title={stripeConnected() ? `Payments: Stripe${/^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "") ? " (test mode)" : ""}` : "Payments: Stripe not connected"}
+            >
+              {stripeConnected() ? (
+                <>
+                  “Proceed to payment” in the offer and reminder emails opens a Stripe page for the order’s price, and the
+                  customer enters the shipping address and phone there.
+                  {!process.env.STRIPE_WEBHOOK_SECRET &&
+                    " For “Paid” and the address to come back on their own, add the webhook (Stripe → Developers → Webhooks → www.andylenart.com/api/stripe-events) and its signing secret as STRIPE_WEBHOOK_SECRET."}
+                </>
+              ) : (
+                <>
+                  Until then the offer email needs a payment link made in Stripe by hand. To connect: in Vercel add{" "}
+                  <strong>STRIPE_SECRET_KEY</strong> (a restricted key with “Checkout Sessions: Write”) and{" "}
+                  <strong>STRIPE_WEBHOOK_SECRET</strong>, then redeploy.
                 </>
               )}
             </Check>

@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/admin/PageHeader";
 import { getRequest, getTemplates } from "@/lib/content/orders";
 import { ORDER_STATUSES, orderStatus } from "@/lib/content/types";
 import { emailConnected, siteUrl } from "@/lib/email/send";
+import { payLink, stripeConnected } from "@/lib/stripe";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -27,6 +28,9 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
   const offerDays = r.offer?.sentAt ? daysSince(r.offer.sentAt) : null;
   const waiting = r.emails?.some((e) => e.id && (e.status === "sent" || e.status === "delayed"));
   const common = { id: r.id, name: r.name, garment: r.garment, site: siteUrl() };
+  const stripe = stripeConnected();
+  const pay = stripe ? payLink(r.id) : undefined;
+  const ship = r.shipping;
 
   return (
     <>
@@ -94,8 +98,8 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
             <h2 className="mb-3 text-[15px] font-bold">Status</h2>
             <OrderStatusBar id={r.id} status={status} />
             <p className="mt-3 text-[12px] leading-[1.45] text-[#777]">
-              Sending the offer sets “Selected / offer sent”, and the dispatch email sets “Dispatched”. Set “Paid” once the
-              Stripe payment has come in.
+              Sending the offer sets “Selected / offer sent”, and the dispatch email sets “Dispatched”.{" "}
+              {stripe ? "“Paid” is set on its own when the Stripe payment comes in." : "Set “Paid” once the Stripe payment has come in."}
             </p>
             {r.history?.length ? (
               <ul className="mt-3 flex flex-col gap-0.5 text-[12px] text-[#777]">
@@ -107,6 +111,44 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
               </ul>
             ) : null}
           </section>
+
+          {(r.payment || ship) && (
+            <section className={card}>
+              <h2 className="mb-3 text-[15px] font-bold">Payment and shipping</h2>
+              <dl className="grid grid-cols-[90px_1fr] gap-y-1.5 text-[13px] leading-[1.5]">
+                {r.payment && (
+                  <>
+                    <dt className="text-[#777]">Paid</dt>
+                    <dd className="font-semibold">
+                      {r.payment.currency === "GBP" ? "£" : `${r.payment.currency} `}
+                      {(r.payment.amount / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })}
+                      <span className="font-normal text-[#777]"> · {when(r.payment.paidAt)} · Stripe</span>
+                    </dd>
+                  </>
+                )}
+                {ship && (
+                  <>
+                    <dt className="text-[#777]">Ship to</dt>
+                    <dd className="whitespace-pre-line">
+                      {[ship.name, ship.line1, ship.line2, [ship.city, ship.state, ship.postalCode].filter(Boolean).join(", "), ship.country]
+                        .filter(Boolean)
+                        .join("\n")}
+                    </dd>
+                    {ship.phone && (
+                      <>
+                        <dt className="text-[#777]">Phone</dt>
+                        <dd>
+                          <a href={`tel:${ship.phone}`} className="underline">
+                            {ship.phone}
+                          </a>
+                        </dd>
+                      </>
+                    )}
+                  </>
+                )}
+              </dl>
+            </section>
+          )}
 
           <section className={card}>
             <h2 className="mb-3 text-[15px] font-bold">Notes</h2>
@@ -120,6 +162,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
             <OrderEmail
               {...common}
               kind="selected"
+              payLink={pay}
               template={templates.selected}
               initial={{ price: r.offer?.price ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
               intro={r.offer ? "Sent" : undefined}
@@ -128,6 +171,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
             <OrderEmail
               {...common}
               kind="reminder"
+              payLink={pay}
               template={templates.reminder}
               initial={{ price: r.offer?.price ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
               intro={status === "selected" && offerDays !== null ? `Offer sent ${offerDays === 0 ? "today" : `${offerDays} days ago`}, not paid yet` : undefined}
