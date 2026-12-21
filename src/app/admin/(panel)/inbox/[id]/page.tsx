@@ -7,7 +7,8 @@ import { EmailHistory, when } from "@/components/admin/EmailHistory";
 import { NotesEditor, OrderEmail, OrderStatusBar } from "@/components/admin/Emails";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { getRequest, getTemplates } from "@/lib/content/orders";
-import { ORDER_STATUSES, orderStatus } from "@/lib/content/types";
+import { addressLines, ORDER_STATUSES, orderStatus } from "@/lib/content/types";
+import { CopyButton } from "@/components/admin/CopyButton";
 import { emailConnected, siteUrl } from "@/lib/email/send";
 import { payLink, stripeConnected } from "@/lib/stripe";
 
@@ -76,6 +77,19 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
                   </dd>
                 </>
               )}
+              {r.payOpened && !r.payment && (
+                <>
+                  <dt className="text-[#777]">Payment</dt>
+                  <dd className="font-semibold text-[#8a5a00]">
+                    Opened the payment page, not paid
+                    <span className="font-normal text-[#777]">
+                      {" "}
+                      · last {when(r.payOpened.last)}
+                      {r.payOpened.times > 1 ? ` · ${r.payOpened.times} times` : ""}
+                    </span>
+                  </dd>
+                </>
+              )}
               {r.tracking?.number && (
                 <>
                   <dt className="text-[#777]">Tracking</dt>
@@ -129,10 +143,13 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
                 {ship && (
                   <>
                     <dt className="text-[#777]">Ship to</dt>
-                    <dd className="whitespace-pre-line">
-                      {[ship.name, ship.line1, ship.line2, [ship.city, ship.state, ship.postalCode].filter(Boolean).join(", "), ship.country]
-                        .filter(Boolean)
-                        .join("\n")}
+                    <dd>
+                      <span className="block whitespace-pre-line">{addressLines(ship).join("\n")}</span>
+                      <span className="mt-2 flex flex-wrap gap-2">
+                        <CopyButton text={addressLines(ship).join("\n")} label="Copy address" />
+                        {ship.phone && <CopyButton text={ship.phone} label="Copy phone" />}
+                        {ship.email && <CopyButton text={ship.email} label="Copy email" />}
+                      </span>
                     </dd>
                     {ship.phone && (
                       <>
@@ -174,8 +191,12 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
               payLink={pay}
               template={templates.reminder}
               initial={{ price: r.offer?.price ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
-              intro={status === "selected" && offerDays !== null ? `Offer sent ${offerDays === 0 ? "today" : `${offerDays} days ago`}, not paid yet` : undefined}
-              open={status === "selected" && (offerDays ?? 0) >= 3}
+              intro={
+                status === "selected" && offerDays !== null
+                  ? `Offer sent ${offerDays === 0 ? "today" : `${offerDays} days ago`}, ${r.payOpened && !r.payment ? "payment page opened but " : ""}not paid yet`
+                  : undefined
+              }
+              open={status === "selected" && ((offerDays ?? 0) >= 3 || Boolean(r.payOpened && !r.payment))}
             />
             <OrderEmail
               {...common}

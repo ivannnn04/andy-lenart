@@ -244,6 +244,8 @@ export type PieceRequest = {
   tracking?: { number: string; link: string };
   /** The Stripe payment page last made for it (reused while open, so one link never makes two payments). */
   checkout?: { id: string; url: string; expiresAt: number; amount: number };
+  /** When the customer opened "Proceed to payment" (the /pay link), however it ended. */
+  payOpened?: { first: number; last: number; times: number };
   /** Paid through Stripe (amount in pence). */
   payment?: { amount: number; currency: string; paidAt: number; session: string };
   /** Where it goes, as entered when paying. */
@@ -350,3 +352,18 @@ export type Subscriber = {
   email: string;
   message: string;
 };
+
+/** "GB" → "United Kingdom" (left as it is when unknown). */
+export function countryName(code: string) {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** An address as it is written on a parcel, one line each (no phone). */
+export const addressLines = (s: ShippingAddress) =>
+  [s.name, s.line1, s.line2, s.city, [s.state, s.postalCode].filter(Boolean).join(" "), s.country && countryName(s.country)].filter(
+    (l): l is string => Boolean(l),
+  );

@@ -1,6 +1,6 @@
 import { getContentFresh } from "@/lib/content/store";
 import { getRequest, recordPayment } from "@/lib/content/orders";
-import type { ShippingAddress } from "@/lib/content/types";
+import { addressLines, type ShippingAddress } from "@/lib/content/types";
 import { emailHtml, emailText } from "@/lib/email/layout";
 import { emailConnected, sender, sendOne, siteUrl } from "@/lib/email/send";
 import { stripeSignatureOk } from "@/lib/stripe";
@@ -72,9 +72,7 @@ async function tellAndy(id: string, name: string, garment: string, amount: numbe
   const { settings } = await getContentFresh();
   const site = siteUrl();
   const where = shipping
-    ? [shipping.name, shipping.line1, shipping.line2, [shipping.city, shipping.state, shipping.postalCode].filter(Boolean).join(", "), shipping.country, shipping.phone]
-        .filter(Boolean)
-        .join("\n")
+    ? [...addressLines(shipping), shipping.phone].filter(Boolean).join("\n")
     : "No address was entered.";
   const body = [
     `${name} has paid £${(amount / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })} for ${garment}.`,

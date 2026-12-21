@@ -5,7 +5,7 @@ import { ActionButton } from "@/components/admin/ActionButton";
 import { EmailBadge, isProblem } from "@/components/admin/EmailHistory";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { listRequests, listSubscribers } from "@/lib/content/inbox";
-import { ORDER_STATUSES, orderStatus, type OrderStatus } from "@/lib/content/types";
+import { countryName, ORDER_STATUSES, orderStatus, type OrderStatus } from "@/lib/content/types";
 
 export const metadata: Metadata = { title: "Inbox" };
 
@@ -66,9 +66,25 @@ export default async function Inbox({ searchParams }: PageProps<"/admin/inbox">)
                     <p className="text-[#777]">
                       {r.garment} · {date(r.createdAt)}
                     </p>
+                    {r.shipping && (
+                      <p className="text-[#777]">
+                        Ships to {r.shipping.city}, {countryName(r.shipping.country)}
+                      </p>
+                    )}
                   </Link>
                   <div className="flex flex-col items-end gap-2">
                     <span className="rounded-full bg-[#f0f0ec] px-2.5 py-1 text-[12px] font-bold">{status.label}</span>
+                    {r.payment ? (
+                      <span className="rounded-full bg-[#e3f4e8] px-2.5 py-1 text-[12px] font-bold text-[#1d6b37]">
+                        Paid £{(r.payment.amount / 100).toLocaleString("en-GB")} · {date(r.payment.paidAt)}
+                      </span>
+                    ) : (
+                      r.payOpened && (
+                        <span className="rounded-full bg-[#fff3d6] px-2.5 py-1 text-[12px] font-bold text-[#8a5a00]">
+                          Opened payment, not paid · {date(r.payOpened.last)}
+                        </span>
+                      )
+                    )}
                     {last && (
                       <span className="flex items-center gap-1.5 text-[12px] text-[#777]">
                         Last email <EmailBadge status={last.status} />

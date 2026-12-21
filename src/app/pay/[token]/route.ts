@@ -15,6 +15,12 @@ export async function GET(_request: Request, { params }: RouteContext<"/pay/[tok
   const go = (path: string) => Response.redirect(`${site}${path}`, 303);
   if (!id || !r) return go("/pay/unavailable?reason=link");
   if (r.payment) return go(`/pay/${token}/thank-you`);
+  // For the order page: opened the payment page but has not paid (yet).
+  await updateRequest(id, (current) => {
+    const now = Date.now();
+    const seen = current.payOpened;
+    return { ...current, payOpened: { first: seen?.first ?? now, last: now, times: (seen?.times ?? 0) + 1 } };
+  }).catch(() => {});
   const amount = pence(r.offer?.price);
   if (!stripeConnected() || !amount || amount < MIN_PENCE) return go("/pay/unavailable");
 
