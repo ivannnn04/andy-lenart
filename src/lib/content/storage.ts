@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
 
@@ -26,6 +26,8 @@ export interface Storage {
   hGetAll<T>(key: string): Promise<Hash<T>>;
   hSet<T>(key: string, field: string, value: T): Promise<void>;
   hDel(key: string, field: string): Promise<void>;
+  /** Every value whose key starts with `prefix` (entries saved with `set`). */
+  getPrefix<T>(prefix: string): Promise<T[]>;
   /** Counter that expires `ttl` seconds after it is first set (rate limits). */
   incr(key: string, ttl: number): Promise<number>;
 }
@@ -47,6 +49,10 @@ function redisStorage(url: string, token: string): Storage {
     },
     hDel: async (key, field) => {
       await redis.hdel(PREFIX + key, field);
+    },
+    getPrefix: async <T>(prefix: string) => {
+      const keys = await redis.keys(`${PREFIX}${prefix}*`);
+      return keys.length ? ((await redis.mget<T[]>(...keys)).filter((v) => v != null) as T[]) : [];
     },
     incr: async (key, ttl) => {
       const count = await redis.incr(PREFIX + key);
@@ -128,6 +134,18 @@ function supabaseStorage(): Storage {
     hDel: async (key, field) => {
       await supabaseFetch(`/rest/v1/${table(key)}?id=eq.${encodeURIComponent(field)}`, { method: "DELETE" });
     },
+    getPrefix: async <T>(prefix: string) => {
+      const all: T[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const res = await supabaseFetch(
+          `/rest/v1/content?select=key,value&key=like.${encodeURIComponent(`${prefix}*`)}&order=key&limit=${PAGE}&offset=${offset}`,
+        );
+        const rows = (await res.json()) as { key: string; value: T }[];
+        // "_" also matches any one letter in LIKE, so check the prefix here too.
+        for (const row of rows) if (row.key.startsWith(prefix)) all.push(row.value);
+        if (rows.length < PAGE) return all;
+      }
+    },
     incr: async (key, ttl) => {
       const res = await supabaseFetch("/rest/v1/rpc/hit_rate_limit", {
         method: "POST",
@@ -167,6 +185,14 @@ function fileStorage(dir: string): Storage {
       delete all[field];
       await write(key, all);
     },
+    getPrefix: async <T>(prefix: string) => {
+      const start = path.basename(file(prefix)).replace(/\.json$/, "");
+      const names = await readdir(dir).catch(() => [] as string[]);
+      const values = await Promise.all(
+        names.filter((n) => n.startsWith(start) && n.endsWith(".json")).map((n) => read<T>(n.slice(0, -5))),
+      );
+      return values.filter((v): v is Awaited<T> => v != null) as T[];
+    },
     incr: async (key, ttl) => {
       const now = Date.now();
       const entry = counters.get(key);
@@ -191,6 +217,7 @@ const noStorage: Storage = {
   hDel: async () => {
     throw new Error("No storage is connected.");
   },
+  getPrefix: async () => [],
   incr: async () => 0,
 };
 

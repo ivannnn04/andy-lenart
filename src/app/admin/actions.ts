@@ -455,7 +455,9 @@ export async function resendAnnouncementFailed(id: string) {
     const failed = new Set(a.emails.filter((e) => e.status === "failed" || e.status === "bounced").map((e) => e.to));
     const records = await deliver(a, a.recipients.filter((x) => failed.has(x.email)));
     const again = new Set(records.map((r) => r.to));
-    await saveAnnouncement({ ...a, emails: [...a.emails.filter((e) => !again.has(e.to)), ...records] });
+    // Read it again: delivery news may have come in while sending.
+    const now = (await getAnnouncement(id)) ?? a;
+    await saveAnnouncement({ ...now, emails: [...now.emails.filter((e) => !again.has(e.to)), ...records] });
   });
 }
 

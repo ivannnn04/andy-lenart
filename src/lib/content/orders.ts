@@ -41,17 +41,37 @@ export const withStatus = (r: PieceRequest, status: OrderStatus): PieceRequest =
 
 // --- Announcements -----------------------------------------------------------
 
+const savedAnnouncements = async () =>
+  ((await getStorage().get<Announcement[]>(ANNOUNCEMENTS)) ?? []).sort((a, b) => b.createdAt - a.createdAt);
+
+/** Each announcement email's delivery news is its own entry, so news about many emails at once never collides. */
+type Delivery = { id: string; status: EmailStatus; error?: string; updatedAt: number };
+const DELIVERY = "delivery:";
+const deliveryKey = (announcement: string, email: string) => `${DELIVERY}${announcement}:${email}`;
+
+const withDeliveries = (a: Announcement, news: Map<string, Delivery>): Announcement => ({
+  ...a,
+  emails: a.emails.map((e) => {
+    const d = e.id ? news.get(e.id) : undefined;
+    return d ? settle(e, d.id, d.status, d.error) : e;
+  }),
+});
+const byEmail = (all: Delivery[]) => new Map(all.map((d) => [d.id, d]));
+
 export async function listAnnouncements() {
-  const all = (await getStorage().get<Announcement[]>(ANNOUNCEMENTS)) ?? [];
-  return all.sort((a, b) => b.createdAt - a.createdAt);
+  const [all, news] = await Promise.all([savedAnnouncements(), getStorage().getPrefix<Delivery>(DELIVERY)]);
+  const map = byEmail(news);
+  return all.map((a) => withDeliveries(a, map));
 }
 
 export async function getAnnouncement(id: string) {
-  return (await listAnnouncements()).find((a) => a.id === id) ?? null;
+  const a = (await savedAnnouncements()).find((x) => x.id === id);
+  if (!a) return null;
+  return withDeliveries(a, byEmail(await getStorage().getPrefix<Delivery>(`${DELIVERY}${id}:`)));
 }
 
 export async function saveAnnouncement(a: Announcement) {
-  const all = await listAnnouncements();
+  const all = await savedAnnouncements();
   const i = all.findIndex((x) => x.id === a.id);
   if (i < 0) all.push(a);
   else all[i] = a;
@@ -61,7 +81,7 @@ export async function saveAnnouncement(a: Announcement) {
 export async function deleteAnnouncement(id: string) {
   await getStorage().set(
     ANNOUNCEMENTS,
-    (await listAnnouncements()).filter((a) => a.id !== id),
+    (await savedAnnouncements()).filter((a) => a.id !== id),
   );
 }
 
@@ -72,28 +92,62 @@ export const saveTemplates = (t: EmailTemplates) => getStorage().set(TEMPLATES, 
 
 // --- Delivery ----------------------------------------------------------------
 
-const settle = (e: EmailRecord, id: string, status: EmailStatus, error?: string): EmailRecord => {
-  if (e.id !== id) return e;
-  // "Delivered" never goes back to "sent" or "delayed" when events arrive out of order.
-  if ((status === "sent" || status === "delayed") && e.status === "delivered") return e;
-  return { ...e, status, error: error ?? (status === "delivered" ? undefined : e.error), updatedAt: Date.now() };
-};
+/**
+ * Whether news about an email replaces what it shows now. News can arrive
+ * out of order: "sent" never replaces anything, "delayed" only "sent", and
+ * "delivered" never hides a bounce, a failure or a spam report.
+ */
+const replaces = (now: EmailStatus, news: EmailStatus) =>
+  news === "sent"
+    ? false
+    : news === "delayed"
+      ? now === "sent" || now === "delayed"
+      : news === "delivered"
+        ? now === "sent" || now === "delayed"
+        : true;
 
-/** Records what the email service says about an email (wherever it was sent from). Returns whether it was found. */
-export async function applyEmailStatus(id: string, status: EmailStatus, error?: string) {
+const settle = (e: EmailRecord, id: string, status: EmailStatus, error?: string): EmailRecord =>
+  e.id !== id || !replaces(e.status, status)
+    ? e
+    : { ...e, status, error: error ?? (status === "delivered" ? undefined : e.error), updatedAt: Date.now() };
+
+/** Finds an email by the email service's id, in the orders or the announcements. */
+async function locate(id: string) {
   const storage = getStorage();
   const requests = await storage.hGetAll<PieceRequest>(REQUESTS);
-  for (const r of Object.values(requests)) {
-    if (r.emails?.some((e) => e.id === id)) {
-      await storage.hSet(REQUESTS, r.id, { ...r, emails: r.emails.map((e) => settle(e, id, status, error)) });
-      return true;
-    }
+  const r = Object.values(requests).find((x) => x.emails?.some((e) => e.id === id));
+  if (r?.emails) {
+    const emails = r.emails;
+    return { email: emails.find((e) => e.id === id)!, emails, save: (next: EmailRecord[]) => storage.hSet(REQUESTS, r.id, { ...r, emails: next }) };
   }
-  const all = await listAnnouncements();
-  const a = all.find((x) => x.emails.some((e) => e.id === id));
+  const a = (await savedAnnouncements()).find((x) => x.emails.some((e) => e.id === id));
   if (a) {
-    await saveAnnouncement({ ...a, emails: a.emails.map((e) => settle(e, id, status, error)) });
-    return true;
+    const key = deliveryKey(a.id, id);
+    const saved = a.emails.find((e) => e.id === id)!;
+    const news = await storage.get<Delivery>(key);
+    const email = news ? settle(saved, id, news.status, news.error) : saved;
+    return {
+      email,
+      emails: [email],
+      save: async (next: EmailRecord[]) => {
+        const e = next[0];
+        await storage.set<Delivery>(key, { id, status: e.status, error: e.error, updatedAt: Date.now() });
+      },
+    };
   }
-  return false;
+  return null;
+}
+
+/** Records what the email service says about an email. Returns false when no such email is recorded (yet). */
+export async function applyEmailStatus(id: string, status: EmailStatus, error?: string) {
+  const found = await locate(id);
+  if (!found) return false;
+  if (replaces(found.email.status, status)) await found.save(found.emails.map((e) => settle(e, id, status, error)));
+  return true;
+}
+
+/** Whether an email shows this news now (two saves at the same moment can overwrite each other). */
+export async function emailShows(id: string, status: EmailStatus) {
+  const found = await locate(id);
+  return !!found && (found.email.status === status || !replaces(found.email.status, status));
 }
