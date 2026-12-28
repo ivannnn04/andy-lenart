@@ -544,6 +544,40 @@ function withCurrentLineTimes(garment: Garment): Garment {
 }
 
 /**
+ * Closing passages once saved with timings that run behind the voice: when a
+ * saved room still has every one of these lines (text and start time, as the
+ * admin shows them), its lines from the first of them on become the built-in
+ * ones from `from` (seconds) on, measured from the track.
+ */
+const REPLACED_TAILS: Record<string, { lines: [number, string][]; from: number }[]> = {
+  "soviet-sunset": [
+    {
+      lines: [
+        [175.19, "Ve slibech a naději."],
+        [183.09, "Ve slibech a naději."],
+        [191.03, "Ve slibech a naději."],
+        [196.46, "…a naději."],
+      ],
+      from: 173,
+    },
+  ],
+};
+
+function withCurrentTail(garment: Garment): Garment {
+  const saved = garment.room.lyrics;
+  const plain = (text: string) => text.replace(/\.\.\./g, "…").trim();
+  for (const tail of REPLACED_TAILS[garment.slug] ?? []) {
+    const has = tail.lines.every(([t, text]) => saved.some((l) => Math.abs(l.time - t) < 0.01 && plain(l.text) === text));
+    if (!has) continue;
+    const current = DEFAULT_CONTENT.garments.find((g) => g.slug === garment.slug)?.room.lyrics ?? [];
+    const first = tail.lines[0][0] - 0.01;
+    const lyrics = [...saved.filter((l) => l.time < first), ...current.filter((l) => l.time >= tail.from)];
+    return { ...garment, room: { ...garment.room, lyrics } };
+  }
+  return garment;
+}
+
+/**
  * A garment saved before the home-page preview switch existed takes the
  * built-in choice (on for the released piece and the next release, off for
  * the rest); a garment that isn't built in plays it once its page is out.
@@ -556,7 +590,7 @@ function withPreviewOnHome(garment: Garment): Garment {
 
 export const withCurrentDefaults = (garment: Garment) =>
   withPreviewOnHome(withCurrentConcept(
-    withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentLineTimes(withCurrentLyrics(garment))))))),
+    withCurrentVerse(withRoomGlimpse(withCurrentFiles(withCurrentGallery(withCurrentPrice(withCurrentTail(withCurrentLineTimes(withCurrentLyrics(garment)))))))),
   ));
 
 /** The order the collection once shipped in, before it followed the album. */
