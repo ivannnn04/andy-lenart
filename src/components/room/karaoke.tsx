@@ -9,29 +9,36 @@ export const lineAt = (lines: Lyric[], time: number) => lines.findLastIndex((lin
 /** Seconds a sung letter takes, roughly, where the timing doesn't say. */
 const SECONDS_PER_LETTER = 0.1;
 
+/** Seconds before the next line by which a line is fully lit. */
+const FINISH_BEFORE_NEXT = 0.4;
+
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 /**
  * How many letters of `line` have been sung at `time` (fractional). With
  * word times each word lights up from its own start; with an end time the
  * line is spread over the time the voice takes; otherwise it goes at a
- * singing pace. It is always done before the next line starts.
+ * singing pace. It is always done 0.4 s before the next line starts.
  */
 export function sungLetters(line: Lyric, next: number | undefined, time: number) {
   const words = lyricWords(line.text).map((w) => [...w].length);
   const total = words.reduce((a, b) => a + b, 0);
-  const until = line.end ?? next ?? Infinity;
+  // Fully lit a moment before the next line comes in, whatever the end time
+  // says (the letters take a quarter second to light, see .room-letter).
+  const nextBy = next === undefined ? Infinity : next - FINISH_BEFORE_NEXT;
+  const until = Math.min(line.end ?? Infinity, nextBy);
   if (line.words?.length === words.length) {
     const k = line.words.findLastIndex((t) => time >= t);
     if (k < 0) return 0;
     const start = line.words[k];
-    const gap = (line.words[k + 1] ?? until) - start;
-    const length = Math.min(gap, words[k] * SECONDS_PER_LETTER * 1.5 + 0.1);
+    const gap = Math.min(line.words[k + 1] ?? until, until) - start;
+    const length = Math.max(0.05, Math.min(gap, words[k] * SECONDS_PER_LETTER * 1.5 + 0.1));
     return words.slice(0, k).reduce((a, b) => a + b, 0) + words[k] * clamp01((time - start) / length);
   }
-  const length = line.end
-    ? line.end - line.time
-    : Math.min(total * SECONDS_PER_LETTER + 0.4, next === undefined ? Infinity : (next - line.time) * 0.9);
+  const length = Math.max(
+    0.1,
+    line.end ? until - line.time : Math.min(total * SECONDS_PER_LETTER + 0.4, (nextBy - line.time) * 0.9),
+  );
   return total * clamp01((time - line.time) / length);
 }
 
