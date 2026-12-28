@@ -2309,32 +2309,37 @@ export const DEFAULT_CONTENT: SiteContent = {
           {
             "time": 76.79,
             "text": "It’s a way to behave in a space,",
-            "end": 82.37
+            "end": 82.2
           },
           {
-            "time": 83.2,
+            "time": 82.4,
             "text": "your functional grace.",
-            "end": 85.95
+            "end": 85.2,
+            "words": [82.4, 83.4, 84]
           },
           {
-            "time": 87.15,
+            "time": 87,
             "text": "your functional grace.",
-            "end": 90.7
+            "end": 89.3,
+            "words": [87, 87.68, 88.3]
           },
           {
-            "time": 93.8,
+            "time": 91.8,
             "text": "Never needs questions,",
-            "end": 97.2
+            "end": 95.4,
+            "words": [91.8, 93.2, 94]
           },
           {
-            "time": 97.7,
+            "time": 95.98,
             "text": "what works never needs questions.",
-            "end": 99.6
+            "end": 99.9,
+            "words": [95.98, 96.4, 97.6, 98.6, 99]
           },
           {
-            "time": 99.85,
+            "time": 100.32,
             "text": "Never needs questions.",
-            "end": 101.8
+            "end": 101.9,
+            "words": [100.32, 100.86, 101.1]
           },
           {
             "time": 120.45,
