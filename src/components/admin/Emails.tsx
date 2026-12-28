@@ -138,10 +138,11 @@ export function NotesEditor({ id, notes }: { id: string; notes: string }) {
   );
 }
 
-type OrderFieldKey = "price" | "paymentLink" | "trackingNumber" | "trackingLink";
+type OrderFieldKey = "price" | "shippingPrice" | "paymentLink" | "trackingNumber" | "trackingLink";
 type OrderField = { key: OrderFieldKey; label: string; placeholder: string; required: boolean };
 const OFFER_FIELDS: OrderField[] = [
   { key: "price", label: "Price", placeholder: "£1,600", required: true },
+  { key: "shippingPrice", label: "Shipping", placeholder: "£15", required: false },
   { key: "paymentLink", label: "Stripe payment link", placeholder: "https://buy.stripe.com/…", required: true },
 ];
 const ORDER_FIELDS: Record<"selected" | "reminder" | "dispatched", OrderField[]> = {
@@ -227,7 +228,7 @@ export function OrderEmail({
           ))}
           {payLink && kind !== "dispatched" && (
             <p className={`${help} sm:col-span-2`}>
-              “Proceed to payment” opens a Stripe page for this price; the address and phone are entered there and come back to this order once paid.
+              Shipping goes on its own line under the price; leave it empty for none. “Proceed to payment” opens a Stripe page for the price plus shipping; the address and phone are entered there and come back to this order once paid.
             </p>
           )}
         </div>
@@ -423,7 +424,7 @@ export function TemplatesEditor({ templates, site, sample }: { templates: EmailT
             note: fill(t.note, values),
             ...(kind === "dispatched"
               ? { trackingNumber: "AB123456789GB", trackingLink: "https://www.royalmail.com/track-your-item" }
-              : { price: "1,600", paymentLink: "https://buy.stripe.com/" }),
+              : { price: "1,600", shippingPrice: "15", paymentLink: "https://buy.stripe.com/" }),
           };
     return emailHtml(content, site);
   };

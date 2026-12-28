@@ -71,6 +71,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
                   <dt className="text-[#777]">Offer</dt>
                   <dd>
                     {r.offer.price}
+                    {r.offer.shippingPrice && ` + ${r.offer.shippingPrice} shipping`}
                     {offerDays !== null && (
                       <span className="text-[#777]"> · sent {offerDays === 0 ? "today" : `${offerDays} day${offerDays === 1 ? "" : "s"} ago`}</span>
                     )}
@@ -136,6 +137,12 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
                     <dd className="font-semibold">
                       {r.payment.currency === "GBP" ? "£" : `${r.payment.currency} `}
                       {(r.payment.amount / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })}
+                      {Boolean(r.payment.shipping) && (
+                        <span className="font-normal text-[#777]">
+                          {" "}
+                          (incl. £{((r.payment.shipping ?? 0) / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })} shipping)
+                        </span>
+                      )}
                       <span className="font-normal text-[#777]"> · {when(r.payment.paidAt)} · Stripe</span>
                     </dd>
                   </>
@@ -181,7 +188,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
               kind="selected"
               payLink={pay}
               template={templates.selected}
-              initial={{ price: r.offer?.price ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
+              initial={{ price: r.offer?.price ?? "", shippingPrice: r.offer?.shippingPrice ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
               intro={r.offer ? "Sent" : undefined}
               open={status === "new"}
             />
@@ -190,7 +197,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/inbox/[id]
               kind="reminder"
               payLink={pay}
               template={templates.reminder}
-              initial={{ price: r.offer?.price ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
+              initial={{ price: r.offer?.price ?? "", shippingPrice: r.offer?.shippingPrice ?? "", paymentLink: r.offer?.paymentLink ?? "" }}
               intro={
                 status === "selected" && offerDays !== null
                   ? `Offer sent ${offerDays === 0 ? "today" : `${offerDays} days ago`}, ${r.payOpened && !r.payment ? "payment page opened but " : ""}not paid yet`

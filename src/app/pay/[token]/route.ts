@@ -22,12 +22,14 @@ export async function GET(_request: Request, { params }: RouteContext<"/pay/[tok
     return { ...current, payOpened: { first: seen?.first ?? now, last: now, times: (seen?.times ?? 0) + 1 } };
   }).catch(() => {});
   const amount = pence(r.offer?.price);
-  if (!stripeConnected() || !amount || amount < MIN_PENCE) return go("/pay/unavailable");
+  // Shipping: none when the offer left it empty (or wrote 0).
+  const shipping = r.offer?.shippingPrice?.trim() ? pence(r.offer.shippingPrice) : 0;
+  if (!stripeConnected() || !amount || amount < MIN_PENCE || shipping === null) return go("/pay/unavailable");
 
   const open = r.checkout;
-  if (open && open.amount === amount && open.expiresAt > Date.now() + 10 * 60_000) return Response.redirect(open.url, 303);
+  if (open && open.amount === amount && (open.shipping ?? 0) === shipping && open.expiresAt > Date.now() + 10 * 60_000) return Response.redirect(open.url, 303);
   try {
-    const checkout = await createCheckout({ orderId: id, token, garment: r.garment, email: r.email, amount });
+    const checkout = await createCheckout({ orderId: id, token, garment: r.garment, email: r.email, amount, shipping });
     await updateRequest(id, (current) => ({ ...current, checkout }));
     return Response.redirect(checkout.url, 303);
   } catch (error) {

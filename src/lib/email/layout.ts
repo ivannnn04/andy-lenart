@@ -20,6 +20,8 @@ export type EmailContent = {
   /** The lines under the button. */
   note?: string;
   price?: string;
+  /** The delivery charge, on its own line under the price (empty: no line). */
+  shippingPrice?: string;
   paymentLink?: string;
   trackingNumber?: string;
   trackingLink?: string;
@@ -242,7 +244,11 @@ function card(c: EmailContent) {
           `<tr><td style="padding:20px 0 0">` +
           rows(
             `<tr><td valign="top" style="padding:9px 12px 0 0">${greyLabel("PURCHASE PRICE", 10)}</td>` +
-              `<td valign="top" align="right" style="text-align:right;padding:0 2px 0 0">${p(esc(money(c.price)), { size: 15, line: 18, weight: 300, color: INK }, "text-align:right;white-space:nowrap;")}</td></tr>`,
+              `<td valign="top" align="right" style="text-align:right;padding:0 2px 0 0">${p(esc(money(c.price)), { size: 15, line: 18, weight: 300, color: INK }, "text-align:right;white-space:nowrap;")}</td></tr>` +
+              (c.shippingPrice?.trim()
+                ? `<tr><td valign="top" style="padding:19px 12px 0 0">${greyLabel("SHIPPING", 10)}</td>` +
+                  `<td valign="top" align="right" style="text-align:right;padding:10px 2px 0 0">${p(esc(money(c.shippingPrice)), { size: 15, line: 18, weight: 300, color: INK }, "text-align:right;white-space:nowrap;")}</td></tr>`
+                : ""),
           ) +
           `</td></tr>`,
       ) +
@@ -346,7 +352,7 @@ export function emailText(c: EmailContent, site: string) {
     if (c.name !== undefined) out.push(`Dear ${c.name || "friend"},`);
     out.push(...paragraphs(c.body));
     if (c.kind === "selected" || c.kind === "reminder") {
-      out.push(`${c.garment ?? ""}\nPurchase price: ${money(c.price)}`);
+      out.push(`${c.garment ?? ""}\nPurchase price: ${money(c.price)}${c.shippingPrice?.trim() ? `\nShipping: ${money(c.shippingPrice)}` : ""}`);
       if (c.paymentLink) out.push(`Proceed to payment: ${fullLink(c.paymentLink)}`);
     }
     if (c.kind === "dispatched") {

@@ -80,10 +80,14 @@ async function call(path: string, data: Record<string, unknown>) {
   return json;
 }
 
-export type Checkout = { id: string; url: string; expiresAt: number; amount: number };
+export type Checkout = { id: string; url: string; expiresAt: number; amount: number; shipping?: number };
 
-/** A Stripe payment page for one garment (open for 23 hours). */
-export async function createCheckout(o: { orderId: string; token: string; garment: string; email: string; amount: number }): Promise<Checkout> {
+/**
+ * A Stripe payment page for one garment (open for 23 hours). Shipping, when
+ * there is any, is Stripe's own shipping line under the garment, so the page,
+ * the receipt and the dashboard show it apart from the price.
+ */
+export async function createCheckout(o: { orderId: string; token: string; garment: string; email: string; amount: number; shipping?: number }): Promise<Checkout> {
   const site = siteUrl();
   const expiresAt = Math.floor(Date.now() / 1000) + 23 * 3600;
   const json = await call("/v1/checkout/sessions", {
@@ -92,6 +96,9 @@ export async function createCheckout(o: { orderId: string; token: string; garmen
     customer_email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email) ? o.email : undefined,
     line_items: [{ quantity: 1, price_data: { currency: "gbp", unit_amount: o.amount, product_data: { name: o.garment } } }],
     shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
+    shipping_options: o.shipping
+      ? [{ shipping_rate_data: { type: "fixed_amount", display_name: "Tracked delivery", fixed_amount: { amount: o.shipping, currency: "gbp" } } }]
+      : undefined,
     phone_number_collection: { enabled: true },
     metadata: { order: o.orderId },
     payment_intent_data: { metadata: { order: o.orderId } },
@@ -99,7 +106,7 @@ export async function createCheckout(o: { orderId: string; token: string; garmen
     success_url: `${site}/pay/${o.token}/thank-you`,
     cancel_url: `${site}/`,
   });
-  return { id: String(json.id), url: String(json.url), expiresAt: expiresAt * 1000, amount: o.amount };
+  return { id: String(json.id), url: String(json.url), expiresAt: expiresAt * 1000, amount: o.amount, shipping: o.shipping || undefined };
 }
 
 /**

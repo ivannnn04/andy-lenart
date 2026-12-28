@@ -239,15 +239,15 @@ export type PieceRequest = {
   /** Andy's own notes on the order. */
   notes?: string;
   /** The offer from the "selected" email, reused by the payment reminder. */
-  offer?: { price: string; paymentLink: string; sentAt?: number };
+  offer?: { price: string; shippingPrice?: string; paymentLink: string; sentAt?: number };
   /** From the dispatch email. */
   tracking?: { number: string; link: string };
   /** The Stripe payment page last made for it (reused while open, so one link never makes two payments). */
-  checkout?: { id: string; url: string; expiresAt: number; amount: number };
+  checkout?: { id: string; url: string; expiresAt: number; amount: number; shipping?: number };
   /** When the customer opened "Proceed to payment" (the /pay link), however it ended. */
   payOpened?: { first: number; last: number; times: number };
-  /** Paid through Stripe (amount in pence). */
-  payment?: { amount: number; currency: string; paidAt: number; session: string };
+  /** Paid through Stripe (amounts in pence; amount is the total, shipping included). */
+  payment?: { amount: number; shipping?: number; currency: string; paidAt: number; session: string };
   /** Where it goes, as entered when paying. */
   shipping?: ShippingAddress;
   /** Every email sent about this order, oldest first. */
@@ -314,6 +314,8 @@ export type OrderEmailContent = {
   body: string;
   note: string;
   price?: string;
+  /** The delivery charge, written under the price (empty: no line). */
+  shippingPrice?: string;
   paymentLink?: string;
   trackingNumber?: string;
   trackingLink?: string;

@@ -309,6 +309,7 @@ const orderContent = (e: EmailContent): OrderEmailContent => ({
   body: e.body ?? "",
   note: e.note ?? "",
   price: e.price,
+  shippingPrice: e.shippingPrice,
   paymentLink: e.paymentLink,
   trackingNumber: e.trackingNumber,
   trackingLink: e.trackingLink,
@@ -334,6 +335,7 @@ export type OrderEmailInput = {
   body: string;
   note: string;
   price?: string;
+  shippingPrice?: string;
   paymentLink?: string;
   trackingNumber?: string;
   trackingLink?: string;
@@ -357,6 +359,7 @@ export async function sendOrderEmail(id: string, input: OrderEmailInput): Promis
       ...(offer
         ? {
             price: field(input.price, 100),
+            shippingPrice: field(input.shippingPrice, 100),
             // With Stripe connected the site makes the payment page itself.
             paymentLink: stripeConnected() ? payLink(id) : field(input.paymentLink),
           }
@@ -365,6 +368,7 @@ export async function sendOrderEmail(id: string, input: OrderEmailInput): Promis
     if (offer && stripeConnected()) {
       const amount = pence(email.price);
       if (!amount || amount < MIN_PENCE) throw new Error("Fill in the price as a number of pounds, e.g. 1600.");
+      if (email.shippingPrice && pence(email.shippingPrice) === null) throw new Error("Fill in the shipping as a number of pounds, e.g. 15 (or leave it empty).");
     }
     if (offer && (!email.price || !email.paymentLink)) throw new Error("Fill in the price and the payment link first.");
     if (!offer && !email.trackingNumber) throw new Error("Fill in the tracking number first.");
@@ -373,11 +377,11 @@ export async function sendOrderEmail(id: string, input: OrderEmailInput): Promis
       let next: PieceRequest = { ...current, emails: [...(current.emails ?? []), record] };
       if (!error && input.kind === "selected") {
         next = withStatus(next, "selected");
-        next.offer = { price: email.price ?? "", paymentLink: email.paymentLink ?? "", sentAt: record.sentAt };
+        next.offer = { price: email.price ?? "", shippingPrice: email.shippingPrice ?? "", paymentLink: email.paymentLink ?? "", sentAt: record.sentAt };
       }
-      // A reminder with a new price: the payment page asks for that one.
+      // A reminder with a new price or shipping: the payment page asks for those.
       if (!error && input.kind === "reminder") {
-        next.offer = { sentAt: record.sentAt, ...next.offer, price: email.price ?? "", paymentLink: email.paymentLink ?? "" };
+        next.offer = { sentAt: record.sentAt, ...next.offer, price: email.price ?? "", shippingPrice: email.shippingPrice ?? "", paymentLink: email.paymentLink ?? "" };
       }
       if (!error && input.kind === "dispatched") {
         next = withStatus(next, "dispatched");

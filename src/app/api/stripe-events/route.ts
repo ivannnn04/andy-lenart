@@ -12,6 +12,7 @@ type Session = {
   metadata?: Record<string, string> | null;
   payment_status?: string;
   amount_total?: number | null;
+  shipping_cost?: { amount_total?: number | null } | null;
   currency?: string | null;
   customer_details?: { name?: string | null; email?: string | null; phone?: string | null; address?: Address | null } | null;
   shipping_details?: { name?: string | null; address?: Address | null } | null;
@@ -59,15 +60,16 @@ export async function POST(request: Request) {
     : undefined;
   const r = await recordPayment(
     id,
-    { amount: s.amount_total ?? 0, currency: (s.currency ?? "gbp").toUpperCase(), paidAt: Date.now(), session: s.id },
+    { amount: s.amount_total ?? 0, shipping: s.shipping_cost?.amount_total || undefined, currency: (s.currency ?? "gbp").toUpperCase(), paidAt: Date.now(), session: s.id },
     shipping,
   );
-  await tellAndy(r.id, r.name, r.garment, s.amount_total ?? 0, shipping).catch((e) => console.error("Paid email:", e));
+  await tellAndy(r.id, r.name, r.garment, s.amount_total ?? 0, s.shipping_cost?.amount_total ?? 0, shipping).catch((e) => console.error("Paid email:", e));
   return new Response("ok");
 }
 
 /** A short email to the contact address: who paid, how much, where it goes. */
-async function tellAndy(id: string, name: string, garment: string, amount: number, shipping: ShippingAddress | undefined) {
+async function tellAndy(id: string, name: string, garment: string, amount: number, shippingCost: number, shipping: ShippingAddress | undefined) {
+  const pounds = (p: number) => `£${(p / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })}`;
   if (!emailConnected()) return;
   const { settings } = await getContentFresh();
   const site = siteUrl();
@@ -75,7 +77,7 @@ async function tellAndy(id: string, name: string, garment: string, amount: numbe
     ? [...addressLines(shipping), shipping.phone].filter(Boolean).join("\n")
     : "No address was entered.";
   const body = [
-    `${name} has paid £${(amount / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })} for ${garment}.`,
+    `${name} has paid ${pounds(amount)}${shippingCost ? ` (incl. ${pounds(shippingCost)} shipping)` : ""} for ${garment}.`,
     `Ship to:\n${where}`,
     `The order: ${site}/admin/inbox/${id}`,
   ].join("\n\n");
