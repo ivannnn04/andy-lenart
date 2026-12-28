@@ -2229,8 +2229,8 @@ export const DEFAULT_CONTENT: SiteContent = {
           "error": "Incorrect word. Check the **concept text** printed inside the garment and try again, following the guide above."
         },
         "photo": {
-          "src": "/images/room-10-photo-family.webp",
-          "alt": "Faded colour photo of a family around a coffee table with bottles and fruit",
+          "src": "/images/room-10-photo-family-d.webp",
+          "alt": "Faded colour photo of a family around a coffee table with bottles and fruit, white lines drawn over their faces",
           "width": 394,
           "height": 270
         },

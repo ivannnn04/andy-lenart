@@ -156,6 +156,22 @@ const currentFile = <T extends { src?: string }>(image: T): T => {
   return name && REPLACED_PNGS.has(name) ? { ...image, src: `/images/${name}.webp` } : image;
 };
 
+/**
+ * Room photos beside the entry form that now show the copy from the room
+ * itself: room 10's family, with the white lines over their faces.
+ */
+const CENSORED_PHOTOS: Record<string, { src: string; alt: string }> = {
+  "/images/room-10-photo-family.webp": {
+    src: "/images/room-10-photo-family-d.webp",
+    alt: "Faded colour photo of a family around a coffee table with bottles and fruit, white lines drawn over their faces",
+  },
+};
+
+const censoredPhoto = <T extends { src?: string; alt?: string }>(image: T): T => {
+  const to = image.src ? CENSORED_PHOTOS[image.src] : undefined;
+  return to ? { ...image, ...to } : image;
+};
+
 function withCurrentFiles(garment: Garment): Garment {
   return {
     ...garment,
@@ -163,7 +179,7 @@ function withCurrentFiles(garment: Garment): Garment {
     gallery: garment.gallery.map(currentFile),
     concept: { ...garment.concept, image: currentFile(garment.concept.image) },
     inside: { ...garment.inside, image: currentFile(garment.inside.image) },
-    room: { ...garment.room, photo: garment.room.photo && currentFile(garment.room.photo) },
+    room: { ...garment.room, photo: garment.room.photo && censoredPhoto(currentFile(garment.room.photo)) },
   };
 }
 
