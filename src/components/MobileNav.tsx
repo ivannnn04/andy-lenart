@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { NavItem } from "@/lib/content/types";
 import { inline } from "@/lib/inline";
 import { useTexts } from "@/components/TextsProvider";
@@ -75,12 +75,28 @@ export function MobileNav({
   const close = () => menu.current?.close();
   const t = useTexts();
   const path = usePathname();
+  const tall = height > 101;
+
+  // The tall (drawn) bar gets lower once the page is scrolled and back to its
+  // full height at the top (Andy: less white space while scrolling). The look
+  // is in globals.css (html[data-bar-compact]).
+  useEffect(() => {
+    if (!tall) return;
+    const root = document.documentElement;
+    const update = () => root.toggleAttribute("data-bar-compact", window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      root.removeAttribute("data-bar-compact");
+    };
+  }, [tall]);
 
   const bar = (button: ReactNode) => (
     // Three columns: the side ones share what the monogram leaves, so a long
     // page name wraps instead of running under it.
     <div
-      className={`relative grid gap-3 ${top ? "items-start" : "items-center"} ${inset}`}
+      className={`site-bar-inner relative grid gap-3 ${top ? "items-start" : "items-center"} ${inset}`}
       style={{ height: u(height), gridTemplateColumns: `minmax(0,1fr) ${u(logoWidth)} minmax(0,1fr)` }}
     >
       {lead}
@@ -137,7 +153,7 @@ export function MobileNav({
 
   return (
     <header
-      data-tall={height > 101 || undefined}
+      data-tall={tall || undefined}
       className={`site-bar sticky top-0 z-40 ${dark ? "site-bar-dark bg-black" : "bg-white"} ${className}`}
     >
       {bar(

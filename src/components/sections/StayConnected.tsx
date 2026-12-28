@@ -50,8 +50,9 @@ export function StayConnected({
       <div id="stay-connected" data-reveal-children className="scroll-mt-10 md:scroll-mt-16 md:pl-[calc(26*var(--u))]">
         <h2
           id="stay-connected-title"
-          // Medium, a touch lighter than the design's Bold, as Andy asked.
-          className="font-medium uppercase leading-none max-md:max-w-[326px] md:max-w-[calc(688*var(--u))]"
+          // Phones: Bold, as in the phone design (Andy: too thin). Desktop keeps
+          // Medium, a touch lighter than the design's Bold, as Andy asked before.
+          className="font-bold md:font-medium uppercase leading-none max-md:max-w-[326px] md:max-w-[calc(688*var(--u))]"
           style={{ fontSize: fs(72, 33) }}
         >
           {inline(text.title, "font-black")}
@@ -99,7 +100,7 @@ export function StayConnected({
         <a
           href={`mailto:${email}`}
           className="font-medium leading-[1.2] whitespace-nowrap link-sweep"
-          style={{ fontSize: "min(93px, calc(100cqw / 13.2))" }}
+          style={{ fontSize: "min(93px, calc(100cqw / 12.5))" }}
         >
           {email}
         </a>

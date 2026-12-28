@@ -38,6 +38,8 @@ a:has(img) {
  */
 html {
   scroll-padding-top: 101px;
+  /* No grey/blue box flashing over what is tapped on phones (iOS, Android). */
+  -webkit-tap-highlight-color: transparent;
 }
 /*
  * The drawn phone bar (home, garment and privacy pages) is drawn in --hu: a
@@ -51,6 +53,39 @@ html {
 @media (max-width: 767.98px) {
   html:has(.site-bar[data-tall]) {
     scroll-padding-top: calc(140 * var(--hu) + 1px);
+  }
+}
+/*
+ * While the page is scrolled the tall bar is 30 design px lower and its
+ * contents sit 14 higher (less white under them); back at the top it returns
+ * to the design. The bar keeps its place in the page (the margin makes up the
+ * difference), so nothing under it moves.
+ */
+@media (max-width: 767.98px) {
+  .site-bar[data-tall] {
+    transition: margin-bottom 0.3s ease;
+  }
+  .site-bar[data-tall] .site-bar-inner {
+    transition: height 0.3s ease;
+  }
+  .site-bar[data-tall] .site-bar-inner > * {
+    transition: transform 0.3s ease;
+  }
+  html[data-bar-compact] .site-bar[data-tall] {
+    margin-bottom: calc(30 * var(--hu));
+  }
+  html[data-bar-compact] .site-bar[data-tall] .site-bar-inner {
+    height: calc(110 * var(--hu)) !important;
+  }
+  html[data-bar-compact] .site-bar[data-tall] .site-bar-inner > * {
+    transform: translateY(calc(-14 * var(--hu)));
+  }
+}
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  .site-bar[data-tall],
+  .site-bar[data-tall] .site-bar-inner,
+  .site-bar[data-tall] .site-bar-inner > * {
+    transition: none;
   }
 }
 @media (min-width: 768px) {
@@ -472,6 +507,30 @@ html:has(.site-menu[open]) {
 }
 
 /* The cassette's reels turn (the animated image) only while the track plays. */
+/* The track's progress under the cassette (RoomTape): a faint line, filled white as it plays. */
+.room-progress {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(100% + 8px);
+  height: 1px;
+  background: rgb(255 255 255 / 0.22);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.room-progress.is-on {
+  opacity: 1;
+}
+.room-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  transition: transform 0.25s linear;
+}
 .room-tape-spin {
   visibility: hidden;
 }
@@ -705,6 +764,21 @@ html.intro-seen .preloader {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
+}
+/*
+ * Only the drawing answers a tap, not the empty margin of its picture: on
+ * phones that margin reaches under the monogram, and tapping the logo used
+ * to start the music. The ::after covers the drawn wave (with room for a
+ * finger) and counts as the button; everything else lets taps through.
+ */
+.sound-wave {
+  pointer-events: none;
+}
+.sound-wave::after {
+  content: "";
+  position: absolute;
+  inset: 12% 32% 33% 18%;
+  pointer-events: auto;
 }
 .sound-wave > * {
   --amp: 0;

@@ -8,6 +8,9 @@ import { inline } from "@/lib/inline";
 
 const p = placer(0);
 
+/** The phone bar's places (design px) on the home page and the garment pages. */
+export const GARMENT_BAR = { waveLeft: -14, logoShift: -0.5, buttonRight: 32 };
+
 /**
  * Design coordinates per header variant: the homepage header, and the smaller
  * "compact" one used on inner pages (e.g. a garment page).
@@ -62,7 +65,9 @@ export async function SiteHeader({
   inset?: string;
 }) {
   const v = VARIANTS[variant];
-  const art = phoneArt ?? { waveLeft: -11, logoShift: 7.5, buttonRight: 33 };
+  // The home page uses the garment page's places too (Andy: the monogram sat
+  // too close to "Public" and the bar jumped between the two pages).
+  const art = phoneArt ?? GARMENT_BAR;
   const { nav } = (await getContent()).settings;
   const contents = (
     <>

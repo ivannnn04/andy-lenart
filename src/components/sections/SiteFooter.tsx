@@ -13,7 +13,7 @@ export async function SiteFooter() {
           <Link href="/privacy" className="link-draw font-medium text-[#bfbfbf] uppercase md:tracking-[0.1em] md:text-[#999]">
             {inline(t.footerPrivacy, "font-bold", { links: false })}
           </Link>
-          <p className="font-light text-[#bfbfbf] md:text-subtle">© 2026</p>
+          <p className="font-normal text-[#bfbfbf] md:font-light md:text-subtle">© 2026</p>
         </div>
       </div>
     </footer>

@@ -33,7 +33,8 @@ export async function Manifesto({ lines }: { lines: string[] }) {
       */}
       <PhoneArt height={420}>
         <At x={37} y={6} w={334}>
-          <div className="text-[calc(12*var(--m))] leading-[1.5] font-normal uppercase">
+          {/* Medium, as in the phone design (Andy made it thicker). */}
+          <div className="text-[calc(12*var(--m))] leading-[1.5] font-medium uppercase">
             <p>
               {sentences.map((s, i) => (
                 <span key={i} className="block">

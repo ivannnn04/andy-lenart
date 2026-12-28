@@ -10,8 +10,25 @@ import { inline, inlineLines, plainText } from "@/lib/inline";
 // Phones: 13 (the design's 12, a touch larger to read better, as Andy asked).
 const label = "text-[13px] leading-[normal] font-medium tracking-[0.14em] text-muted md:text-[12px]";
 
+const NOTIFY_HREF = "#stay-connected";
+
+/**
+ * The status line of each card. The first card whose page is not out yet is
+ * always the next release: it says so and links to the sign-up form, so when
+ * a garment is released the following one takes this over by itself. A
+ * released card never keeps that link, and a later card never repeats it.
+ */
+function cardStatus(g: Garment, isNext: boolean, next: string) {
+  if (isNext) return { status: next, href: NOTIFY_HREF };
+  const saidNext = plainText(g.status).trim().toLowerCase() === plainText(next).trim().toLowerCase();
+  if (g.page) return { status: saidNext ? "Available" : g.status, href: g.statusHref === NOTIFY_HREF ? undefined : g.statusHref };
+  return { status: saidNext ? "Coming soon" : g.status, href: g.statusHref === NOTIFY_HREF ? undefined : g.statusHref };
+}
+
 export async function Collection({ garments }: { garments: Garment[] }) {
   const { texts: t } = await getContent();
+  const shown = garments.filter((g) => !g.hidden);
+  const next = shown.find((g) => !g.page)?.slug;
   return (
     <section
       data-reveal-children
@@ -39,9 +56,9 @@ export async function Collection({ garments }: { garments: Garment[] }) {
         className="grid grid-cols-2 gap-x-[18px] gap-y-9 sm:gap-x-8 md:grid-cols-[repeat(4,calc(296*var(--u)))] md:gap-x-[calc(32*var(--u))] md:gap-y-[calc(64*var(--u))]"
         style={{ marginTop: sp(26, 25) }}
       >
-        {garments
-          .filter((g) => !g.hidden)
-          .map((g) => (
+        {shown.map((g) => {
+          const { status, href: statusHref } = cardStatus(g, g.slug === next, t.collectionNext);
+          return (
             <GarmentCard
               key={g.slug}
               no={g.no}
@@ -50,8 +67,8 @@ export async function Collection({ garments }: { garments: Garment[] }) {
               // SCULPTURE"); a card title of its own wraps by itself.
               titleLines={g.cardTitle ? undefined : g.titleLines}
               description={g.tagline}
-              status={g.status}
-              statusHref={g.statusHref}
+              status={status}
+              statusHref={statusHref}
               href={g.page ? garmentHref(g.slug) : undefined}
               price={g.price || undefined}
               // Only where Andy has switched it on for the home page (Admin → garment → Card).
@@ -60,7 +77,8 @@ export async function Collection({ garments }: { garments: Garment[] }) {
               dimmed={g.dimmed}
               titleSize={g.titleSize}
             />
-          ))}
+          );
+        })}
       </ul>
 
       {/*
@@ -198,13 +216,14 @@ function GarmentCard({
           {statusHref ? (
             <a
               href={statusHref}
-              className="text-[11px] whitespace-nowrap uppercase tracking-[0.08em] text-subtle link-draw max-[400px]:whitespace-normal"
+              // Phones: 12, as in the phone design (desktop keeps 11).
+              className="text-[12px] whitespace-nowrap uppercase tracking-[0.08em] text-subtle link-draw max-[400px]:whitespace-normal md:text-[11px]"
             >
               {inline(status, "font-bold", { links: false })}
             </a>
           ) : (
             <span
-              className={`text-[11px] whitespace-nowrap uppercase tracking-[0.02em] md:tracking-[0.08em] max-[400px]:whitespace-normal ${price ? "text-ink" : "text-subtle"}`}
+              className={`text-[12px] md:text-[11px] whitespace-nowrap uppercase tracking-[0.02em] md:tracking-[0.08em] max-[400px]:whitespace-normal ${price ? "text-ink" : "text-subtle"}`}
             >
               {inline(status)}
             </span>

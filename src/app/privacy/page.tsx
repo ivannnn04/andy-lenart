@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/sections/SiteFooter";
-import { SiteHeader } from "@/components/sections/SiteHeader";
+import { GARMENT_BAR, SiteHeader } from "@/components/sections/SiteHeader";
 import { getContent } from "@/lib/content/store";
 import { inline, plainText } from "@/lib/inline";
 import { parseBlocks } from "@/lib/markup";
@@ -66,7 +66,7 @@ export default async function PrivacyPage() {
       <div className="overflow-x-clip">
         {/* The inline-size container is what the design unit (--u) measures. */}
         <div id="top" className="mx-auto w-full max-w-(--page) [container-type:inline-size]">
-          <SiteHeader variant="compact" title="Privacy" phoneArt={{ waveLeft: -14, logoShift: -0.5, buttonRight: 32 }} />
+          <SiteHeader variant="compact" title="Privacy" phoneArt={GARMENT_BAR} />
           <main className="gutter pt-10 pb-24 md:pt-[calc(40*var(--u))] md:pb-[calc(120*var(--u))]">
             <article className="max-w-[760px]">
               <h1 className="text-[32px] leading-[normal] font-bold uppercase md:text-[44px]">{inline(privacy.title, "font-black")}</h1>

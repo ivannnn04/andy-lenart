@@ -11,7 +11,7 @@ import { RequestDrawer } from "@/components/product/RequestDrawer";
 import { requestSummary, requestTitle } from "@/components/product/request-summary";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/sections/SiteFooter";
-import { SiteHeader } from "@/components/sections/SiteHeader";
+import { GARMENT_BAR, SiteHeader } from "@/components/sections/SiteHeader";
 import { fs } from "@/lib/design";
 import { getContent, getGarment } from "@/lib/content/store";
 import { inline, inlineLines, plainText } from "@/lib/inline";
@@ -56,7 +56,7 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
           <SiteHeader
             variant="compact"
             title="Collection"
-            phoneArt={{ waveLeft: -14, logoShift: -0.5, buttonRight: 32 }}
+            phoneArt={GARMENT_BAR}
           />
 
           <main>
@@ -251,10 +251,10 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                   <p
                     key={i}
                     // Phones, as in Figma: each sentence on a line of its own, at
-                    // 11.3px in a block as wide as the design's (340 of 390px; the
-                    // longest lines reach its edge). Both grow with the screen, so
+                    // 12px (the design's size) in a block 355 of 390px wide, as in
+                    // the design. Both grow with the screen, so
                     // the lines break where the design's do on any phone.
-                    className={`max-w-[535px] font-normal leading-[1.55] max-md:w-[calc(340*min(100cqw/390,1.6px))] max-md:max-w-none max-md:text-[calc(11.3*min(100cqw/390,1.6px))]! ${i ? "mt-[1.55em]" : "mt-5"}`}
+                    className={`max-w-[535px] font-normal leading-[1.55] max-md:w-[calc(355*min(100cqw/390,1.6px))] max-md:max-w-none max-md:text-[calc(12*min(100cqw/390,1.6px))]! ${i ? "mt-[1.55em]" : "mt-5"}`}
                     style={{ fontSize: fs(18, 12) }}
                   >
                     {sentences(text).map((sentence, j) => (
