@@ -47,12 +47,15 @@ export async function Departures() {
         <At x={54} y={14} w={448.4} className="pointer-events-none">
           <Photo src="/images/departures-banner.webp" alt="Brush-stroke signature" width={1082} height={514} sizes="115vw" objectPosition="bottom" />
         </At>
-        {/* "DEPARTURES / 1322" in Bold (75): the design has 65 Medium, which reads lighter on phones over the brush; one step heavier, as Andy asked. */}
+        {/*
+          "DEPARTURES / 1322": the design's cut reads as heavy as our Black, so
+          Black with no extra spacing (as wide as the design's 270px). Both lines
+          end at the same edge: "1322" under the "S" even if the word runs wider.
+        */}
         <At x={90} y={142} w={273} className="mix-blend-exclusion">
-          <p aria-hidden className="text-right text-[calc(40*var(--m))] leading-[normal] font-bold tracking-[0.05em] text-white uppercase">
-            {inline(t.departuresTitle, "font-black")}
-            <br />
-            1322
+          <p aria-hidden className="flex flex-col items-end text-[calc(40*var(--m))] leading-[normal] font-black tracking-normal whitespace-nowrap text-white uppercase">
+            <span>{inline(t.departuresTitle)}</span>
+            <span>1322</span>
           </p>
         </At>
       </PhoneArt>
