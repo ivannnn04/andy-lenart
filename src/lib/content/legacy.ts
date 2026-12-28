@@ -640,16 +640,19 @@ export function withCurrentSiteMeta<T extends { siteTitle: string; siteDescripti
 }
 
 /**
- * The phone design underlines "strangers asleep" and "in grief" in the
- * manifesto quote. A saved quote with no underlines of its own gets them
- * (the words are found whatever the case); one with ++marks++ typed in the
- * admin is left as it is.
+ * The manifesto quote underlines "in grief." only (Andy's update to the
+ * phone design; "strangers asleep" used to be underlined too). A saved quote
+ * with no underlines of its own gets that one; one still carrying the old pair
+ * (as the site used to add it) loses the "strangers asleep" mark and takes the
+ * full stop into the other; any other ++marks++ typed in the admin stay as
+ * they are.
  */
 export function withManifestoUnderlines(lines: string[]): string[] {
+  const old = /\+\+(strangers asleep)\+\+/i;
+  const grief = /\+\+(in grief)\+\+\./i;
+  if (lines.some((line) => old.test(line)) && lines.some((line) => /\+\+in grief/i.test(line))) {
+    return lines.map((line) => line.replace(old, "$1").replace(grief, "++$1.++"));
+  }
   if (lines.some((line) => line.includes("++"))) return lines;
-  const mark = (text: string, words: string) => {
-    const i = text.toLowerCase().indexOf(words);
-    return i < 0 ? text : `${text.slice(0, i)}++${text.slice(i, i + words.length)}++${text.slice(i + words.length)}`;
-  };
-  return lines.map((line) => mark(mark(line, "strangers asleep"), "in grief"));
+  return lines.map((line) => line.replace(/in grief\.?/i, (words) => `++${words}++`));
 }

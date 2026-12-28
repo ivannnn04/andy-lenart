@@ -13,9 +13,10 @@ export async function Manifesto({ lines }: { lines: string[] }) {
   // Phones: each sentence (or clause ending in ";") starts a line, and the last
   // sentence is set apart below, as in the phone design.
   const all = lines.join(" ").trim();
-  const split = all.match(/^([\s\S]*[.;!?…])\s+([^.;!?…]+[.!?…]?)$/);
+  // (A full stop inside an underline, "++in grief.++", ends its sentence too.)
+  const split = all.match(/^([\s\S]*[.;!?…](?:\+\+|\*\*)?)\s+([^.;!?…]+[.!?…]?)$/);
   const [body, last] = split ? [split[1], split[2]] : [all, ""];
-  const sentences = body.split(/(?<=[.;!?…])\s+/);
+  const sentences = body.split(/(?<=[.;!?…](?:\+\+|\*\*)?)\s+/);
   return (
     <section
       data-reveal-children
@@ -25,9 +26,9 @@ export async function Manifesto({ lines }: { lines: string[] }) {
       style={stage(900)}
     >
       {/*
-        Phones (Figma phone home): the quote at 12px Roman, a line per sentence,
-        ++underlined++ words as typed in the admin ("strangers asleep", "in
-        grief"), the last sentence in Medium below; then the block photo,
+        Phones (Figma phone home): the quote at 12px Medium, a line per sentence,
+        ++underlined++ words as typed in the admin ("in grief." in the
+        design), the last sentence in Medium below; then the block photo,
         "COLLECTION 01" under its right edge and the handwriting. Board y 0 =
         1740 in the design.
       */}
