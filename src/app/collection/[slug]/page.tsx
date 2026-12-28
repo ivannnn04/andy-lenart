@@ -187,17 +187,29 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
               </div>
 
               <div className="mt-6 md:mt-[calc(31*var(--u))]">
-                {/* Phones follow the phone design: ++underlined++ words and the
-                    closing paragraph in Roman. The desktop design has neither. */}
+                {/* Phones follow the phone design: ++underlined++ words (the line
+                    3px under the letters) and the closing paragraph in Roman; each
+                    sentence starts a line, 14px in a block 346 of 390px wide, both
+                    growing with the screen so the lines break where the design's
+                    do. The desktop design has neither. */}
                 {garment.concept.paragraphs.map((text, i, all) => (
                   <p
                     key={i}
-                    className={`leading-[1.6] md:font-light md:[&_.underline]:no-underline ${
-                      i && i === all.length - 1 ? "font-normal" : "font-light"
+                    // The closing line is narrower (300px), so it breaks after
+                    // "by the" as drawn.
+                    className={`leading-[1.6] max-md:text-[calc(14*min(100cqw/390,1.6px))]! max-md:[&_.underline]:underline-offset-[0.25em] md:font-light md:[&_.underline]:no-underline ${
+                      i && i === all.length - 1
+                        ? "font-normal max-md:w-[calc(300*min(100cqw/390,1.6px))]"
+                        : "font-light max-md:w-[calc(346*min(100cqw/390,1.6px))]"
                     } ${i ? "mt-[1.6em]" : ""}`}
                     style={{ fontSize: fs(22, 14) }}
                   >
-                    {inline(text)}
+                    {sentences(text).map((sentence, j) => (
+                      <span key={j} className="max-md:block">
+                        {j > 0 && " "}
+                        {inline(sentence)}
+                      </span>
+                    ))}
                   </p>
                 ))}
                 <ImageSlot
