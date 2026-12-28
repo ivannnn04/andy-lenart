@@ -2336,10 +2336,10 @@ export const DEFAULT_CONTENT: SiteContent = {
             "words": [96.3, 96.6]
           },
           {
-            "time": 97.4,
+            "time": 98.1,
             "text": "never needs questions.",
-            "end": 99.7,
-            "words": [97.4, 98.7, 99]
+            "end": 99.6,
+            "words": [98.1, 98.75, 99]
           },
           {
             "time": 100.2,
