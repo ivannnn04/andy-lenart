@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,6 +44,9 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
   const garment = await getGarment((await params).slug);
   if (!garment) notFound();
   const { settings, texts: t } = await getContent();
+  // The phone design's room glimpse: the room as a phone shows it.
+  const phoneFile = `room-glimpse-${garment.slug}-phone.webp`;
+  const phoneGlimpse = existsSync(path.join(process.cwd(), "public/images", phoneFile)) ? `/images/${phoneFile}` : null;
 
   return (
     <>
@@ -279,19 +284,30 @@ export default async function GarmentPage({ params }: PageProps<"/collection/[sl
                 ))}
               </div>
               {/* Phones: a narrower glimpse with the "Connectivity" lettering
-                  trailing off it, as in the design. */}
+                  trailing off it, as in the design: the room as a phone shows it
+                  (room-glimpse-<slug>-phone.webp, this garment's own room),
+                  blurred as a whole so its edges soften into the page. */}
               <div className="relative max-md:ml-8 max-md:w-[175px]">
                 <ImageSlot
                   image={garment.inside.image}
                   sizes="(min-width: 768px) 39vw, 175px"
                   tone="dark"
                   label="Blurred glimpse of room"
-                  // Phones: a touch more blur, softening into the page at the
-                  // edges, as the design's layer blur does.
-                  className="w-full max-md:aspect-[175/266]! max-md:[&_img]:blur-[2.5px]"
+                  className={phoneGlimpse ? "w-full max-md:hidden" : "w-full max-md:aspect-[175/266]! max-md:[&_img]:blur-[2.5px]"}
                 />
+                {phoneGlimpse && (
+                  <Photo
+                    src={phoneGlimpse}
+                    alt={garment.inside.image.alt}
+                    width={175}
+                    height={266}
+                    sizes="175px"
+                    objectPosition="top"
+                    className="blur-[3px] md:hidden"
+                  />
+                )}
                 {/* Figma "Noise" (Duo, black and white at 25%, fine) over the glimpse. */}
-                <span aria-hidden className="glimpse-noise" />
+                <span aria-hidden className={`glimpse-noise ${phoneGlimpse ? "glimpse-noise-soft" : ""}`} />
                 <Photo
                   src="/images/signature-connectivity.png"
                   alt=""

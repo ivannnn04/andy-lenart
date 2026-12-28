@@ -869,6 +869,18 @@ html.intro-seen .preloader {
   image-rendering: pixelated;
 }
 
+/* Phones: the grain fades out with the blurred glimpse's soft edges. */
+@media (max-width: 767.98px) {
+  .glimpse-noise-soft {
+    /* Figma's "Duo" noise lifts the room's black to a speckled dark grey. */
+    background-image: url("/images/room-grain-light.png");
+    inset: -4px;
+    mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent),
+      linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+    mask-composite: intersect;
+  }
+}
+
 /*
  * Phone designs placed exactly (PhoneArt): a 390-unit board scaled with the
  * screen (--m, at most 1.6px on large phones), centred even though it is
