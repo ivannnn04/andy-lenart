@@ -1242,34 +1242,76 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 130.75
           },
           {
-            "time": 167.99,
+            "time": 167.8,
             "text": "Through changing times,",
-            "end": 172.03
+            "end": 169.8,
+            "words": [167.8, 168.42, 168.86]
           },
           {
-            "time": 172.45,
+            "time": 169.88,
             "text": "the years that passed,",
-            "end": 176.42
+            "end": 172,
+            "words": [169.88, 170.5, 170.94, 171.6]
           },
           {
-            "time": 176.98,
+            "time": 172.44,
             "text": "I am the temple with the neon signs.",
-            "end": 180.9
+            "end": 176.2,
+            "words": [172.44, 172.88, 173.22, 173.74, 174.58, 174.7, 175.36, 175.58]
           },
           {
-            "time": 186,
+            "time": 176.95,
             "text": "Through changing times,",
-            "end": 189
+            "end": 178.7,
+            "words": [176.95, 177.28, 177.78]
           },
           {
-            "time": 189.55,
+            "time": 178.88,
             "text": "the years that passed,",
-            "end": 195
+            "end": 181,
+            "words": [178.88, 179.4, 179.78, 180.2]
+          },
+          {
+            "time": 181.44,
+            "text": "I am the temple with the neon signs.",
+            "end": 185.3,
+            "words": [181.44, 181.86, 182.24, 183.14, 183.8, 184.18, 184.6, 184.88]
+          },
+          {
+            "time": 185.95,
+            "text": "Through changing times,",
+            "end": 187.5,
+            "words": [185.95, 186.52, 186.82]
+          },
+          {
+            "time": 188,
+            "text": "the years that passed,",
+            "end": 189.8,
+            "words": [188, 188.66, 188.96, 189.32]
+          },
+          {
+            "time": 190.45,
+            "text": "I am the temple with the neon signs.",
+            "end": 194,
+            "words": [190.45, 190.86, 191.3, 191.8, 192.42, 192.75, 193.05, 193.4]
           },
           {
             "time": 195,
+            "text": "Through changing times,",
+            "end": 196.6,
+            "words": [195, 195.24, 195.78]
+          },
+          {
+            "time": 196.9,
+            "text": "the years that passed,",
+            "end": 198.6,
+            "words": [196.9, 197.4, 197.8, 198.2]
+          },
+          {
+            "time": 199.55,
             "text": "I am the temple with the neon signs.",
-            "end": 198.95
+            "end": 203.1,
+            "words": [199.55, 199.85, 200.2, 200.6, 201.6, 201.85, 202.1, 202.5]
           }
         ],
         "verse": [],

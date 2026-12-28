@@ -547,11 +547,12 @@ function withCurrentLineTimes(garment: Garment): Garment {
 /**
  * Closing passages once saved with timings that run behind the voice: when a
  * saved room still has every one of these lines (text and start time, as the
- * admin shows them), its lines from the first of them on become the built-in
- * ones from `from` (seconds) on, measured from the track. (Room 4 ends on
+ * admin shows them, or the words alone), its lines from the first of them on
+ * become the built-in ones from `from` (seconds) on, measured from the track.
+ * With `only`, the saved lines from `from` on must be exactly these. (Room 4 ends on
  * "...a naděj." at 3:17, lit in a second, as asked.)
  */
-const REPLACED_TAILS: Record<string, { lines: [number, string][]; from: number }[]> = {
+const REPLACED_TAILS: Record<string, { lines: [number | null, string][]; from: number; only?: boolean }[]> = {
   "soviet-sunset": [
     {
       lines: [
@@ -563,16 +564,38 @@ const REPLACED_TAILS: Record<string, { lines: [number, string][]; from: number }
       from: 173,
     },
   ],
+  // The closing chorus, sung four times (2:48–3:23), once saved as two.
+  "stations-of-comfort": [
+    {
+      lines: [
+        [null, "Through changing times,"],
+        [null, "the years that passed,"],
+        [null, "I am the temple with the neon signs."],
+        [null, "Through changing times,"],
+        [null, "the years that passed,"],
+        [null, "I am the temple with the neon signs."],
+      ],
+      from: 165,
+      only: true,
+    },
+  ],
 };
 
 function withCurrentTail(garment: Garment): Garment {
   const saved = garment.room.lyrics;
   const plain = (text: string) => text.replace(/\.\.\./g, "…").trim();
   for (const tail of REPLACED_TAILS[garment.slug] ?? []) {
-    const has = tail.lines.every(([t, text]) => saved.some((l) => Math.abs(l.time - t) < 0.01 && plain(l.text) === text));
+    // A line without a time matches by its words alone; `only`: the saved
+    // passage is exactly these lines, in order (from `from` on).
+    const has = tail.only
+      ? (() => {
+          const rest = saved.filter((l) => l.time >= tail.from);
+          return rest.length === tail.lines.length && rest.every((l, i) => plain(l.text) === tail.lines[i][1]);
+        })()
+      : tail.lines.every(([t, text]) => saved.some((l) => (t === null || Math.abs(l.time - t) < 0.01) && plain(l.text) === text));
     if (!has) continue;
     const current = DEFAULT_CONTENT.garments.find((g) => g.slug === garment.slug)?.room.lyrics ?? [];
-    const first = tail.lines[0][0] - 0.01;
+    const first = tail.only ? tail.from : (tail.lines[0][0] ?? tail.from) - 0.01;
     const lyrics = [...saved.filter((l) => l.time < first), ...current.filter((l) => l.time >= tail.from)];
     return { ...garment, room: { ...garment.room, lyrics } };
   }
