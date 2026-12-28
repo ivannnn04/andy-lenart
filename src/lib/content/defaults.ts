@@ -1023,34 +1023,37 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 170
           },
           {
-            "time": 174.1,
+            "time": 173.3,
             "text": "Ve slibech a naději.",
-            "end": 180.6
+            "end": 177.5,
+            "words": [173.3, 174.66, 175.98, 176.48]
           },
           {
-            "time": 183.1,
+            "time": 183,
             "text": "Ve slibech a naději.",
-            "end": 188.9
+            "end": 186.2,
+            "words": [183, 183.4, 184.68, 185.18]
           },
           {
             "time": 190.9,
             "text": "Ve slibech a naději.",
-            "end": 196.3
+            "end": 193.9,
+            "words": [190.9, 191.3, 192.42, 192.78]
           },
           {
-            "time": 196.9,
+            "time": 197,
             "text": "Ve slibech a naději…",
-            "end": 203.5
+            "end": 200.6
           },
           {
             "time": 205.2,
             "text": "…a naději.",
-            "end": 212.3
+            "end": 208.4
           },
           {
             "time": 213.2,
             "text": "Ve slibech a naději.",
-            "end": 217.6
+            "end": 216.6
           }
         ],
         "verse": [],
