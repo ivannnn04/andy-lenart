@@ -1042,18 +1042,8 @@ export const DEFAULT_CONTENT: SiteContent = {
           },
           {
             "time": 197,
-            "text": "Ve slibech a naději…",
-            "end": 200.6
-          },
-          {
-            "time": 205.2,
-            "text": "…a naději.",
-            "end": 208.4
-          },
-          {
-            "time": 213.2,
-            "text": "Ve slibech a naději.",
-            "end": 216.6
+            "text": "...a naděj.",
+            "end": 198
           }
         ],
         "verse": [],

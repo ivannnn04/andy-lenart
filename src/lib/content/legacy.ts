@@ -313,6 +313,7 @@ const RETIMED_LINES: Record<string, Record<string, [number, number | null][]>> =
     "Ve slibech a naději.#4": [[191.03, 196.03], [191.03, null], [213.2, 217.6]],
     "Ve slibech a naději…": [[196.66, 199.3], [196.66, null], [196.9, 203.5]],
     "…a naději.": [[209.46, 210.72], [209.46, null], [205.2, 212.3]],
+    "...a naděj.": [[197, 200.6], [197, null]],
     "Architektonická tvorba není nikdy plně svobodná,": [[47.54, null]],
     "je to tvorba kolektivní.": [[54.42, null]],
     "Standing": [[81.2, null]],
@@ -547,7 +548,8 @@ function withCurrentLineTimes(garment: Garment): Garment {
  * Closing passages once saved with timings that run behind the voice: when a
  * saved room still has every one of these lines (text and start time, as the
  * admin shows them), its lines from the first of them on become the built-in
- * ones from `from` (seconds) on, measured from the track.
+ * ones from `from` (seconds) on, measured from the track. (Room 4 ends on
+ * "...a naděj." at 3:17, lit in a second, as asked.)
  */
 const REPLACED_TAILS: Record<string, { lines: [number, string][]; from: number }[]> = {
   "soviet-sunset": [
