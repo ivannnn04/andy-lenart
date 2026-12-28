@@ -538,6 +538,19 @@ function splitFor(split: (typeof SPLIT_LINES)[string], line: { text: string; tim
   return Object.entries(split).find(([text]) => bareWords(text) === bareWords(line.text) && /\.\.|…/.test(line.text))?.[1];
 }
 
+/**
+ * Word times the site once shipped with: a saved line still carrying one of
+ * these (saved after it was shown, not tapped anew) takes the current times.
+ */
+const RETIMED_WORDS: Record<string, Record<string, number[][]>> = {
+  funkce: { "never needs questions.": [[97.4, 98.7, 99]] },
+};
+
+const onBuiltInWords = (slug: string, line: { text: string; words?: number[] }) =>
+  (RETIMED_WORDS[slug]?.[line.text] ?? []).some(
+    (was) => was.length === line.words?.length && was.every((t, k) => near(t, line.words![k])),
+  );
+
 /** The line still has one of the timings the site once shipped with. */
 const onBuiltIn = (line: { time: number; end?: number }, was: [number, number | null][]) =>
   was.some(([t, e]) => near(t, line.time) && (e === null ? line.end === undefined : line.end !== undefined && near(e, line.end)));
@@ -559,8 +572,12 @@ function withCurrentLineTimes(garment: Garment): Garment {
         return into;
       }
     }
-    const was = retimed[keys[i]];
     const next = now.get(keys[i]);
+    if (next && line.words?.length && onBuiltInWords(garment.slug, line)) {
+      changed = true;
+      return [next];
+    }
+    const was = retimed[keys[i]];
     if (!was || !next || line.words?.length || !onBuiltIn(line, was)) return [line];
     changed = true;
     return [next];
