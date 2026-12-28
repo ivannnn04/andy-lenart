@@ -1174,7 +1174,9 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
             </p>
           </Placed>
 
-          <Placed place={tape.place}>
+          {/* The cassette, its progress line and the LISTEN lettering stay above
+              the collage, whose pictures can reach up under them (room 9). */}
+          <Placed place={tape.place} className="z-[1]">
             <RoomTape title={`the track of ${plainText(room.titleLines.join(" "))}`}>
               <span className="relative block size-full">
                 <Art picture={tape} sizes="(min-width: 1024px) 23vw, 50vw" />
@@ -1185,7 +1187,7 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
               </span>
             </RoomTape>
           </Placed>
-          <Placed place={listen.place} className="pointer-events-none">
+          <Placed place={listen.place} className="pointer-events-none z-[1]">
             <Art picture={listen} sizes="(min-width: 1024px) 24vw, 50vw" />
           </Placed>
 
