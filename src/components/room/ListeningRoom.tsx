@@ -642,7 +642,7 @@ function Placed({
 }) {
   return (
     <div
-      className={`room-item ${place.m ? "" : "max-md:hidden"} ${place.d ? "" : "md:hidden"} ${className}`}
+      className={`room-item ${place.m ? "" : "max-lg:hidden"} ${place.d ? "" : "lg:hidden"} ${className}`}
       style={placeStyle(place, rotate)}
     >
       {children}
@@ -659,17 +659,17 @@ function PelicanCollage({ room }: { room: ListeningRoomInfo }) {
 
       {/* Figma: centred, all four lines on desktop; on phones the first three
           sit left-aligned and the rest further down, broken after its comma. */}
-      <Placed place={{ m: [45, 675, 340], d: [179, 744, 466] }} className="md:text-center">
-        <p className="font-normal leading-[normal] text-[14px] md:text-[clamp(14px,calc(16*var(--u)),16px)]">
+      <Placed place={{ m: [45, 675, 340], d: [179, 744, 466] }} className="lg:text-center">
+        <p className="font-normal leading-[normal] text-[14px] lg:text-[clamp(14px,calc(16*var(--u)),16px)]">
           {room.verse.map((line, i) => (
-            <span key={line} className={i < 3 ? "block" : "block max-md:hidden"}>
+            <span key={line} className={i < 3 ? "block" : "block max-lg:hidden"}>
               {inline(line)}
             </span>
           ))}
         </p>
       </Placed>
       {room.verse.length > 3 && (
-        <Placed place={{ m: [154, 916, 340] }} className="md:hidden">
+        <Placed place={{ m: [154, 916, 340] }} className="lg:hidden">
           <p className="font-normal leading-[normal] text-[13px]">
             {room.verse.slice(3).flatMap((line) => line.split(/(?<=,) /)).map((part) => (
               <span key={part} className="block">
@@ -703,13 +703,13 @@ function PaperWallsCollage({ t, name }: CollageProps) {
       ))}
 
       <Placed place={{ m: [129, 1067, 200], d: [830, 720, 330] }} className="pointer-events-none">
-        <p className={`${lettering} text-[20px] md:text-[clamp(20px,calc(32*var(--u)),32px)]`}>
+        <p className={`${lettering} text-[20px] lg:text-[clamp(20px,calc(32*var(--u)),32px)]`}>
           <Lines lines={t.paperWallsLettering} strong="font-black" />
         </p>
       </Placed>
       <Placed place={{ m: [186, 895, 190], d: [191, 1121, 300] }}>
         {/* Andy: 110% between the lines (the design draws them at 85%). */}
-        <p className={`${lettering} !leading-[1.1] text-[16px] md:text-[clamp(16px,calc(24*var(--u)),24px)]`}>
+        <p className={`${lettering} !leading-[1.1] text-[16px] lg:text-[clamp(16px,calc(24*var(--u)),24px)]`}>
           <Lines lines={t.paperWallsVerse} strong="font-black" />
         </p>
       </Placed>
@@ -725,7 +725,7 @@ function PaperWallsCollage({ t, name }: CollageProps) {
 
 // The big SUN / SET letters break inside their narrow boxes, as in the design.
 const bigLetters =
-  "text-center font-medium leading-[1.2] text-[#efefef] text-[calc(90*var(--m))] md:text-[calc(120*var(--u))] md:leading-[1.25]";
+  "text-center font-medium leading-[1.2] text-[#efefef] text-[calc(90*var(--m))] lg:text-[calc(120*var(--u))] lg:leading-[1.25]";
 
 function SovietSunsetCollage({ t, name }: CollageProps) {
   return (
@@ -740,17 +740,17 @@ function SovietSunsetCollage({ t, name }: CollageProps) {
         {/* "SE / T" on phones, "S / ET" on desktop (where the design's wider letters break it so). */}
         <p aria-hidden className={bigLetters}>
           <span className="block">
-            S<span className="md:hidden">E</span>
+            S<span className="lg:hidden">E</span>
           </span>
           <span className="block">
-            <span className="max-md:hidden">E</span>T
+            <span className="max-lg:hidden">E</span>T
           </span>
         </p>
       </Placed>
       <Pictured picture={SUNSET_SQUARE} />
 
       <Placed place={{ m: [29, 678, 310], d: [193, 689, 386] }}>
-        <blockquote className="font-bold leading-[1.1] text-white text-[12px] md:text-[clamp(14px,calc(18*var(--u)),18px)]">
+        <blockquote className="font-bold leading-[1.1] text-white text-[12px] lg:text-[clamp(14px,calc(18*var(--u)),18px)]">
           <Lines lines={t.sunsetQuote} strong="font-black" />
         </blockquote>
       </Placed>
@@ -783,8 +783,8 @@ function BlueprintCollage({ t, name }: CollageProps) {
       */}
       <Placed place={{ m: [53, 679, 165], d: [233, 735, 380] }} className="pointer-events-none">
         <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef] blur-[1px] tracking-[0.01em]">
-          <span className="block text-[17px] md:text-[clamp(17px,calc(32.5*var(--u)),32.5px)]">{inline(t.blueprintAbsence)}</span>
-          <span className="block text-[21.5px] md:text-[clamp(21.5px,calc(34.5*var(--u)),34.5px)]">
+          <span className="block text-[17px] lg:text-[clamp(17px,calc(32.5*var(--u)),32.5px)]">{inline(t.blueprintAbsence)}</span>
+          <span className="block text-[21.5px] lg:text-[clamp(21.5px,calc(34.5*var(--u)),34.5px)]">
             <span className="inline-block w-[3.5em]">{inline(t.blueprintWith)}</span>
             <span className="font-bold line-through">{inline(t.blueprintIsolation, "font-black")}</span>
           </span>
@@ -813,7 +813,7 @@ function StationsOfComfortCollage({ t }: CollageProps) {
       ))}
 
       <Placed place={{ m: [96, 428.8, 200], d: [356, 422, 300] }} className="pointer-events-none mix-blend-difference">
-        <p aria-hidden className="font-bold leading-[1.1] text-white text-[calc(64*var(--m))] md:text-[calc(95*var(--u))]">
+        <p aria-hidden className="font-bold leading-[1.1] text-white text-[calc(64*var(--m))] lg:text-[calc(95*var(--u))]">
           1322
         </p>
       </Placed>
@@ -821,13 +821,13 @@ function StationsOfComfortCollage({ t }: CollageProps) {
       <Pictured picture={COMFORT_FRUIT} />
 
       <Placed place={{ m: [66, 665, 300], d: [242, 826, 460] }}>
-        <p className="font-normal leading-[normal] text-[#efefef] text-[14px] md:text-[clamp(16px,calc(24*var(--u)),24px)]">
+        <p className="font-normal leading-[normal] text-[#efefef] text-[14px] lg:text-[clamp(16px,calc(24*var(--u)),24px)]">
           <Lines lines={t.comfortVerse} />
         </p>
       </Placed>
 
       <Placed place={{ m: [179, 1135, 200], d: [890, 1005, 300] }}>
-        <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef] text-[12px] md:text-[clamp(13px,calc(16*var(--u)),16px)]">
+        <p className="font-medium leading-[normal] whitespace-nowrap text-[#efefef] text-[12px] lg:text-[clamp(13px,calc(16*var(--u)),16px)]">
           {inline(t.comfortSmoke)}
         </p>
       </Placed>
@@ -848,9 +848,9 @@ function SymmetricaCollage({ t, name }: CollageProps) {
   return (
     <>
       {/* The white offset shadow sits under the photo, which is blended (hard light) with the black. */}
-      <Placed place={SYMMETRICA_TERRACES.place} className="shadow-[calc(4*var(--m))_calc(15*var(--m))_0_0_#fff] md:shadow-[calc(4*var(--u))_calc(15*var(--u))_0_0_#fff]">
+      <Placed place={SYMMETRICA_TERRACES.place} className="shadow-[calc(4*var(--m))_calc(15*var(--m))_0_0_#fff] lg:shadow-[calc(4*var(--u))_calc(15*var(--u))_0_0_#fff]">
         <div className="relative size-full mix-blend-hard-light">
-          <Art picture={SYMMETRICA_TERRACES} sizes="(min-width: 768px) 38vw, 100vw" />
+          <Art picture={SYMMETRICA_TERRACES} sizes="(min-width: 1024px) 38vw, 100vw" />
         </div>
       </Placed>
 
@@ -859,7 +859,7 @@ function SymmetricaCollage({ t, name }: CollageProps) {
       ))}
 
       <Placed place={{ m: [29, 693, 160], d: [178, 739, 240] }}>
-        <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[17px] md:text-[clamp(17px,calc(24*var(--u)),24px)]">
+        <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[17px] lg:text-[clamp(17px,calc(24*var(--u)),24px)]">
           <Lines lines={t.symmetricaVerse} />
         </p>
       </Placed>
@@ -887,7 +887,7 @@ function SymmetricaCollage({ t, name }: CollageProps) {
         <span />
       </Placed>
       <Placed place={{ m: [219, 1144, 150], d: [1147, 943, 208] }}>
-        <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[16px] md:text-[clamp(16px,calc(24*var(--u)),24px)]">
+        <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[16px] lg:text-[clamp(16px,calc(24*var(--u)),24px)]">
           {inline(t.symmetricaReason)}
         </p>
       </Placed>
@@ -935,18 +935,18 @@ function AliensAndHeronsCollage({ t, name }: CollageProps) {
       ))}
 
       <Placed place={{ m: [38, 846, 330], d: [335, 545, 420] }}>
-        <p className="font-normal leading-[normal] text-white text-[14px] md:font-medium md:text-[clamp(14px,calc(20*var(--u)),20px)]">
+        <p className="font-normal leading-[normal] text-white text-[14px] lg:font-medium lg:text-[clamp(14px,calc(20*var(--u)),20px)]">
           <Lines lines={t.aliensVerse} />
         </p>
       </Placed>
 
       <Placed place={{ m: [29, 1085, 340], d: [192.9, 861.1, 540] }}>
-        <p className="font-bold whitespace-nowrap text-white leading-[calc(30*var(--m))] md:leading-[calc(30*var(--u))]">
+        <p className="font-bold whitespace-nowrap text-white leading-[calc(30*var(--m))] lg:leading-[calc(30*var(--u))]">
           <span className="block">
-            <span className="text-[calc(36*var(--m))] md:text-[calc(48*var(--u))]">{inline(t.aliensAbstract, "font-black")}</span>{" "}
-            <span className="text-[calc(18*var(--m))] md:text-[calc(24*var(--u))]">{inline(t.aliensEnough, "font-black")}</span>
+            <span className="text-[calc(36*var(--m))] lg:text-[calc(48*var(--u))]">{inline(t.aliensAbstract, "font-black")}</span>{" "}
+            <span className="text-[calc(18*var(--m))] lg:text-[calc(24*var(--u))]">{inline(t.aliensEnough, "font-black")}</span>
           </span>
-          <span className="block text-[calc(18*var(--m))] md:text-[calc(24*var(--u))]">{inline(t.aliensModern, "font-black")}</span>
+          <span className="block text-[calc(18*var(--m))] lg:text-[calc(24*var(--u))]">{inline(t.aliensModern, "font-black")}</span>
         </p>
       </Placed>
       {/* The hand-drawn underline under MODERN. */}
@@ -974,21 +974,21 @@ function PhilosophyOfFormCollage({ t, name }: CollageProps) {
 
       <Rule place={{ m: [131, 770, 195, 10], d: [717, 484, 411, 15] }} />
       <Placed place={{ m: [216, 801, 150], d: [952, 529, 251] }}>
-        <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[17px] md:text-[clamp(17px,calc(24*var(--u)),24px)]">
+        <p className="font-medium leading-[normal] whitespace-nowrap text-white text-[17px] lg:text-[clamp(17px,calc(24*var(--u)),24px)]">
           <Lines lines={t.formFunction} />
         </p>
       </Placed>
       {scribble("room-08-scribble-1.webp", { m: [212.7, 860, 59.2, 11.2], d: [957, 624.8, 109.6, 20.7] })}
 
       <Placed place={{ m: [264, 993, 120], d: [1062, 824, 132] }}>
-        <p className="font-normal leading-[normal] whitespace-nowrap text-white text-[14px] md:text-[clamp(14px,calc(16*var(--u)),16px)]">
+        <p className="font-normal leading-[normal] whitespace-nowrap text-white text-[14px] lg:text-[clamp(14px,calc(16*var(--u)),16px)]">
           <Lines lines={t.formOverlay} />
         </p>
       </Placed>
       {scribble("room-08-scribble-2.webp", { m: [306.4, 1020.5, 69.8, 21.6], d: [1097.5, 860.5, 87, 26.9] })}
 
       <Placed place={{ m: [51, 1128, 160], d: [647, 929, 165] }}>
-        <p className="font-medium leading-[normal] whitespace-nowrap text-white underline underline-offset-[0.12em] text-[17px] md:text-[clamp(17px,calc(20*var(--u)),20px)]">
+        <p className="font-medium leading-[normal] whitespace-nowrap text-white underline underline-offset-[0.12em] text-[17px] lg:text-[clamp(17px,calc(20*var(--u)),20px)]">
           <Lines lines={t.formConcrete} />
         </p>
       </Placed>
@@ -1001,7 +1001,7 @@ function PhilosophyOfFormCollage({ t, name }: CollageProps) {
       <Placed place={{ m: [80, 838.3, 274.9, 306.2], d: [802.2, 593.3, 401, 446.7] }} className="pointer-events-none mix-blend-exclusion">
         <Art
           picture={{ file: "room-08-thick-lines.webp", alt: "", layer: "thick lines 1", place: {}, lettering: true }}
-          sizes="(min-width: 768px) 28vw, 62vw"
+          sizes="(min-width: 1024px) 28vw, 62vw"
         />
       </Placed>
 
@@ -1020,15 +1020,15 @@ function TheSignaturesCollage({ t, name }: CollageProps) {
       ))}
 
       <Placed place={{ m: [177, 735, 150], d: [857, 493, 160] }}>
-        <p className="font-normal leading-[22px] whitespace-nowrap text-white text-[14px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">
+        <p className="font-normal leading-[22px] whitespace-nowrap text-white text-[14px] lg:text-[clamp(14px,calc(20*var(--u)),20px)]">
           {inline(t.signaturesHear)}
         </p>
       </Placed>
 
       <Placed place={{ m: [126, 929, 200], d: [783.3, 770, 300] }}>
         <p className="font-medium whitespace-nowrap text-white leading-[18px]">
-          <span className="block text-[20px] md:text-[clamp(20px,calc(25*var(--u)),25px)]">{inline(t.signaturesMarking)}</span>
-          <span className="block text-[13px] md:text-[clamp(13px,calc(18*var(--u)),18px)]">{inline(t.signaturesRaw)}</span>
+          <span className="block text-[20px] lg:text-[clamp(20px,calc(25*var(--u)),25px)]">{inline(t.signaturesMarking)}</span>
+          <span className="block text-[13px] lg:text-[clamp(13px,calc(18*var(--u)),18px)]">{inline(t.signaturesRaw)}</span>
         </p>
       </Placed>
       <Pictured
@@ -1044,11 +1044,11 @@ function TheSignaturesCollage({ t, name }: CollageProps) {
 
       <Placed place={{ m: [215, 1105, 150], d: [906, 998, 164] }}>
         <p className="font-bold whitespace-nowrap text-white">
-          <span className="block text-[14px] leading-[20px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">{inline(t.signaturesSpeaking, "font-black")}</span>
-          <span className="block text-[16px] leading-[20px] md:text-[clamp(16px,calc(20*var(--u)),20px)] md:leading-[calc(25*var(--u))]">
+          <span className="block text-[14px] leading-[20px] lg:text-[clamp(14px,calc(20*var(--u)),20px)]">{inline(t.signaturesSpeaking, "font-black")}</span>
+          <span className="block text-[16px] leading-[20px] lg:text-[clamp(16px,calc(20*var(--u)),20px)] lg:leading-[calc(25*var(--u))]">
             {inline(t.signaturesInk, "font-black")}
           </span>
-          <span aria-hidden className="block text-[40px] leading-[20px] md:text-[clamp(40px,calc(50*var(--u)),50px)]">
+          <span aria-hidden className="block text-[40px] leading-[20px] lg:text-[clamp(40px,calc(50*var(--u)),50px)]">
             . . .
           </span>
         </p>
@@ -1092,14 +1092,14 @@ function FunkceCollage({ t }: CollageProps) {
       ))}
 
       <Placed place={{ m: [47, 801, 330], d: [785, 493, 460] }}>
-        <p className="font-normal leading-[normal] whitespace-nowrap text-white text-[14px] md:text-[clamp(14px,calc(20*var(--u)),20px)]">
+        <p className="font-normal leading-[normal] whitespace-nowrap text-white text-[14px] lg:text-[clamp(14px,calc(20*var(--u)),20px)]">
           <Lines lines={t.funkceVerse} />
           <span className="mt-[1.2em] block font-bold">{inline(t.funkceBold, "font-black")}</span>
         </p>
       </Placed>
 
       <Placed place={{ m: [194, 1097, 180], d: [1070, 933, 280] }}>
-        <p className="font-medium whitespace-nowrap text-white text-[16px] leading-[20px] md:text-[clamp(16px,calc(24*var(--u)),24px)] md:leading-[calc(30*var(--u))]">
+        <p className="font-medium whitespace-nowrap text-white text-[16px] leading-[20px] lg:text-[clamp(16px,calc(24*var(--u)),24px)] lg:leading-[calc(30*var(--u))]">
           <Lines lines={t.funkceDream} />
         </p>
       </Placed>
@@ -1113,7 +1113,7 @@ function Pictured({ picture }: { picture: Picture }) {
       place={picture.place}
       className={`${picture.lettering ? "pointer-events-none" : ""} ${picture.blend ? BLEND[picture.blend] : ""}`}
     >
-      <Art picture={picture} sizes="(min-width: 768px) 30vw, 70vw" />
+      <Art picture={picture} sizes="(min-width: 1024px) 30vw, 70vw" />
       {picture.noise && <span aria-hidden className="room-noise" />}
     </Placed>
   );
@@ -1177,7 +1177,7 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
           <Placed place={tape.place}>
             <RoomTape title={`the track of ${plainText(room.titleLines.join(" "))}`}>
               <span className="relative block size-full">
-                <Art picture={tape} sizes="(min-width: 768px) 23vw, 50vw" />
+                <Art picture={tape} sizes="(min-width: 1024px) 23vw, 50vw" />
                 {imageExists(TAPE_SPIN_FILE) && (
                   // eslint-disable-next-line @next/next/no-img-element -- an animated WebP, served as is
                   <img src={`/images/${TAPE_SPIN_FILE}`} alt="" aria-hidden className="room-tape-spin absolute inset-0 size-full" />
@@ -1186,11 +1186,11 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
             </RoomTape>
           </Placed>
           <Placed place={listen.place} className="pointer-events-none">
-            <Art picture={listen} sizes="(min-width: 768px) 24vw, 50vw" />
+            <Art picture={listen} sizes="(min-width: 1024px) 24vw, 50vw" />
           </Placed>
 
           <Placed place={layout.intro}>
-            <p className="font-normal leading-[normal] text-[#efefef] text-[13px] md:text-[clamp(14px,calc(24*var(--u)),24px)]">
+            <p className="font-normal leading-[normal] text-[#efefef] text-[13px] lg:text-[clamp(14px,calc(24*var(--u)),24px)]">
               No. {room.garmentNo} / {inline(t.roomCollection)}
             </p>
             <h1 id="room-title" className="sr-only">
@@ -1203,7 +1203,7 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
               // Scales with the collage, so a line wraps the same way at every width.
               // Phones get the width of the screen's text column (290 of 390), so
               // short words like "THE" don't end up on a line of their own.
-              className="mt-[calc(15*var(--m))] w-[calc(290*var(--m))] text-[calc(24*var(--m))] leading-[1.1] font-bold uppercase md:mt-[calc(13*var(--u))] md:w-[calc(333*var(--u))] md:text-[calc(40*var(--u))]"
+              className="mt-[calc(15*var(--m))] w-[calc(290*var(--m))] text-[calc(24*var(--m))] leading-[1.1] font-bold uppercase lg:mt-[calc(13*var(--u))] lg:w-[calc(333*var(--u))] lg:text-[calc(40*var(--u))]"
             />
           </Placed>
 
@@ -1226,7 +1226,7 @@ export async function ListeningRoom({ room }: { room: ListeningRoomInfo }) {
           <Placed place={layout.exit} className="text-center">
             <Link
               href={staircase}
-              className="text-[15px] leading-[normal] font-normal uppercase text-[#efefef] underline decoration-from-font [text-decoration-skip-ink:none] [text-underline-position:from-font] transition-opacity hover:opacity-70 md:text-[clamp(15px,calc(24*var(--u)),24px)]"
+              className="text-[15px] leading-[normal] font-normal uppercase text-[#efefef] underline decoration-from-font [text-decoration-skip-ink:none] [text-underline-position:from-font] transition-opacity hover:opacity-70 lg:text-[clamp(15px,calc(24*var(--u)),24px)]"
             >
               {inline(t.roomExit, "font-bold", { links: false })}
             </Link>

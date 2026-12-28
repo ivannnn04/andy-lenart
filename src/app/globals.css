@@ -487,9 +487,9 @@ html:has(.site-menu[open]) {
 }
 
 /*
- * Listening Room collage (components/room/ListeningRoom.tsx). Below md the
- * pieces are placed on the 390px phone artboard (--m = one phone design px,
- * capped so a wide phone doesn't blow it up); from md on the 1440px
+ * Listening Room collage (components/room/ListeningRoom.tsx). Below lg (1024px)
+ * the pieces are placed on the 390px phone artboard (--m = one phone design px,
+ * capped so a wide phone doesn't blow it up); from lg on the 1440px
  * artboard (--u). Each piece gets --mx/--my/--mw and --dx/--dy/--dw, plus
  * an aspect ratio (--mr / --dr) when it is an image.
  */
@@ -509,7 +509,9 @@ html:has(.site-menu[open]) {
   aspect-ratio: var(--mr, auto);
 }
 
-@media (min-width: 768px) {
+/* Tablets held upright (768–1023px) get the phone collage: the desktop one's
+   text, kept readable, would run over its pictures at that width. */
+@media (min-width: 1024px) {
   .room-stage {
     width: 100%;
     height: calc(var(--dh, 1258) * var(--u));

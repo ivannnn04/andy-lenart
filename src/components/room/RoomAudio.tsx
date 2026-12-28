@@ -70,7 +70,7 @@ export function RoomCurrentLine({
     // little smaller saves a line (no "AND" left on a line of its own), that
     // size: up to 25% smaller on desktop, 15% on phones (already small there).
     const fit = () => {
-      const desktop = matchMedia("(min-width: 768px)").matches;
+      const desktop = matchMedia("(min-width: 1024px)").matches;
       const limit = desktop ? desktopLines : phoneLines;
       const floor = desktop ? 0.75 : 0.85;
       const linesAt = (scale: number) => {
