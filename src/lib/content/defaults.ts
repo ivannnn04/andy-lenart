@@ -2324,22 +2324,22 @@ export const DEFAULT_CONTENT: SiteContent = {
             "words": [87, 87.68, 88.3]
           },
           {
-            "time": 91.8,
+            "time": 93.9,
             "text": "Never needs questions,",
-            "end": 95.4,
-            "words": [91.8, 93.2, 94]
+            "end": 95.5,
+            "words": [93.9, 94.5, 94.8]
           },
           {
-            "time": 95.98,
+            "time": 95.6,
             "text": "what works never needs questions.",
-            "end": 99.9,
-            "words": [95.98, 96.4, 97.6, 98.6, 99]
+            "end": 99.7,
+            "words": [95.6, 96.3, 97.2, 98.7, 99]
           },
           {
-            "time": 100.32,
+            "time": 100.2,
             "text": "Never needs questions.",
-            "end": 101.9,
-            "words": [100.32, 100.86, 101.1]
+            "end": 101.8,
+            "words": [100.2, 100.85, 101.1]
           },
           {
             "time": 120.45,
