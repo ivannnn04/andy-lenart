@@ -2330,10 +2330,16 @@ export const DEFAULT_CONTENT: SiteContent = {
             "words": [93.9, 94.5, 94.8]
           },
           {
-            "time": 95.6,
-            "text": "what works never needs questions.",
+            "time": 96.3,
+            "text": "what works",
+            "end": 97.1,
+            "words": [96.3, 96.6]
+          },
+          {
+            "time": 97.4,
+            "text": "never needs questions.",
             "end": 99.7,
-            "words": [95.6, 96.3, 97.2, 98.7, 99]
+            "words": [97.4, 98.7, 99]
           },
           {
             "time": 100.2,

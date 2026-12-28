@@ -508,13 +508,22 @@ function lineKeys(lines: { text: string }[]) {
  * Lines since split in two, with every [start, end] the whole line once
  * shipped with: a saved line still on one of them becomes the current pair.
  * The same words typed as one line with a pause in them ("We witness...time
- * passing.") are split whatever their timing: that is the split asked for.
+ * passing.") are split whatever their timing: that is the split asked for;
+ * so is a line marked `always`.
  */
-const SPLIT_LINES: Record<string, Record<string, { was: [number, number | null][]; into: string[] }>> = {
+const SPLIT_LINES: Record<string, Record<string, { was: [number, number | null][]; into: string[]; always?: true }>> = {
   "soviet-sunset": {
     "We witness time passing.": {
       was: [[91.86, 93.12], [91.86, null], [91.85, 96.5]],
       into: ["We witness…", "…time passing."],
+    },
+  },
+  // Asked for as two lines, so split whatever timing it was saved with.
+  funkce: {
+    "what works never needs questions.": {
+      was: [],
+      into: ["what works", "never needs questions."],
+      always: true,
     },
   },
 };
@@ -525,7 +534,7 @@ const bareWords = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/g
 /** The split entry for a line: the original text on a built-in timing, or the same words with a pause typed in. */
 function splitFor(split: (typeof SPLIT_LINES)[string], line: { text: string; time: number; end?: number }) {
   const exact = split[line.text];
-  if (exact) return onBuiltIn(line, exact.was) ? exact : undefined;
+  if (exact) return exact.always || onBuiltIn(line, exact.was) ? exact : undefined;
   return Object.entries(split).find(([text]) => bareWords(text) === bareWords(line.text) && /\.\.|…/.test(line.text))?.[1];
 }
 
