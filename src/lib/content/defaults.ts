@@ -774,44 +774,52 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 77.88
           },
           {
-            "time": 134.45,
+            "time": 134.2,
             "text": "The music played, the dance began,",
-            "end": 140.45
+            "end": 140,
+            "words": [134.2, 135.16, 136.22, 137.78, 138.32, 139.04]
           },
           {
-            "time": 141.64,
+            "time": 140.68,
             "text": "Community, joyous land,",
-            "end": 146.2
+            "end": 146.22,
+            "words": [140.68, 143.48, 145.56]
           },
           {
-            "time": 146.3,
+            "time": 147.08,
             "text": "The culture rich, the spirit high,",
-            "end": 152.3
+            "end": 152.74,
+            "words": [147.08, 147.4, 148.52, 150.08, 150.7, 151.42]
           },
           {
-            "time": 152.5,
+            "time": 153.04,
             "text": "A chance to forget about asking why.",
-            "end": 158.6
+            "end": 158.5,
+            "words": [153.04, 154.44, 154.6, 154.86, 155.6, 156.58, 157.62]
           },
           {
-            "time": 159,
+            "time": 159.34,
             "text": "But deep within, the truth did hide,",
-            "end": 164.8
+            "end": 164.96,
+            "words": [159.34, 159.6, 160.38, 162.44, 163.06, 163.3, 164.16]
           },
           {
-            "time": 164.95,
+            "time": 165.68,
             "text": "The cost of progress, the loss of pride,",
-            "end": 170.8
+            "end": 171.12,
+            "words": [165.68, 166.38, 166.76, 167.44, 169.78, 170, 170.3, 170.62]
           },
           {
-            "time": 171,
+            "time": 171.64,
             "text": "The iron grip, the lack of choice,",
-            "end": 177.65
+            "end": 177.25,
+            "words": [171.64, 171.86, 172.72, 174.74, 175.24, 175.84, 176.5]
           },
           {
-            "time": 177.65,
+            "time": 177.4,
             "text": "The hidden voices, the silenced noise.",
-            "end": 183.5
+            "end": 183.12,
+            "words": [177.4, 178.3, 179.32, 180.74, 181.4, 182.18]
           },
           {
             "time": 196.04,
