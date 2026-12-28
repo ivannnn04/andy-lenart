@@ -41,6 +41,23 @@ html {
   /* No grey/blue box flashing over what is tapped on phones (iOS, Android). */
   -webkit-tap-highlight-color: transparent;
 }
+
+/*
+ * No blue focus ring round links and buttons (the browser's own, shown after a
+ * tap or click in some browsers, or when a drawer hands focus back). Kept in
+ * the base layer so the black or white rings set on single controls
+ * (focus-visible:outline-*) still show for keyboard use; a focused link is
+ * underlined instead.
+ */
+@layer base {
+  :where(a, button, summary, [role="button"], [tabindex]):focus {
+    outline: none;
+  }
+  :where(a):focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
 /*
  * The drawn phone bar (home, garment and privacy pages) is drawn in --hu: a
  * design px at the 390px phone width, growing with the screen, 10% larger
