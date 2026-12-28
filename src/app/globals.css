@@ -526,7 +526,7 @@ html:has(.site-menu[open]) {
 }
 
 /* The cassette's reels turn (the animated image) only while the track plays. */
-/* The track's progress under the cassette (RoomTape): a faint line, filled white as it plays. */
+/* The track's progress under the cassette (RoomTape): a faint line, filled white as it plays; touch it to move the track. */
 .room-progress {
   position: absolute;
   left: 6%;
@@ -540,6 +540,19 @@ html:has(.site-menu[open]) {
 }
 .room-progress.is-on {
   opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+/* A taller strip to touch than the hairline itself (RoomTape seeks with it). */
+.room-progress::before {
+  content: "";
+  position: absolute;
+  inset: -14px 0;
+}
+.room-progress:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 6px;
 }
 .room-progress::after {
   content: "";
