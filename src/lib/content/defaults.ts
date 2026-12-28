@@ -1917,24 +1917,28 @@ export const DEFAULT_CONTENT: SiteContent = {
             "end": 185.86
           },
           {
-            "time": 196.85,
+            "time": 196.5,
             "text": "Since two shapes cannot be the same, nor two objects equal,",
-            "end": 202.1
+            "end": 201.2,
+            "words": [196.5, 197.08, 197.38, 197.86, 198.56, 198.94, 199.1, 199.82, 200.02, 200.16, 200.58]
           },
           {
-            "time": 202.14,
+            "time": 201.78,
             "text": "concepts such as shape and number have to belong to a realm",
-            "end": 206.1
+            "end": 206,
+            "words": [201.78, 202.26, 203, 203.18, 203.48, 203.68, 203.96, 204.5, 204.68, 205.06, 205.44, 205.64]
           },
           {
-            "time": 206.2,
+            "time": 206.3,
             "text": "beyond sense and experience.",
-            "end": 209.1
+            "end": 208.3,
+            "words": [206.3, 206.64, 207.04, 207.58]
           },
           {
-            "time": 209.2,
+            "time": 208.8,
             "text": "The realm of forms and ideas.",
-            "end": 213.4
+            "end": 212.8,
+            "words": [208.8, 209.24, 209.46, 210.58, 211.02, 212.06]
           }
         ],
         "verse": [],
